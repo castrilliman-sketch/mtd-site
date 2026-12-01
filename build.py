@@ -165,7 +165,12 @@ _missing_feat = [n for n in FEATURED_NAMES if n not in {p['name'] for p in produ
 assert not _missing_feat, f'config/featured.json names not on HMRC list: {_missing_feat}'
 for p in products: p['featured'] = p['name'] in FEATURED_NAMES
 FEATURED = [p for p in products if p['featured']]
-FEATURED.sort(key=lambda p: (is_free_variant(p), az_name(p)))
+# Display order is the order of config/featured.json: paid placement
+# customers are placed in placement order, other Featured products follow
+# paid plans before free variants, then A to Z (the list in the config
+# is already in that order). Do not re-sort A-Z here — that would undo
+# a paid placement.
+FEATURED.sort(key=lambda p: FEATURED_NAMES.index(p['name']))
 CHECKEDP = [p for p in products if p['vendor_checked']]
 CHECKEDP.sort(key=lambda p: (not p['featured'], is_free_variant(p), az_name(p)))
 
@@ -653,9 +658,9 @@ def home():
 </div></section>
 <div class="wrap">
 <section id="directory"><h2>Compare all HMRC-recognised MTD software</h2>
-<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. {'Affiliate links are marked next to the button. ' if any_aff else "Right now none of our links are affiliate links; every button goes to the provider's official website. "}Within each group, paid plans are listed before free variants, then A to Z; that is not a commission ranking. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
+<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. {'Affiliate links are marked next to the button. ' if any_aff else "Right now none of our links are affiliate links; every button goes to the provider's official website. "}Within each group in the table below, paid plans are listed before free variants, then A to Z. In the Featured cards above, paid placement customers are shown in placement order. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <section class="featured" aria-labelledby="featured-h"><h3 id="featured-h">Featured MTD software</h3>
-<p class="featured-note">{len(FEATURED)} HMRC-recognised products we may earn a commission from. Paid plans are listed before free variants, then A to Z. Prices checked on each provider's own website.</p>
+<p class="featured-note">{len(FEATURED)} HMRC-recognised products we may earn a commission from. Featured includes paid placement, shown in placement order; other Featured products are listed paid plans before free variants, then A to Z. Prices checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
 <h3 id="rest-h" class="rest-h">Best of the rest</h3>
 <p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products, in the full table below with the featured products at the top. Filter, sort or search the whole list.</p>

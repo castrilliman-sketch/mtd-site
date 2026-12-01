@@ -1,17 +1,18 @@
 {
- "_how_to_use": "Products shown in the homepage 'Featured' section. Featuring is commercial (providers with an affiliate programme D can join; research: affiliate-programmes-all-2026-11-23.md). Use HMRC product names exactly. Default display order within the section is paid plans before free variants, then A to Z; it is not a commission ranking.",
+ "_how_to_use": "Products shown in the homepage 'Featured' section. Featuring is commercial (providers with an affiliate programme D can join; research: affiliate-programmes-all-2026-11-23.md). Use HMRC product names exactly. The order of the products list below IS the display order of the Featured cards on the homepage: paid placement customers are placed in placement order (TradeKit is 4th, paid for January 2027; it moves to 1st in January), other Featured products follow paid plans before free variants, then A to Z, with the free variant last. It is not a purely editorial ranking.",
  "products": [
-  "Zoho",
-  "Xero",
-  "QuickBooks (Intuit)",
-  "Sage Sole Trader & Landlord Free",
-  "Sage Sole Trader & Landlord",
   "Accounting from Sage",
-  "Tide Accounting",
   "ANNA Self Assessment",
   "IRIS Kashflow",
+  "TradeKit",
   "Landlord Studio",
   "Landlord Vision",
-  "PaTMa Property Manager"
+  "PaTMa Property Manager",
+  "QuickBooks (Intuit)",
+  "Sage Sole Trader & Landlord",
+  "Tide Accounting",
+  "Xero",
+  "Zoho",
+  "Sage Sole Trader & Landlord Free"
  ]
 }
