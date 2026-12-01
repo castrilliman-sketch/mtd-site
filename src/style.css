@@ -158,7 +158,7 @@ tr.unverified .n,tr.unverified .u{color:var(--no)}
 /* Compact header so the picker sits above the fold on small screens */
 header.site .wrap{min-height:52px}
 @media(max-width:640px){
- header.site .wrap{min-height:48px;gap:6px}
+ header.site .wrap{min-height:56px;gap:14px;padding-top:10px;padding-bottom:10px}
  .logo{font-size:1.05rem}
 }
 
@@ -216,7 +216,7 @@ header.site .wrap{min-height:52px}
 /* mobile fold: keep popular + picker visible */
 
 @media(max-width:520px){
- header.site .wrap{min-height:44px;gap:4px}
+ header.site .wrap{min-height:52px;gap:12px}
  .logo{font-size:1.02rem}
  .hero.funnel{padding:8px 0 6px}
  .hero.funnel h1{margin:0 0 .2em}
