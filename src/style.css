@@ -6,11 +6,11 @@ a{color:var(--brand)}a:hover{color:var(--brand-d)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
 header.site{background:#fff;border-bottom:1px solid var(--line)}
-.topbar{background:var(--brand);color:#fff;font-size:13px}
-.topbar .wrap{padding-top:6px;padding-bottom:6px}
+.topbar{background:#14213d;color:#fff;font-size:14px}
+.topbar .wrap{padding-top:12px;padding-bottom:12px}
 .topbar a{color:#fff;text-decoration:none;font-weight:600}
 .topbar a:hover{text-decoration:underline}
-header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
 .logo{font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--ink)}.logo span{color:var(--brand)}
 nav.main a{margin-left:16px;text-decoration:none;color:var(--ink);font-weight:500}nav.main a:hover{color:var(--brand)}
 @media(max-width:640px){nav.main{width:100%;padding-bottom:8px;overflow-x:auto;white-space:nowrap}nav.main a{margin:0 14px 0 0}}
