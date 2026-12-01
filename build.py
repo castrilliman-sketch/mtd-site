@@ -351,6 +351,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">{ld}{analytics_tag()}</head><body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <nav class="main" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
 <main id="main">'''
