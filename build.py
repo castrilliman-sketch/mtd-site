@@ -1414,8 +1414,6 @@ def other_pages():
     simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money and how affiliate links are marked.', f'''
 <p class="lead">This site is free to use. To pay for it, we may earn a commission when you sign up for some software through links on this site.</p>
 {f'<h2>Right now</h2><p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '.</p>' if live else ''}
-<h2>How affiliate links are marked</h2>
-<ul><li>Next to every affiliate button we say it's an affiliate link.</li><li>Affiliate links carry <code>rel="sponsored nofollow"</code>, so search engines know they're paid links.</li><li>Featured products are the ones we may earn a commission from, and they're shown first on the homepage and in "alternatives" lists. That placement is commercial. Within each group, the default order lists paid plans before their free variants, then A to Z; that is not a commission ranking. A commission never decides whether a product is listed or what facts we show about it: every product's facts are checked the same way, and every HMRC-recognised product stays in the full list.</li></ul>
 <h2>Our emails</h2>
 <p>{aff_emails}</p>
 <h2>Other ways we may earn in future</h2>
