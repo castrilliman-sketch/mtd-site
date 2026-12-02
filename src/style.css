@@ -274,3 +274,9 @@ tr.rest td.name a{color:#3d5f54;font-weight:600}
 tr.rest .n,tr.rest .u{color:var(--no)}
 tr.rest .y{color:#2f6b55}
 tr.rest .tag{opacity:.9}
+tbody.g-unverified tr.grp th{background:#dfe3e8;color:#4b5563}
+tr.unverified-row td{background:#e9ebee;color:#6b7280;font-size:.9rem}
+tr.unverified-row td.name a{color:#4b5563;font-weight:600}
+tr.unverified-row td a{color:#4b5563}
+tr.unverified-row .tag{opacity:.75}
+tr.unverified-row .price-unverified{color:#b3261e}
