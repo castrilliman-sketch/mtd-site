@@ -144,6 +144,7 @@ for r in HM['products']:
         'price_text': v.get('price_text', 'unknown'), 'price_note': v.get('price_note'),
         'price_from_gbp_month': v.get('price_from_gbp_month'), 'price_from_gbp_year': v.get('price_from_gbp_year'),
         'price_source': v.get('price_source'), 'price_checked': (v.get('price_checked') or CHECKED) if v else None,
+        'price_unverifiable': v.get('price_unverifiable', False),
         'joint_property': v.get('joint', 'unknown'), 'joint_source': v.get('joint_source'),
         'affiliate_programme': v.get('affiliate', {'status': 'unknown'}),
         'affiliate_url': AFF.get(slug, ''),
@@ -225,6 +226,8 @@ def outbound_cta(p, kind='visit', cls='btn', page='', label=None):
     return f'<a {" ".join(attrs)}>{E(label)} ↗</a>'
 
 def card_price(p):
+    if p.get('price_unverifiable'):
+        return '<span class="price-unverified">Unable to verify price</span>'
     if p.get('price_text') and p['price_text'] != 'unknown':
         return E(p['price_text'])
     return 'Price not yet checked'
@@ -308,6 +311,8 @@ def dash(label):
     return f'<span class="u dash" title="{E(label)}"><span aria-hidden="true">–</span><span class="sr">{E(label)}</span></span>'
 
 def price_html(p):
+    if p.get('price_unverifiable'):
+        return '<span class="price-unverified">Unable to verify price</span>'
     if p['price_text'] == 'unknown':
         return '<span class="u">Not yet checked</span>'
     return E(p['price_text'])
@@ -601,7 +606,7 @@ def home():
         }
         attrs = ' '.join(f'data-{k}="{v}"' for k, v in data.items())
         rows[p['featured']].append(f'''<tr {attrs}{' class="rest"' if not p['featured'] else ''}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{' <span class="tag f">Featured</span>' if p['featured'] else ''}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if p['vendor_checked'] else ''}</td>
-<td data-label="Price (from)">{E(p['price_text']) if p['price_text'] != 'unknown' else dash('Price not yet checked')}</td><td data-label="Free version">{cell_yn(p['free_version'], 'Not listed by HMRC')}</td>
+<td data-label="Price (from)">{price_html(p)}</td><td data-label="Free version">{cell_yn(p['free_version'], 'Not listed by HMRC')}</td>
 <td data-label="Type">{' '.join(f'<span class="tag">{t}</span>' for t in types(p)) or dash('Not listed by HMRC')}</td>
 <td data-label="Income sources">{', '.join(inc) or dash('Not listed by HMRC')}</td>
 <td data-label="Submits">{'Updates + tax return' if p['tax_return'] else 'Quarterly updates only'}</td>
@@ -703,7 +708,7 @@ def home():
 <th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis"><button>CIS on tax return</button></th><th data-k="joint"><button>Joint property</button></th>
 </tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup">Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
 <tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup">Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody></table></div>
-<p class="disclose">Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a> (read {nice_date(HMRC_DATE)}). "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (checked {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
+<p class="disclose">Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a> (read {nice_date(HMRC_DATE)}). "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
 </section>
 <details><summary>Free options we have price-checked</summary>
 <p>These are free, or have a free plan, according to the provider's own website. Free plans usually have limits, so read the note before you choose.</p>
@@ -853,9 +858,13 @@ def product_page(p):
     out = head(title, desc, f"/software/{p['slug']}/", [app, crumb_ld(crumbs)], noindex=p['slug'] not in INDEXABLE)
     cta = outbound_cta(p, kind='product', page='product', label=f"Visit {p['name']}")
     cta_note = '<span class="disclose">Affiliate link: we may earn a commission if you sign up. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else '<span class="disclose">Official website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>'
-    price_block = (f'<p><strong>{E(p["price_text"])}</strong></p>' + (f'<p>{E(p["price_note"])}</p>' if p.get('price_note') else '') +
-                   f'<p class="disclose">Checked {nice_date(p["price_checked"])} on <a href="{E(p["price_source"])}" rel="noopener" target="_blank">the provider\'s pricing page</a>. Prices and offers change, so confirm before you buy.</p>') if p['price_text'] != 'unknown' or p.get('price_note') else \
-        f'<p>We haven\'t checked this price yet. HMRC says: <strong>{"free version available" if p["free_version"] == "yes" else "paid version"}</strong>. See the provider\'s website for current pricing.</p>'
+    if p.get('price_unverifiable'):
+        price_block = (f'<div class="price-unverified-box"><strong>Unable to verify price</strong><p>We checked the provider\'s website on {nice_date(p["price_checked"])} and could not verify a price. {E(p["price_note"] or "")} See the provider\'s website for current pricing.</p></div>')
+    elif p['price_text'] != 'unknown' or p.get('price_note'):
+        price_block = (f'<p><strong>{E(p["price_text"])}</strong></p>' + (f'<p>{E(p["price_note"])}</p>' if p.get('price_note') else '') +
+                       f'<p class="disclose">Checked {nice_date(p["price_checked"])} on <a href="{E(p["price_source"])}" rel="noopener" target="_blank">the provider\'s pricing page</a>. Prices and offers change, so confirm before you buy.</p>')
+    else:
+        price_block = f'<p>We haven\'t checked this price yet. HMRC says: <strong>{"free version available" if p["free_version"] == "yes" else "paid version"}</strong>. See the provider\'s website for current pricing.</p>'
     joint = yn(p['joint_property']) + (f' <a class="disclose" href="{E(p["joint_source"])}" rel="noopener" target="_blank">(source)</a>' if p.get('joint_source') else '')
     alts = [a for a in CHECKEDP if a['slug'] != p['slug'] and set(incomes(a)) & set(inc)]
     alts.sort(key=lambda a: (not a['featured'], is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
