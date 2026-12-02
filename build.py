@@ -191,9 +191,15 @@ FEATURED.sort(key=lambda p: FEATURED_NAMES.index(p['name']))
 CHECKEDP = [p for p in products if p['vendor_checked']]
 CHECKEDP.sort(key=lambda p: (not p['featured'], is_free_variant(p), az_name(p)))
 
+def price_verified(p):
+    """True only when a price was actually verified on the provider's site.
+    vendor_checked alone is not enough: the 18 price-unverifiable products
+    were checked (no price found), so they must NOT count as price-checked."""
+    return bool(p['vendor_checked'] and not p.get('price_unverifiable'))
+
 def dir_key(p):
     """Default directory order: featured first, then price-checked, paid plans before free variants, then A-Z."""
-    return (not p['featured'], not p['vendor_checked'], is_free_variant(p), az_name(p))
+    return (not p['featured'], not price_verified(p), is_free_variant(p), az_name(p))
 
 # ---------- product-page indexing (config/indexing.json) ----------
 IDX = {k: v for k, v in json.load(open(f'{ROOT}/config/indexing.json')).items() if not k.startswith('_')}
@@ -587,7 +593,7 @@ def software_ld_item(p):
 # ---------- homepage ----------
 def home():
     n = len(products)
-    free_checked = [p for p in CHECKEDP if p['sort_price'] == 0 or p['free_version'] == 'yes']
+    free_checked = [p for p in CHECKEDP if not p.get('price_unverifiable') and (p['sort_price'] == 0 or p['free_version'] == 'yes')]
     rows = {True: [], False: []}
     unverified_rows = []
     # Default order: featured group first, then 'Best of the rest'; price-checked first, paid before free variants, then A-Z (matches directory.js).
@@ -601,14 +607,14 @@ def home():
             'name': E(p['name'].lower()), 'free': int(p['free_version'] == 'yes'), 'bridging': int(p['bridging'] == 'yes'),
             'uk_property': int(p['uk_property'] == 'yes'), 'sole_trader': int(p['sole_trader'] == 'yes'),
             'foreign_property': int(p['foreign_property'] == 'yes'), 'cis': int(p['cis'] == 'yes'), 'tax_return': int(p['tax_return']),
-            'joint': int(p['joint_property'] == 'yes'), 'calendar': int(p['calendar_period'] == 'yes'), 'checked': int(p['vendor_checked']), 'aud': aud, 'group': 'unverified' if is_unverif else ('featured' if p['featured'] else 'rest'),
+            'joint': int(p['joint_property'] == 'yes'), 'calendar': int(p['calendar_period'] == 'yes'), 'checked': int(p['vendor_checked'] and not is_unverif), 'aud': aud, 'group': 'unverified' if is_unverif else ('featured' if p['featured'] else 'rest'),
             'free-variant': int(is_free_variant(p)),
             's-name': E(p['name'].lower().strip('"#@')), 's-price': sp, 's-free': int(p['free_version'] != 'yes'),
             's-cis': {'yes': 0, 'in development': 1}.get(p['cis'], 2), 's-joint': {'yes': 0, 'paid plans only': 1}.get(p['joint_property'], 2),
             'unverified': int(is_unverif),
         }
         attrs = ' '.join(f'data-{k}="{v}"' for k, v in data.items())
-        _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{' <span class="tag f">Featured</span>' if p['featured'] else ''}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if p['vendor_checked'] else ''}</td>
+        _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{' <span class="tag f">Featured</span>' if p['featured'] else ''}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if p['vendor_checked'] and not is_unverif else ''}</td>
 <td data-label="Price (from)">{price_html(p)}</td><td data-label="Free version">{cell_yn(p['free_version'], 'Not listed by HMRC')}</td>
 <td data-label="Type">{' '.join(f'<span class="tag">{t}</span>' for t in types(p)) or dash('Not listed by HMRC')}</td>
 <td data-label="Income sources">{', '.join(inc) or dash('Not listed by HMRC')}</td>
