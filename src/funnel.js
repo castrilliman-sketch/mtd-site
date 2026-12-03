@@ -60,7 +60,7 @@
     return '<article class="pcard"><p class="pcard-name"><a href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + '</a>' + (p.featured ? ' <span class="tag f">Featured</span>' : '') + '</p>' +
       '<p class="pcard-price">' + price + '</p><p class="pcard-tags">' + tagHtml + '</p>' +
       '<div class="pcard-cta"><a class="btn" href="' + escapeHtml(p.href) + '" rel="' + escapeHtml(p.rel) + '" target="_blank" data-product="' + escapeHtml(p.slug) + '" data-aff="' + (p.aff ? 1 : 0) + '" data-cta="match" data-page="home">' + label + ' ↗</a>' +
-      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">More about ' + escapeHtml(p.name) + '</a></div>' +
+      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">More about it</a></div>' +
       (p.aff ? '<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' : '') + '</article>';
   }
 

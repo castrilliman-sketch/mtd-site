@@ -198,8 +198,13 @@ def price_verified(p):
     return bool(p['vendor_checked'] and not p.get('price_unverifiable'))
 
 def dir_key(p):
-    """Default directory order: featured first, then price-checked, paid plans before free variants, then A-Z."""
-    return (not p['featured'], not price_verified(p), is_free_variant(p), az_name(p))
+    """Default directory order: featured first, in Featured placement order
+    (same order as the Featured cards, so a featured product
+    sits 4th in the table too, not 10th under A-Z); then price-checked,
+    paid plans before free variants, then A-Z for Best of the rest."""
+    if p['featured']:
+        return (False, not price_verified(p), FEATURED_NAMES.index(p['name']))
+    return (True, not price_verified(p), is_free_variant(p), az_name(p))
 
 # ---------- product-page indexing (config/indexing.json) ----------
 IDX = {k: v for k, v in json.load(open(f'{ROOT}/config/indexing.json')).items() if not k.startswith('_')}
@@ -252,7 +257,7 @@ def product_card(p, kind='visit'):
         f'<p class="pcard-price">{card_price(p)}</p>'
         f'<p class="pcard-tags">{tag_html}</p>'
         f'<div class="pcard-cta">{outbound_cta(p, kind=kind, cls="btn", page="home")}'
-        f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about {E(p["name"])}</a></div>'
+        f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
         + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
         f'</article>'
     )
@@ -270,7 +275,7 @@ def featured_card(p):
     return (f'<article class="pcard fcard"><p class="pcard-name"><a href="/software/{E(p["slug"])}/">{E(p["name"])}</a></p>'
             f'<p class="pcard-price">{card_price(p)}</p><ul class="ffacts">{fl}</ul>'
             f'<div class="pcard-cta">{outbound_cta(p, kind="featured", cls="btn", page="home")}'
-            f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about {E(p["name"])}</a></div>'
+            f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
             + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
             '</article>')
 
@@ -627,7 +632,7 @@ def home():
         ("What is MTD bridging software?", "Bridging software connects to records you already keep, such as a spreadsheet, and sends your quarterly updates to HMRC. Some bridging products also submit your tax return; others only send the updates. Use the 'Bridging (spreadsheets)' filter above to see them, or read <a href=\"/guides/mtd-spreadsheets-bridging-software/\">our guide to spreadsheets and bridging software</a>."),
         ("Can I use more than one MTD product?", "Yes. HMRC says you can use more than one product, but only one product for each separate submission. For example, a landlord cannot use two products to send the same property quarterly update. If you combine products, make sure together they cover your quarterly updates and your tax return. <a href=\"https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax\">Source: GOV.UK, Choose the right software</a>"),
         ("When are MTD quarterly updates due?", "For both standard and calendar update periods, the deadlines are 7 August, 7 November, 7 February and 7 May (the following tax year). <a href=\"https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates\">Source: GOV.UK, Send quarterly updates</a>. For what happens if one is late, see <a href=\"/guides/mtd-late-quarterly-update-penalties/\">MTD penalty points explained</a>. For how the two period types differ, see <a href=\"/guides/mtd-standard-vs-calendar-update-periods/\">standard vs calendar update periods</a>."),
-        ("Does HMRC recommend any MTD software?", "No. HMRC says it does not recommend any product or software provider. Every product in this directory has been through HMRC's recognition process. We show our featured products first, because we may earn a commission from them (see our affiliate disclosure), then every other product under Best of the rest. Within each group, price-checked products come first, paid plans before their free variants, then A to Z. You can still filter, including to free versions only."),
+        ("Does HMRC recommend any MTD software?", "No. HMRC says it does not recommend any product or software provider. Every product in this directory has been through HMRC's recognition process. We show our featured products first, because we may earn a commission from them (see our affiliate disclosure), then every other product under Best of the rest. In the Featured group, products are in placement order, the same order as the Featured cards. Within Best of the rest, price-checked products come first, paid plans before their free variants, then A to Z. You can still filter, including to free versions only."),
         ("Why does a product say 'Quarterly updates only'?", "HMRC lists some products as able to send quarterly updates but not to submit your tax return. If you pick one of those, you'll need another product, or an agent, for the tax return after the year ends."),
     ]
     il = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'HMRC-recognised MTD for Income Tax software we have price-checked',
@@ -690,7 +695,7 @@ def home():
 </div></section>
 <div class="wrap">
 <section id="directory"><h2>Compare all HMRC-recognised MTD software</h2>
-<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. {'Affiliate links are marked next to the button. ' if any_aff else ''}Within each group in the table below, paid plans are listed before free variants, then A to Z. In the Featured cards above, paid placement customers are shown in placement order. Products whose price we could not verify are greyed out at the very bottom of the table, under “Unable to verify price”. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
+<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. {'Affiliate links are marked next to the button. ' if any_aff else ''}In the table below, the Featured group is shown in placement order, the same order as the Featured cards above — paid placement customers first. Within Best of the rest, paid plans are listed before free variants, then A to Z. Products whose price we could not verify are greyed out at the very bottom of the table, under “Unable to verify price”. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <section class="featured" aria-labelledby="featured-h"><h3 id="featured-h">Featured MTD software</h3>
 <p class="featured-note">{len(FEATURED)} HMRC-recognised products we may earn a commission from. Featured includes paid placement, shown in placement order; other Featured products are listed paid plans before free variants, then A to Z. Prices checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
@@ -711,7 +716,7 @@ def home():
 <label class="pcf"><input type="checkbox" id="pcf" checked> Show price-checked first</label>
 <select id="aud" aria-label="Who will use it"><option value="">For anyone</option><option value="i">For individuals</option><option value="a">For agents/accountants</option></select>
 </form>
-<p class="count" id="count" aria-live="polite">{n} HMRC-recognised products. Featured products first, then Best of the rest; price-checked first, paid plans before free variants, then A to Z within each. Products whose price we could not verify are listed last, greyed out.</p>
+<p class="count" id="count" aria-live="polite">{n} HMRC-recognised products. Featured products first, in placement order, then Best of the rest; price-checked first, paid plans before free variants, then A to Z within Best of the rest. Products whose price we could not verify are listed last, greyed out.</p>
 <p class="legend"><span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
 <div class="tablewrap"><table class="dir" id="dir"><thead><tr>
 <th data-k="name"><button>Software</button></th><th data-k="price"><button>Price (from)</button></th><th data-k="free"><button>Free version</button></th>
