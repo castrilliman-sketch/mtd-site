@@ -21,7 +21,7 @@
  var pcf=document.getElementById('pcf'),sk='name',sd=1,userSort=false;
  function cmp(a,b){
   if(pcf&&pcf.checked){var ca=+a.getAttribute('data-checked'),cb=+b.getAttribute('data-checked');if(ca!==cb)return cb-ca}
-  if(!userSort){var fa=+a.getAttribute('data-free-variant')||0,fb=+b.getAttribute('data-free-variant')||0;if(fa!==fb)return fa-fb}
+  if(!userSort){var oa=+a.getAttribute('data-ord')||0,ob=+b.getAttribute('data-ord')||0;if(oa!==ob)return oa-ob}
   var x=a.getAttribute('data-s-'+sk),y=b.getAttribute('data-s-'+sk);var nx=parseFloat(x),ny=parseFloat(y);
   var r=((!isNaN(nx)&&!isNaN(ny))?(nx-ny):x.localeCompare(y))*sd;
   if(r===0&&sk!=='name')r=a.getAttribute('data-s-name').localeCompare(b.getAttribute('data-s-name'));
