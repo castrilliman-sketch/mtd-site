@@ -602,7 +602,9 @@ def home():
     rows = {True: [], False: []}
     unverified_rows = []
     # Default order: featured group first, then 'Best of the rest'; price-checked first, paid before free variants, then A-Z (matches directory.js).
-    for p in sorted(products, key=dir_key):
+    # data-ord carries this server order into the page so directory.js can
+    # preserve it on load instead of re-sorting Featured A-Z.
+    for _ord, p in enumerate(sorted(products, key=dir_key)):
         href, rel, aff = link_for(p)
         inc = incomes(p)
         aud = ('i' if p['individual'] == 'yes' else '') + ('a' if p['agent'] == 'yes' else '')
@@ -617,6 +619,7 @@ def home():
             's-name': E(p['name'].lower().strip('"#@')), 's-price': sp, 's-free': int(p['free_version'] != 'yes'),
             's-cis': {'yes': 0, 'in development': 1}.get(p['cis'], 2), 's-joint': {'yes': 0, 'paid plans only': 1}.get(p['joint_property'], 2),
             'unverified': int(is_unverif),
+            'ord': _ord,
         }
         attrs = ' '.join(f'data-{k}="{v}"' for k, v in data.items())
         _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{' <span class="tag f">Featured</span>' if p['featured'] else ''}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if p['vendor_checked'] and not is_unverif else ''}</td>
