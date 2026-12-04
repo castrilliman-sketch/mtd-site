@@ -1,6 +1,6 @@
 # MTD Software Compare – MTD for Income Tax software directory
 
-Static site for https://mtdsoftwarecompare.co.uk. The domain is not live yet; nothing has been published to it.
+Static site, live at https://mtdsoftwarecompare.co.uk.
 
 ## Build & preview
     python3 build.py                      # writes ./dist (pure Python 3, no deps)
@@ -28,7 +28,7 @@ If verifying by HTML tag instead of DNS, paste only the `content` value into `go
 `config/affiliates.json` maps product slug -> tracked URL. Empty = official site, no `rel=sponsored`. When filled, the button becomes `rel="sponsored nofollow noopener"`, gets an inline disclosure, and the disclosure page lists it automatically.
 
 ## Before launch (D)
-- Brand and canonical URL are set in `config/site.json` (`MTD Software Compare`, `https://mtdsoftwarecompare.co.uk`). Register the domain and point DNS before publishing.
+- Brand and canonical URL are set in `config/site.json` (`MTD Software Compare`, `https://mtdsoftwarecompare.co.uk`). The site is live at https://mtdsoftwarecompare.co.uk.
 - Public contact email is `customerservices@mtdsoftwarecompare.co.uk` in `config/site.json` (`contact_email`). The privacy page asks people to contact by email; to show a business postal address instead, add `"postal_address": "..."` to `config/site.json` (never a home address unless D chooses to). The About page and operator name (Daniel Wyatt) are in place.
 - Founders Blog posts live in `data/blog/*.md` (YAML-like front matter + Markdown) and are built by `build.py`.
 
