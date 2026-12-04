@@ -1,5 +1,8 @@
 {
- "_how_to_use": "Products shown in the homepage 'Featured' section. Featuring is commercial (providers with an affiliate programme D can join; research: affiliate-programmes-all-2026-11-23.md). Use HMRC product names exactly. The order of the products list below IS the display order of the Featured cards on the homepage: paid placement customers are placed in placement order (TradeKit is 4th, paid for January 2027; it moves to 1st in January), other Featured products follow paid plans before free variants, then A to Z, with the free variant last. It is not a purely editorial ranking.",
+ "_how_to_use": "Products shown in the homepage 'Featured' section. Featuring is commercial (providers with an affiliate programme D can join; research: affiliate-programmes-all-2026-11-23.md). Use HMRC product names exactly. The order of the products list below IS the display order of the Featured cards on the homepage: paid placement customers are placed in placement order (TradeKit is 4th, paid for January 2027; it moves to 1st in January), other Featured products follow paid plans before free variants, then A to Z, with the free variant last. It is not a purely editorial ranking. paid_placement names are paid ads inside Featured. Each name must also be in products. build.py marks those cards, table rows and match results Sponsored. Paying for a place does not change price, features or whether the product is listed.",
+ "paid_placement": [
+  "TradeKit"
+ ],
  "products": [
   "Accounting from Sage",
   "ANNA Self Assessment",

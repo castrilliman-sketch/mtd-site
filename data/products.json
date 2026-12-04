@@ -3,6 +3,12 @@
  "hmrc_retrieved": "2026-12-03",
  "vendor_checked": "2026-12-02",
  "count": 140,
+ "counts": {
+  "hmrc_recognised": 140,
+  "price_checked": 114,
+  "price_unverifiable": 18,
+  "price_not_yet_checked": 8
+ },
  "products": [
   {
    "name": "1 1 MTD Bridge",
@@ -68,7 +74,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 1.0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "100PcMTD",
@@ -134,7 +141,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 2.25,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "123 e-Filing MTD for Income Tax",
@@ -200,7 +208,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "123 Sheets",
@@ -266,7 +275,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 1.65,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "123 Tax",
@@ -332,7 +342,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 19,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "@1TaxFiler",
@@ -398,7 +409,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 2.08,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Ablegatio Ftax MTD for IT",
@@ -464,7 +476,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 2.08,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Abodient",
@@ -530,7 +543,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 15,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "AbraTax MTD for Income Tax",
@@ -596,7 +610,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Absolute Excel Income Tax Filer/Top Up Tax",
@@ -662,7 +677,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 3.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Accounting from Sage",
@@ -730,7 +746,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 20,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "AccountsPortal",
@@ -796,7 +813,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Acctax (Online) Ltd",
@@ -862,7 +880,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0.62,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Acorah Software Products Ltd (TaxCalc)",
@@ -928,7 +947,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 9.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "ActiveSoft-MTD",
@@ -994,7 +1014,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Adminsoft Accounts",
@@ -1060,7 +1081,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Affordable MTD",
@@ -1126,7 +1148,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 1.67,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Ajaccts",
@@ -1192,7 +1215,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Aligned.tax MTD for Spreadsheets",
@@ -1258,7 +1282,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Andica Accounting Software",
@@ -1324,7 +1349,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 8.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Andica MTD ITSA Software",
@@ -1390,7 +1416,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 2.5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "ANNA Self Assessment",
@@ -1458,7 +1485,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "ApariPro",
@@ -1524,7 +1552,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "ApariSolo",
@@ -1590,7 +1619,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 12.0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "August",
@@ -1656,7 +1686,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 8.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Avona",
@@ -1722,7 +1753,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 15,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "BizHub365",
@@ -1788,7 +1820,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 19,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "bluQube Tax Connect",
@@ -1854,7 +1887,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Bosh",
@@ -1920,7 +1954,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 3.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Briefcase",
@@ -1986,7 +2021,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 19,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Capium Limited — MTD for IT",
@@ -2052,7 +2088,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 20,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Clear Books",
@@ -2120,7 +2157,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Clear Books Free",
@@ -2186,7 +2224,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Clients Assistant",
@@ -2252,7 +2291,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Coconut",
@@ -2320,7 +2360,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 12.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Coconut Free",
@@ -2386,7 +2427,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Crunch",
@@ -2452,7 +2494,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Cuppa",
@@ -2518,7 +2561,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 6,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Deductic MTD",
@@ -2584,7 +2628,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 15,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Distil",
@@ -2650,7 +2695,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 8,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "DIY Tax",
@@ -2716,7 +2762,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 7,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Duly Filed",
@@ -2782,7 +2829,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 5.0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "EasyBooks",
@@ -2848,7 +2896,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 13,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "EasyInvoice",
@@ -2914,7 +2963,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 8.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "EasyTax",
@@ -2980,7 +3030,8 @@
    "vendor_checked": false,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "EasyTaxer.com",
@@ -3046,7 +3097,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 4.08,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Farmplan Business Manager",
@@ -3112,7 +3164,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "FileThat!",
@@ -3178,7 +3231,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 1.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Finaap MTD Income Tax",
@@ -3244,7 +3298,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Finantr",
@@ -3310,7 +3365,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Five Eyes Financial Intelligence",
@@ -3376,7 +3432,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "flonancial",
@@ -3442,7 +3499,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Forbes MTD",
@@ -3508,7 +3566,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 3.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "FreeAgent",
@@ -3576,7 +3635,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "FreeAgent for free with Mettle, NatWest & RBS",
@@ -3644,7 +3704,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "GetGround",
@@ -3710,7 +3771,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Graft",
@@ -3776,7 +3838,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Hammock for landlords",
@@ -3844,7 +3907,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 8,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Harthing",
@@ -3910,7 +3974,8 @@
    "vendor_checked": false,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "HyperTax",
@@ -3976,7 +4041,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "iFiler",
@@ -4042,7 +4108,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Invoice Guru",
@@ -4108,7 +4175,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 12.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "IQ Books",
@@ -4174,7 +4242,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "IRIS Kashflow",
@@ -4242,7 +4311,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 13.5,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Keepr",
@@ -4308,7 +4378,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "KinderStart: Childminding App",
@@ -4374,7 +4445,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 14.49,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Kletta",
@@ -4440,7 +4512,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Landlord Studio",
@@ -4508,7 +4581,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Landlord Vision",
@@ -4576,7 +4650,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 7.99,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "LandlordFile",
@@ -4642,7 +4717,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 2.42,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Landmark Systems - KEYinfinity",
@@ -4708,7 +4784,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Landmark Systems - KEYPrime",
@@ -4774,7 +4851,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "LedgerlyPro",
@@ -4840,7 +4918,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Lendlord",
@@ -4906,7 +4985,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 12,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "LetCompliance",
@@ -4972,7 +5052,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 7.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "LimeBooks",
@@ -5038,7 +5119,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MalgraBooks",
@@ -5104,7 +5186,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Maxim Money",
@@ -5170,7 +5253,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MileClear by SOYO Studios",
@@ -5236,7 +5320,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 4.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Mint Books",
@@ -5302,7 +5387,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 9.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MTD 4 Income Tax",
@@ -5368,7 +5454,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MTD Landlord Services",
@@ -5434,7 +5521,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "My Rental Accounts",
@@ -5500,7 +5588,8 @@
    "vendor_checked": false,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "My Tax Digital (Free)",
@@ -5566,7 +5655,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "My-Therapy-Suite",
@@ -5632,7 +5722,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 24,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "myFilerQ - Income Tax MTD",
@@ -5698,7 +5789,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MyPetSitter",
@@ -5764,7 +5856,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "MYT",
@@ -5830,7 +5923,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Neevii",
@@ -5896,7 +5990,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Nexus by Landlord Studio",
@@ -5962,7 +6057,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 12,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "NJT Tax Return Manager",
@@ -6028,7 +6124,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 3.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Nomi",
@@ -6094,7 +6191,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 32,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Otis Tax",
@@ -6160,7 +6258,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 6.67,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Pandle",
@@ -6226,7 +6325,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "PaTMa Property Manager",
@@ -6294,7 +6394,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Plot Tax",
@@ -6360,7 +6461,8 @@
    "vendor_checked": false,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Powered Now",
@@ -6426,7 +6528,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 28,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Property Income eReturn",
@@ -6492,7 +6595,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "PROXERA",
@@ -6558,7 +6662,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 19.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Quartax",
@@ -6624,7 +6729,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 3.25,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Quarterwise",
@@ -6690,7 +6796,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 12,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "QuickBooks (Intuit)",
@@ -6758,7 +6865,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "QuickFile Accounting Software",
@@ -6824,7 +6932,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 5.0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Qyon Software Ltd",
@@ -6890,7 +6999,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "RentalBux",
@@ -6956,7 +7066,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 6,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "RentalBux Free",
@@ -7022,7 +7133,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "RentFig",
@@ -7088,7 +7200,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Sage Sole Trader & Landlord",
@@ -7156,7 +7269,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 7,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Sage Sole Trader & Landlord Free",
@@ -7224,7 +7338,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Sage50",
@@ -7290,7 +7405,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 129,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "SansDrama",
@@ -7356,7 +7472,8 @@
    "vendor_checked": false,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Self Assessment Direct",
@@ -7422,7 +7539,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Simple Tax Flow",
@@ -7488,7 +7606,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 3.5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "SliQ Invoicing",
@@ -7554,7 +7673,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 4.58,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "SmartPropertyManager.com",
@@ -7620,7 +7740,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9.95,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Snaptax File",
@@ -7686,7 +7807,8 @@
    "vendor_checked": false,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Solar Accounts Online",
@@ -7752,7 +7874,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 11,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "SoleTax",
@@ -7818,7 +7941,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 9.99,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "suiteSheets",
@@ -7884,7 +8008,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 1.67,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Tax Mouse",
@@ -7950,7 +8075,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 4.08,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TaxBridge by Filr",
@@ -8016,7 +8142,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "@Taxd MTD",
@@ -8082,7 +8209,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 6,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TaxDash",
@@ -8148,7 +8276,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 22.5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TaxEase UK",
@@ -8214,7 +8343,8 @@
    "vendor_checked": false,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Taxfix",
@@ -8280,7 +8410,8 @@
    "vendor_checked": false,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TaxNav",
@@ -8346,7 +8477,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 6,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Taxtool for Income Tax",
@@ -8412,7 +8544,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 8.33,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TaxUpdates",
@@ -8478,7 +8611,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "TELUS Farm Accounting",
@@ -8544,7 +8678,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Tide Accounting",
@@ -8612,7 +8747,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "TradeKit",
@@ -8678,7 +8814,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": true
   },
   {
    "name": "TradeKit Free",
@@ -8744,7 +8881,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "\"untied\"",
@@ -8810,7 +8948,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 10.83,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Varro",
@@ -8876,7 +9015,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 4.08,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "VitalTax",
@@ -8942,7 +9082,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "VoxaMTD",
@@ -9008,7 +9149,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 0,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "VT Software",
@@ -9074,7 +9216,8 @@
    "vendor_checked": true,
    "tax_return": false,
    "sort_price": 7.5,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "WaterLily MTD Bridge",
@@ -9140,7 +9283,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": null,
-   "featured": false
+   "featured": false,
+   "paid_placement": false
   },
   {
    "name": "Xero",
@@ -9208,7 +9352,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 7,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   },
   {
    "name": "Zoho",
@@ -9276,7 +9421,8 @@
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 0,
-   "featured": true
+   "featured": true,
+   "paid_placement": false
   }
  ]
 }
