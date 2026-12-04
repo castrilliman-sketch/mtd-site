@@ -3,3 +3,6 @@ stats/index.html
 stats/sample.html
 stats/data/
 stats/earnings.csv
+
+__pycache__/
+*.pyc
