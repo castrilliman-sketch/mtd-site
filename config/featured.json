@@ -1,17 +1,17 @@
 {
- "_how_to_use": "Products shown in the homepage 'Featured' section, in display order. Use HMRC product names exactly. paid_placement names (if any) get a Sponsored label; leave empty until a placement starts. Each name must also be in products.",
+ "_how_to_use": "Products shown in the homepage 'Featured' section. The order of the products list is the display order. Use HMRC product names exactly. paid_placement names (if any) get a Sponsored label; leave empty unless a label is wanted. Each name must also be in products.",
  "paid_placement": [],
  "products": [
   "Accounting from Sage",
   "ANNA Self Assessment",
   "IRIS Kashflow",
+  "TradeKit",
   "Landlord Studio",
   "Landlord Vision",
   "PaTMa Property Manager",
   "QuickBooks (Intuit)",
   "Sage Sole Trader & Landlord",
   "Tide Accounting",
-  "TradeKit",
   "Xero",
   "Zoho",
   "Sage Sole Trader & Landlord Free"
