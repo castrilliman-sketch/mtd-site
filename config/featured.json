@@ -1,17 +1,17 @@
 {
- "_how_to_use": "Products shown in the homepage 'Featured' section. Featuring is commercial (providers with an affiliate programme D can join; research: affiliate-programmes-all-2026-11-23.md). Use HMRC product names exactly. The order of the products list below IS the display order of the Featured cards on the homepage: paid placement customers are placed in placement order, other Featured products follow paid plans before free variants, then A to Z, with the free variant last. It is not a purely editorial ranking. paid_placement names are paid ads inside Featured. Each name must also be in products. build.py marks those cards, table rows and match results Sponsored. Paying for a place does not change price, features or whether the product is listed.",
+ "_how_to_use": "Products shown in the homepage 'Featured' section, in display order. Use HMRC product names exactly. paid_placement names (if any) get a Sponsored label; leave empty until a placement starts. Each name must also be in products.",
  "paid_placement": [],
  "products": [
   "Accounting from Sage",
   "ANNA Self Assessment",
   "IRIS Kashflow",
-  "TradeKit",
   "Landlord Studio",
   "Landlord Vision",
   "PaTMa Property Manager",
   "QuickBooks (Intuit)",
   "Sage Sole Trader & Landlord",
   "Tide Accounting",
+  "TradeKit",
   "Xero",
   "Zoho",
   "Sage Sole Trader & Landlord Free"
