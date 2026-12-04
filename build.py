@@ -177,10 +177,17 @@ def pair_counterpart(p):
         return BY[s[:-5]]
     return BY.get(s + '-free')
 
-FEATURED_NAMES = json.load(open(f'{ROOT}/config/featured.json'))['products']
+_FEAT = json.load(open(f'{ROOT}/config/featured.json'))
+FEATURED_NAMES = _FEAT['products']
+PAID_NAMES = list(_FEAT.get('paid_placement') or [])
 _missing_feat = [n for n in FEATURED_NAMES if n not in {p['name'] for p in products}]
 assert not _missing_feat, f'config/featured.json names not on HMRC list: {_missing_feat}'
-for p in products: p['featured'] = p['name'] in FEATURED_NAMES
+_missing_paid = [n for n in PAID_NAMES if n not in FEATURED_NAMES]
+assert not _missing_paid, f'config/featured.json paid_placement names are not in products: {_missing_paid}'
+_PAID = set(PAID_NAMES)
+for p in products:
+    p['featured'] = p['name'] in FEATURED_NAMES
+    p['paid_placement'] = p['name'] in _PAID
 FEATURED = [p for p in products if p['featured']]
 # Display order is the order of config/featured.json: paid placement
 # customers are placed in placement order, other Featured products follow
@@ -193,9 +200,22 @@ CHECKEDP.sort(key=lambda p: (not p['featured'], is_free_variant(p), az_name(p)))
 
 def price_verified(p):
     """True only when a price was actually verified on the provider's site.
-    vendor_checked alone is not enough: the 18 price-unverifiable products
-    were checked (no price found), so they must NOT count as price-checked."""
+    vendor_checked alone is not enough: products marked price_unverifiable
+    were checked and no price was found, so they must NOT count as price-checked."""
     return bool(p['vendor_checked'] and not p.get('price_unverifiable'))
+
+# Catalogue counts. Every public total (pages, meta descriptions, JSON-LD,
+# llms.txt, data/products.json) reads these names. Do not hardcode them.
+PRICE_CHECKED = [p for p in products if price_verified(p)]
+PRICE_CHECKED.sort(key=lambda p: (not p['featured'], is_free_variant(p), az_name(p)))
+N_HMRC = len(products)  # HMRC-recognised products listed, after config/excluded.json
+N_PRICE_CHECKED = len(PRICE_CHECKED)  # price verified on the provider's own site
+N_PRICE_UNVERIFIED = sum(1 for p in products if p.get('price_unverifiable'))
+N_NOT_YET_CHECKED = N_HMRC - N_PRICE_CHECKED - N_PRICE_UNVERIFIED
+assert N_PRICE_CHECKED + N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED == N_HMRC, (
+    N_HMRC, N_PRICE_CHECKED, N_PRICE_UNVERIFIED, N_NOT_YET_CHECKED)
+_price_gap = [p['name'] for p in PRICE_CHECKED if not p.get('price_text') or p['price_text'] == 'unknown']
+assert not _price_gap, f'price-checked products with no price text: {_price_gap}'
 
 def dir_key(p):
     """Default directory order: featured first, in Featured placement order
@@ -220,10 +240,31 @@ INDEXABLE = {p['slug'] for p in products
 
 # ---------- helpers ----------
 def link_for(p):
-    """Return (href, rel, is_affiliate). Affiliate links get rel=sponsored nofollow."""
+    """Return (href, rel, is_affiliate).
+
+    Affiliate links are sponsored and nofollow. A paid Featured placement
+    links to the provider's own site with rel=sponsored even when it is not
+    an affiliate URL, because the placement itself is paid.
+    """
     if p['affiliate_url']:
         return p['affiliate_url'], 'sponsored nofollow noopener', True
+    if p.get('paid_placement'):
+        return p['website'] or p['hmrc_url'], 'sponsored noopener', False
     return p['website'] or p['hmrc_url'], 'noopener', False
+
+def placement_tags(p, featured=True):
+    """Visible commercial labels. Sponsored means a paid Featured placement."""
+    bits = []
+    if featured and p.get('featured'):
+        bits.append('<span class="tag f">Featured</span>')
+    if p.get('paid_placement'):
+        bits.append('')
+    return (' ' + ' '.join(bits)) if bits else ''
+
+def paid_note(p):
+    if not p.get('paid_placement'):
+        return ''
+    return ''
 
 def outbound_cta(p, kind='visit', cls='btn', page='', label=None):
     """Single affiliate-ready outbound button. Falls back to the official URL."""
@@ -258,6 +299,7 @@ def product_card(p, kind='visit'):
         f'<p class="pcard-tags">{tag_html}</p>'
         f'<div class="pcard-cta">{outbound_cta(p, kind=kind, cls="btn", page="home")}'
         f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
+        + paid_note(p)
         + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
         f'</article>'
     )
@@ -272,16 +314,18 @@ def featured_card(p):
     if p['cis'] == 'yes': facts.append('CIS on tax return')
     if p['joint_property'] == 'yes': facts.append('Joint property splits')
     fl = ''.join(f'<li>{E(x)}</li>' for x in facts[:5])
-    return (f'<article class="pcard fcard"><p class="pcard-name"><a href="/software/{E(p["slug"])}/">{E(p["name"])}</a></p>'
+    return (f'<article class="pcard fcard"><p class="pcard-name"><a href="/software/{E(p["slug"])}/">{E(p["name"])}</a>{placement_tags(p, featured=False)}</p>'
             f'<p class="pcard-price">{card_price(p)}</p><ul class="ffacts">{fl}</ul>'
             f'<div class="pcard-cta">{outbound_cta(p, kind="featured", cls="btn", page="home")}'
             f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
+            + paid_note(p)
             + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
             '</article>')
 
 def finder_payload():
+    """Match cards are price-checked products only. total is the HMRC-recognised directory size."""
     items = []
-    for p in CHECKEDP:
+    for p in PRICE_CHECKED:
         href, rel, aff = link_for(p)
         items.append({
             'slug': p['slug'], 'name': p['name'],
@@ -291,9 +335,15 @@ def finder_payload():
             'creates_records': p['creates_records'], 'uk_property': p['uk_property'],
             'sole_trader': p['sole_trader'], 'href': href, 'rel': rel, 'aff': aff,
             'featured': p['featured'],
+            'paid': p['paid_placement'],
             'free_variant': is_free_variant(p),
         })
-    return json.dumps({'total': len(products), 'products': items}, ensure_ascii=False)
+    return json.dumps({
+        'total': N_HMRC,
+        'hmrc_recognised': N_HMRC,
+        'price_checked': N_PRICE_CHECKED,
+        'products': items,
+    }, ensure_ascii=False)
 
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
 
@@ -377,7 +427,7 @@ def foot():
 <div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>HMRC list last read: {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
 <nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
 <nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
-<p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. If we add any, they'll be clearly labelled; see our <a href="/affiliate-disclosure/">disclosure</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+<p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. Some Featured placements are paid and marked Sponsored. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
 
 def write(path, content):
@@ -505,7 +555,7 @@ def kit_pages():
     pts = ''.join(f'<div class="kp"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in kit_points())
     if EMAIL_ON:
         faq = [
-            ('Is it really free?', 'Yes. There\'s nothing to pay and no card details. The site is paid for by affiliate commissions, which we always label.'),
+            ('Is it really free?', 'Yes. There\'s nothing to pay and no card details. The site is paid for by affiliate commissions and by paid placements in Featured, which we mark Sponsored.'),
             ('What emails will I get?', 'The kit straight away, then three short emails over the next fortnight to help you get ready, a reminder 7 days before each quarterly update and tax return deadline (around 5 or 6 a year), and occasional MTD news when HMRC changes something important.'),
             ('Why do you ask "I am a…"?', 'It\'s optional. It lets us leave out reminders that don\'t apply to you, for example landlord-only points if you\'re a sole trader.'),
             ('Will you pass my details to anyone?', 'No. We never sell or share your details. Our email service stores them for us under contract. If we ever offer to put you in touch with an accountant, that will be a separate request you choose to make.'),
@@ -523,7 +573,7 @@ def kit_pages():
         trust = '<span>✓ Every date from GOV.UK</span> <span>✓ No card, no spam</span> <span>✓ Unsubscribe in one click</span>'
     else:
         faq = [
-            ('Is it really free?', 'Yes. There\'s nothing to pay, no card details and no email address needed. The site is paid for by affiliate commissions, which we always label.'),
+            ('Is it really free?', 'Yes. There\'s nothing to pay, no card details and no email address needed. The site is paid for by affiliate commissions and by paid placements in Featured, which we mark Sponsored.'),
             ('How do I get the kit?', 'Download the PDF and the calendar file from this page. They start downloading straight away.'),
             ('What is the calendar file?', 'It adds every deadline to Google Calendar, Apple Calendar or Outlook, with an alert 7 days before each date. In Google Calendar, open Settings, then Import.'),
             ('Will you email me reminders?', 'Not yet. The calendar file already has a 7-day alert for each date. If we later offer optional email reminders, this page will explain how to sign up, and you will not be added to a list automatically.'),
@@ -573,7 +623,7 @@ def kit_pages():
 <p class="lead">Thanks for confirming. We've also emailed you these links so you can find them later.</p>
 <p class="downloads"><a class="btn big" href="{KIT_PDF}" download>Download the kit (PDF)</a> <a class="btn big ghost" href="{KIT_ICS}" download>Add all deadlines to my calendar (.ics)</a></p>
 <p class="disclose">The calendar file works with Google Calendar (Settings, then Import), Apple Calendar and Outlook. Each date has an alert 7 days before.</p>
-<h2>What next</h2><ol><li>Check when you start: <a href="/do-i-need-mtd/">Do I need MTD, and when?</a></li><li>Find software that fits: <a href="/#directory">compare all {len(products)} HMRC-recognised products</a>.</li>
+<h2>What next</h2><ol><li>Check when you start: <a href="/do-i-need-mtd/">Do I need MTD, and when?</a></li><li>Find software that fits: <a href="/#directory">compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked).</li>
 <li>Look out for our next email in a couple of days: the 5 decisions to make before your first quarterly update.</li></ol></div>'''
     out += foot(); write('/free-mtd-kit/confirmed/', out)
     # Brevo: "confirmation page after submitting the form" (used when JavaScript is off) -> /free-mtd-kit/check-your-inbox/
@@ -597,8 +647,8 @@ def software_ld_item(p):
 
 # ---------- homepage ----------
 def home():
-    n = len(products)
-    free_checked = [p for p in CHECKEDP if not p.get('price_unverifiable') and (p['sort_price'] == 0 or p['free_version'] == 'yes')]
+    n = N_HMRC
+    free_checked = [p for p in PRICE_CHECKED if p['sort_price'] == 0 or p['free_version'] == 'yes']
     rows = {True: [], False: []}
     unverified_rows = []
     # Default order: featured group first, then 'Best of the rest'; price-checked first, paid before free variants, then A-Z (matches directory.js).
@@ -622,13 +672,14 @@ def home():
             'ord': _ord,
         }
         attrs = ' '.join(f'data-{k}="{v}"' for k, v in data.items())
-        _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{' <span class="tag f">Featured</span>' if p['featured'] else ''}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if p['vendor_checked'] and not is_unverif else ''}</td>
+        _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{placement_tags(p)}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if price_verified(p) else ''}</td>
 <td data-label="Price (from)">{price_html(p)}</td><td data-label="Free version">{cell_yn(p['free_version'], 'Not listed by HMRC')}</td>
 <td data-label="Type">{' '.join(f'<span class="tag">{t}</span>' for t in types(p)) or dash('Not listed by HMRC')}</td>
 <td data-label="Income sources">{', '.join(inc) or dash('Not listed by HMRC')}</td>
 <td data-label="Submits">{'Updates + tax return' if p['tax_return'] else 'Quarterly updates only'}</td>
 <td data-label="CIS on tax return">{cell_yn(p['cis'], 'Not listed by HMRC')}</td><td data-label="Joint property">{cell_yn(p['joint_property'], 'Joint property not yet checked')}</td></tr>'''
         (unverified_rows if is_unverif else rows[p['featured']]).append(_row)
+    assert len(unverified_rows) == N_PRICE_UNVERIFIED, (len(unverified_rows), N_PRICE_UNVERIFIED)
     free_list = ''.join(f'<li><a href="/software/{p["slug"]}/">{E(p["name"])}</a>: {E(p["price_text"])}{" – " + E(p["price_note"]) if p.get("price_note") else ""}</li>' for p in free_checked)
     qas = [
         ("Does HMRC provide free software for Making Tax Digital?", "HMRC's guidance says you, or an agent, will need to use commercial software that works with Making Tax Digital for Income Tax. It also says free products are available for people with simple tax affairs, but they may have limits, such as a set number of transactions. <a href=\"https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax\">Source: GOV.UK, Choose the right software</a>"),
@@ -638,8 +689,8 @@ def home():
         ("Does HMRC recommend any MTD software?", "No. HMRC says it does not recommend any product or software provider. Every product in this directory has been through HMRC's recognition process. We show our featured products first, because we may earn a commission from them (see our affiliate disclosure), then every other product under Best of the rest. In the Featured group, products are in placement order, the same order as the Featured cards. Within Best of the rest, price-checked products come first, paid plans before their free variants, then A to Z. You can still filter, including to free versions only."),
         ("Why does a product say 'Quarterly updates only'?", "HMRC lists some products as able to send quarterly updates but not to submit your tax return. If you pick one of those, you'll need another product, or an agent, for the tax return after the year ends."),
     ]
-    il = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'HMRC-recognised MTD for Income Tax software we have price-checked',
-          'numberOfItems': len(CHECKEDP), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': software_ld_item(p)} for i, p in enumerate(CHECKEDP)]}
+    il = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'HMRC-recognised MTD for Income Tax software with a price checked on the provider site',
+          'numberOfItems': N_PRICE_CHECKED, 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': software_ld_item(p)} for i, p in enumerate(PRICE_CHECKED)]}
     web = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': NAME, 'url': BASE + '/', 'inLanguage': 'en-GB'}
     any_aff = any(link_for(p)[2] for p in products)
     popular = [BY[s] for s in POPULAR_SLUGS if s in BY]
@@ -649,11 +700,11 @@ def home():
         f"Compare {n} HMRC-recognised Making Tax Digital apps today",
         f"Compare {n} HMRC-recognised Making Tax Digital apps",
     ]),
-               f"Compare {n} HMRC-recognised MTD software products. Pick who you are and what you need. Prices checked at source.",
+               f"Compare {n} HMRC-recognised MTD products. {N_PRICE_CHECKED} are price-checked on the provider's site. Pick who you are and what you need.",
                "/", [web, il, faq_ld(qas)])
     out += f'''<section class="hero funnel"><div class="wrap">
 <h1>Find your MTD software in 30 seconds</h1>
-<p class="sub">Answer three quick questions and find your MTD software in 30 seconds. {n} HMRC-recognised products are listed below.</p>
+<p class="sub">Answer three quick questions and find your MTD software in 30 seconds. {n} HMRC-recognised products are listed below. {N_PRICE_CHECKED} of them are price-checked.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
 <h2 class="picks-h">Popular picks</h2>
 <div class="pcards row" id="popular">{popular_html}</div>
@@ -691,19 +742,19 @@ def home():
 <h2 class="matches-h">Matches what you picked</h2>
 <p class="matches-note"></p>
 <div class="pcards"></div>
-<p class="matches-more"><a href="#directory">Compare all {n} products</a></p>
+<p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
 <p class="date-strip"><strong>MTD start dates:</strong> <span>6 Apr 2026 · over £50,000</span> <span>6 Apr 2027 · over £30,000</span> <span>6 Apr 2028 · over £20,000</span> <a href="/do-i-need-mtd/">See the start dates explained</a></p>
 </div></section>
 <div class="wrap">
 <section id="directory"><h2>Compare all HMRC-recognised MTD software</h2>
-<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. {'Affiliate links are marked next to the button. ' if any_aff else ''}In the table below, the Featured group is shown in placement order, the same order as the Featured cards above — paid placement customers first. Within Best of the rest, paid plans are listed before free variants, then A to Z. Products whose price we could not verify are greyed out at the very bottom of the table, under “Unable to verify price”. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
+<p class="disclose commercial"><strong>How this list is ordered:</strong> our featured products are ones whose providers run an affiliate programme we can join, so we may earn a commission if you sign up. That's why they're shown first: the featured section is commercial, not a purely editorial ranking. Paid placements inside Featured are marked Sponsored. {'Affiliate links are marked next to the button. ' if any_aff else ''}In the table below, the Featured group is shown in placement order, the same order as the Featured cards above — paid placement customers first. Within Best of the rest, paid plans are listed before free variants, then A to Z. Products whose price we could not verify are greyed out at the very bottom of the table, under “Unable to verify price”. Every HMRC-recognised product is still listed below, and the facts for every product are checked the same way. Paying for a place does not change those facts. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <section class="featured" aria-labelledby="featured-h"><h3 id="featured-h">Featured MTD software</h3>
-<p class="featured-note">{len(FEATURED)} HMRC-recognised products we may earn a commission from. Featured includes paid placement, shown in placement order; other Featured products are listed paid plans before free variants, then A to Z. Prices checked on each provider's own website.</p>
+<p class="featured-note">{len(FEATURED)} HMRC-recognised products in this commercial section. Paid placements are marked Sponsored and shown in placement order. Other Featured products follow: paid plans before free variants, then A to Z. Prices on these cards were checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
 <h3 id="rest-h" class="rest-h">Best of the rest</h3>
-<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {len(unverified_rows)} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. Filter, sort or search the whole list.</p>
+<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. Filter, sort or search the whole list.</p>
 <form class="filters" role="search" onsubmit="return false">
 <input type="search" id="q" placeholder="Search by name, e.g. Xero" aria-label="Search software by name">
 <label><input type="checkbox" data-f="free"> Free version</label>
@@ -719,7 +770,7 @@ def home():
 <label class="pcf"><input type="checkbox" id="pcf" checked> Show price-checked first</label>
 <select id="aud" aria-label="Who will use it"><option value="">For anyone</option><option value="i">For individuals</option><option value="a">For agents/accountants</option></select>
 </form>
-<p class="count" id="count" aria-live="polite">{n} HMRC-recognised products. Featured products first, in placement order, then Best of the rest; price-checked first, paid plans before free variants, then A to Z within Best of the rest. Products whose price we could not verify are listed last, greyed out.</p>
+<p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} HMRC-recognised products, of which {N_PRICE_CHECKED} are price-checked. Featured products first, in placement order, then Best of the rest; price-checked first, paid plans before free variants, then A to Z within Best of the rest. Products whose price we could not verify are listed last, greyed out.</p>
 <p class="legend"><span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
 <div class="tablewrap"><table class="dir" id="dir"><thead><tr>
 <th data-k="name"><button>Software</button></th><th data-k="price"><button>Price (from)</button></th><th data-k="free"><button>Free version</button></th>
@@ -756,6 +807,21 @@ def seo_label(name):
         alt = f"{m.group(1)}-{m.group(2)}{m.group(3)}"
         if not repeated_words(alt):
             return alt
+    # Drop a later copy of a word the name already used, so "Income Tax … Tax"
+    # can sit in a title. The on-page heading keeps the full HMRC name.
+    seen = set()
+    parts = []
+    for bit in re.findall(r'[A-Za-z0-9]+|[^A-Za-z0-9]+', name):
+        if re.fullmatch(r'[A-Za-z0-9]+', bit) and len(bit) >= 2:
+            key = bit.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+        parts.append(bit)
+    collapsed = re.sub(r'\s+', ' ', ''.join(parts)).strip(' /-|')
+    collapsed = re.sub(r'\s+([/|])', r'\1', collapsed)
+    if collapsed and not repeated_words(collapsed):
+        return collapsed
     return name
 
 def product_seo_title(p, heading):
@@ -885,9 +951,9 @@ def product_page(p):
     else:
         price_block = f'<p>We haven\'t checked this price yet. HMRC says: <strong>{"free version available" if p["free_version"] == "yes" else "paid version"}</strong>. See the provider\'s website for current pricing.</p>'
     joint = yn(p['joint_property']) + (f' <a class="disclose" href="{E(p["joint_source"])}" rel="noopener" target="_blank">(source)</a>' if p.get('joint_source') else '')
-    alts = [a for a in CHECKEDP if a['slug'] != p['slug'] and set(incomes(a)) & set(inc)]
+    alts = [a for a in PRICE_CHECKED if a['slug'] != p['slug'] and set(incomes(a)) & set(inc)]
     alts.sort(key=lambda a: (not a['featured'], is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
-    alt_html = ''.join(f'<li><a href="/software/{a["slug"]}/">{E(a["name"])}</a>{" <span class=\"tag f\">Featured</span>" if a["featured"] else ""}: {card_price(a)}</li>' for a in alts[:5])
+    alt_html = ''.join(f'<li><a href="/software/{a["slug"]}/">{E(a["name"])}</a>{placement_tags(a)}: {card_price(a)}</li>' for a in alts[:5])
     tr_rows = ''.join(f'<tr><td>{E(k)}</td><td>{yn(v)}</td></tr>' for k, v in tr.items())
     acc = ', '.join(k for k, v in p['accessibility'].items() if v == 'yes') or 'None listed'
     filing = " It can send quarterly updates and submit your tax return." if p['tax_return'] else " HMRC lists it for quarterly updates only."
@@ -938,8 +1004,8 @@ def product_page(p):
 {signup_block('inline')}
 </div>
 <aside><div class="card"><strong>{E(p['name'])}</strong><p>{price_html(p)}</p>{cta}<p>{cta_note}</p>
-{('<h3>Price-checked alternatives</h3><ul>' + alt_html + '</ul><p class="disclose">Featured products are listed first, then paid plans before free variants; <a href="/affiliate-disclosure/">we may earn a commission</a> from featured products.</p>') if alt_html else ''}
-<p><a href="/#directory">← Compare all {len(products)} products</a></p></div></aside>
+{('<h3>Price-checked alternatives</h3><ul>' + alt_html + '</ul><p class="disclose">Featured products are listed first, then paid plans before free variants. Paid placements are marked Sponsored. <a href="/affiliate-disclosure/">How we make money</a>.</p>') if alt_html else ''}
+<p><a href="/#directory">← Compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked)</p></div></aside>
 </div></div>'''
     out += foot()
     write(f"/software/{p['slug']}/", out)
@@ -967,7 +1033,7 @@ def guide():
     out += f'''<div class="wrap" style="max-width:820px"><p class="breadcrumb"><a href="/">Home</a> › Do I need MTD?</p>
 <h1>Do I need Making Tax Digital, and when?</h1>
 <p class="lead">If you're a sole trader or landlord and your self-employment plus property income <em>before expenses</em> is over £50,000, you should already be using it. Over £30,000, April 2027. Over £20,000, April 2028.</p>
-<p class="cta"><a class="btn" href="/#finder">See matching software</a> <a class="btn ghost" href="/#directory">Compare all {len(products)} products</a></p>
+<p class="cta"><a class="btn" href="/#finder">See matching software</a> <a class="btn ghost" href="/#directory">Compare all {N_HMRC} HMRC-recognised products</a></p>
 <p class="disclose">Every fact on this page comes from GOV.UK and is linked. Last checked {nice_date(CHECKED)}. <a href="/methodology/">How we check</a>.</p>
 <h2>Who needs to use it</h2>
 <p>According to HMRC, you need to use Making Tax Digital for Income Tax if <strong>all</strong> of these apply:</p>
@@ -1015,7 +1081,7 @@ def guide():
 <p>If you're exempt you still send a Self Assessment tax return as normal. Read <a href="/guides/mtd-exemption-digitally-excluded/">who is automatically exempt, and how to apply if you're digitally excluded</a>, including what HMRC won't accept and how appeals work.</p>
 <p class="disclose">Source: <a href="{G}find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax">GOV.UK, Find out if you can get an exemption</a>.</p>
 <h2>Next step: pick your software</h2>
-<p>You'll need HMRC-recognised software. <a class="btn" href="/#directory">Compare all {len(products)} products</a></p>
+<p>You'll need HMRC-recognised software. <a class="btn" href="/#directory">Compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked).</p>
 <p>Browse our <a href="/guides/">plain-English MTD guides</a>, including <a href="/guides/free-mtd-software/">which free MTD software options exist and their limits</a>, <a href="/guides/mtd-spreadsheets-bridging-software/">whether you can keep using spreadsheets</a>, <a href="/guides/mtd-late-quarterly-update-penalties/">how late-update penalty points work</a>, <a href="/guides/mtd-exemption-digitally-excluded/">MTD exemptions and digital exclusion</a>, <a href="/guides/mtd-foreign-property/">MTD for foreign property</a> and <a href="/guides/mtd-standard-vs-calendar-update-periods/">standard vs calendar update periods</a>.</p>
 <h2>Quick answers</h2>{faq_html(qas)}
 </div>'''
@@ -1146,7 +1212,7 @@ def tok_period_table():
 
 def _cnt(f): return str(sum(1 for p in FREE if f(p)))
 GUIDE_TOKENS = {
-    'products_total': lambda: str(len(products)),
+    'products_total': lambda: str(N_HMRC),  # HMRC-recognised products listed
     'free_total': lambda: str(len(FREE)),
     'free_checked_n': lambda: str(len(FREE_CHECKED)),
     'free_unchecked_n': lambda: str(len(FREE_UNCHECKED)),
@@ -1181,7 +1247,7 @@ GUIDE_TOKENS = {
     'fp_table': tok_fp_table,
     'fp_not_listed': tok_fp_not_listed,
     'cal_n': lambda: str(len(CAL)),
-    'cal_no': lambda: str(len(products) - len(CAL)),
+    'cal_no': lambda: str(N_HMRC - len(CAL)),
     'cal_tr': lambda: str(sum(1 for p in CAL if p['tax_return'])),
     'cal_free': lambda: str(sum(1 for p in CAL if p['free_version'] == 'yes')),
     'cal_bridging': lambda: str(sum(1 for p in CAL if p['bridging'] == 'yes')),
@@ -1396,13 +1462,13 @@ def other_pages():
     simple('/methodology/', 'How we check our prices and sources', 'Where our MTD software data comes from, how we check prices, and what "unknown" means.', f'''
 <p class="lead">Our rule is simple: we only show a fact if we can point to where it came from. If we can't confirm something, we say "Unknown" rather than guess.</p>
 <h2>Where the data comes from</h2>
-<ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Last read on {nice_date(HMRC_DATE)}: {len(products)} products. This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
-<li><strong>Prices:</strong> read by us on each provider's own pricing page. Each product page shows the date checked and links to the page. We note introductory offers separately from the regular price. So far we've checked {len(CHECKEDP)} products, starting with the best-known names and those people ask about most on forums.</li>
+<ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Last read on {nice_date(HMRC_DATE)}: {N_HMRC} HMRC-recognised products (after products removed in config/excluded.json). This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
+<li><strong>Prices:</strong> read by us on each provider's own pricing page. A price is checked, meaning verified on that page, for {N_PRICE_CHECKED} of the {N_HMRC} HMRC-recognised products. We opened the provider site for a further {N_PRICE_UNVERIFIED} and could not verify a price, so those are not counted as price-checked. The other {N_NOT_YET_CHECKED} have not had a price check yet. Each checked product page shows the date and links to the page. We note introductory offers separately from the regular price.</li>
 <li><strong>Joint property support:</strong> shown as "Yes" only when the provider's own site says it splits income and expenses between joint owners. HMRC's finder doesn't record this. See <a href="/guides/jointly-owned-property-mtd/">our jointly owned property guide</a>.</li>
 <li><strong>CIS:</strong> "CIS on tax return" is HMRC's status for reporting Construction Industry Scheme deductions on your tax return. It doesn't mean the software files contractor CIS returns.</li>
 <li><strong>Thresholds and dates:</strong> taken directly from GOV.UK and linked wherever they appear.</li></ul>
 <h2>Order and independence</h2>
-<p>The directory shows our <strong>featured</strong> products first. These are products whose providers run an affiliate programme we can join, so featuring them is a commercial decision, not a purely editorial ranking. Every other HMRC-recognised product follows under <strong>Best of the rest</strong>. Within each group, the default order is price-checked products first, then paid plans before their free variants (for example Clear Books before Clear Books Free), then A to Z. Free variants stay in the list, and if you filter to free versions only you still see them. You can also re-sort the table yourself. A commission never decides whether a product is listed or what facts we show: every product's details come from HMRC and the provider's own website, checked the same way.</p>
+<p>The directory shows our <strong>featured</strong> products first. These are products whose providers run an affiliate programme we can join, so featuring them is a commercial decision, not a purely editorial ranking. Paid placements inside Featured are marked <strong>Sponsored</strong>. Every other HMRC-recognised product follows under <strong>Best of the rest</strong>. Within Featured, the order is placement order: paid placements sit where the placement was bought, then other Featured products are paid plans before free variants, then A to Z. Within Best of the rest, the default order is price-checked products first, then paid plans before their free variants (for example Clear Books before Clear Books Free), then A to Z. Free variants stay in the list, and if you filter to free versions only you still see them. You can also re-sort the table yourself. A commission or a paid placement never decides whether a product is listed or what facts we show: every product's details come from HMRC and the provider's own website, checked the same way. Paying for a Featured place changes only where that product sits inside Featured.</p>
 <h2>Which pages search engines see</h2>
 <p>Every HMRC-recognised product has a page, and every page stays linked from the directory. We release product pages to search engines gradually: until a page has information we've checked on the provider's own website, it's kept out of search results, so we don't publish thin pages.</p>
 <h2>Who checks</h2>
@@ -1420,7 +1486,7 @@ def other_pages():
     about_body = f'''
 <p class="lead">I've spent 20 years working in finance in London, in debt purchasing, complaints handling and credit control for a consumer loan company, and I've also trained and managed teams of new starters. That means I've seen money matters from both sides: how businesses and regulators talk, and how hard that language can be for the people on the receiving end.</p>
 <p>I built this site to close that gap. Making Tax Digital is a big change for landlords and sole traders, and most of what's written about it is either jargon or a sales pitch. Here you'll get plain English, the facts checked against GOV.UK and the software providers' own websites, and a clear way to compare your options.</p>
-<p>I use AI to gather and organise the details quickly, but a person always checks the results before anything goes on this site. Where I earn a commission, or could, I'll always tell you. Those products are shown in a labelled Featured section, and the facts about every product are checked the same way.</p>
+<p>I use AI to gather and organise the details quickly, but a person always checks the results before anything goes on this site. Where I earn a commission, or could, I'll always tell you. Those products are shown in a labelled Featured section. A paid Featured placement is marked Sponsored. The facts about every product are checked the same way, whether or not the placement is paid.</p>
 <p class="note-footer">This site gives general information, not personal tax advice.</p>
 <h2>What this site is</h2>
 <p>A plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. It's run by me, {E(OPERATOR)}, founder of {operator_org_link()}, in the UK, and written for UK landlords and sole traders.</p>
@@ -1439,13 +1505,24 @@ def other_pages():
         aff_emails = "If you get our Free MTD Ready Kit, our emails may sometimes mention software we earn a commission from. When they do, we say so in the email, and the same rules apply: a commission never changes what we recommend."
     else:
         aff_emails = "We do not send a kit mailing list at the moment. The kit is a free download, and you do not need to give us an email address. If we later offer optional reminder emails, and those emails mention software we earn a commission from, we will say so in the email, and the same rules will apply: a commission never changes what we recommend."
-    simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money and how affiliate links are marked.', f'''
-<p class="lead">This site is free to use. To pay for it, we may earn a commission when you sign up for some software through links on this site.</p>
-{f'<h2>Right now</h2><p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '.</p>' if live else ''}
+    paid_now = [p for p in FEATURED if p['paid_placement']]
+    paid_list = ', '.join(E(p['name']) for p in paid_now)
+    if live:
+        aff_now = '<p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '. The button says it is an affiliate link and uses <code>rel="sponsored nofollow"</code>.</p>'
+    else:
+        aff_now = '<p>No affiliate links are live yet. Visit buttons go to the provider\'s official website, as listed by HMRC. When an affiliate link is live, the button says it is an affiliate link and uses <code>rel="sponsored nofollow"</code>.</p>'
+    simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money, including paid Featured placements marked Sponsored.', f'''
+<p class="lead">This site is free to use. Some placements are paid, including in the Featured section. When a provider pays for a Featured place, that product is marked Sponsored.</p>
+<h2>Paid placements, including Featured</h2>
+<p>The Featured section is commercial. It is not a ranking of the best software. It lists products whose providers run an affiliate programme we can join, and it includes paid placement. Paid placements are marked with the word <strong>Sponsored</strong> on the card, in the comparison table, in match results, and in price-checked alternative lists. The link on a Sponsored card uses <code>rel="sponsored"</code>.</p>
+<p>Paid placement right now: {paid_list or 'none'}.</p>
+<p>Paying for a Featured place does not change the comparison data. The price, the features and whether a product is listed come from HMRC's software finder and the provider's own website, checked the same way for every product. It does change where that product sits inside Featured: that order is the placement order, not a best-to-worst ranking. It does not change the order of Best of the rest, which is price-checked products first, then paid plans before free variants, then A to Z.</p>
+<h2>Affiliate links</h2>
+{aff_now}
 <h2>Our emails</h2>
 <p>{aff_emails}</p>
-<h2>Other ways we may earn in future</h2>
-<p>If we ever show sponsored placements or refer you to an accountant for a fee, we'll label it clearly on the page where it appears.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
+<h2>Accountants</h2>
+<p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
     simple('/privacy/', 'Privacy information for this site', 'Privacy information for this site.', '''
 ''' + privacy_body(), [('Home', '/'), ('Privacy', '/privacy/')])
     out = head(f'Page not found | {NAME}', 'Page not found.', '/404.html', noindex=True)
@@ -1473,7 +1550,7 @@ def email_privacy():
 def privacy_body():
     op = (f'<p>This site is operated by {E(OPERATOR)}.</p>'
           + (f'<p>Email: {contact_html()}.</p>' if CONTACT_EMAIL else '<p>Contact email coming soon.</p>')
-          + (f'<p>Please contact us by email. We reply to all privacy requests by email.</p>' if not SITE.get('postal_address') else f'<p>Post: {E(SITE["postal_address"])}</p>'))
+          + (f'<p>Please contact us by email. We reply to all privacy requests by email.</p>' if not SITE.get('postal_address') else f'<p>{E(SITE["postal_address"])}</p>'))
     if not ANALYTICS_ON:
         return ("<h2>Cookies and visitor statistics</h2><p>This site doesn't use cookies, analytics or tracking at the moment. "
                 "If that changes, we'll update this page first.</p>" + email_privacy() + "<h2>Other websites</h2><p>When you click through to a software provider, their own privacy policy applies.</p>"
@@ -1566,7 +1643,7 @@ def llms_txt():
         '',
         f'The site is run by {OPERATOR} in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).',
         '',
-        "It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. Prices are checked on each provider's own pricing page. Some links may earn a commission. Featured products are ones whose providers run an affiliate programme, and they are shown first: that placement is commercial, not a purely editorial ranking. Within each group, paid plans are listed before free variants, then A to Z. A commission never decides whether a product is listed or what facts are shown.",
+        f"It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists {N_HMRC} HMRC-recognised products. A price has been checked on the provider's own website for {N_PRICE_CHECKED} of them. Some Featured placements are paid and marked Sponsored. Paying for a place does not change the price, the features or whether a product is listed. It does change where that product sits inside Featured: that order is placement order, not a best-to-worst ranking. A commission never decides whether a product is listed or what facts are shown.",
         '',
         'This site gives general information only. It is not tax, legal or financial advice.',
         '',
@@ -1574,7 +1651,7 @@ def llms_txt():
         '',
         '## Key pages',
         '',
-        item('Home', '/', f'Compare all {len(products)} HMRC-recognised Making Tax Digital for Income Tax products. Pick who you are and what you need to see matching software. Prices checked at source.'),
+        item('Home', '/', f'Compare all {N_HMRC} HMRC-recognised Making Tax Digital for Income Tax products. {N_PRICE_CHECKED} are price-checked on the provider site. Pick who you are and what you need.'),
         item('Do I need Making Tax Digital, and when?', '/do-i-need-mtd/', 'Who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.'),
         item('Making Tax Digital guides', '/guides/', "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites."),
     ]
@@ -1584,12 +1661,12 @@ def llms_txt():
         item('Free MTD Ready Kit', '/free-mtd-kit/', ('Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, a calendar file and email reminders 7 days before each HMRC deadline. Sourced from GOV.UK.' if EMAIL_ON else 'Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, and a calendar file with an alert 7 days before each HMRC deadline. Download from the page; no email address needed. Sourced from GOV.UK.')),
         item('How we check', '/methodology/', 'Where the software data comes from, how prices are checked, what "unknown" means, and how the directory is ordered.'),
         item('About Daniel Wyatt', '/about/', f'Who runs {NAME} and why. {OPERATOR} on 20 years in London finance and a plain-English comparison of Making Tax Digital software.'),
-        item('Affiliate disclosure', '/affiliate-disclosure/', 'How this site makes money and how affiliate links are marked.'),
+        item('Affiliate disclosure', '/affiliate-disclosure/', 'How this site makes money. Paid Featured placements are marked Sponsored. Paying for a place does not change comparison data.'),
         item('Privacy', '/privacy/', 'Privacy information for this site.'),
         '',
         '## Featured MTD software',
         '',
-        f'These {len(FEATURED)} products are shown first on the homepage because their providers run an affiliate programme. Facts below are from HMRC and each provider\'s own website, checked the same way as every other product. Only indexable product pages are listed here.',
+        f'These {len(FEATURED)} products are shown first on the homepage because their providers run an affiliate programme, or because the place is paid. Paid placements are marked Sponsored on the site. Facts below are from HMRC and each provider\'s own website, checked the same way as every other product. Only indexable product pages are listed here.',
         '',
     ]
     featured_listed = [p for p in FEATURED if p['slug'] in INDEXABLE]
@@ -1630,7 +1707,11 @@ if __name__ == '__main__':
     for i in (1, 2): shutil.copy(f'{ROOT}/src/kit-preview-{i}.png', f'{DIST}/assets/kit-preview-{i}.png')
     os.makedirs(f'{DIST}/kit')
     for f in (KIT_PDF, KIT_ICS): shutil.copy(ROOT + f, DIST + f)
-    json.dump({'source': HM['source'], 'hmrc_retrieved': HMRC_DATE, 'vendor_checked': CHECKED, 'count': len(products), 'products': products},
+    json.dump({'source': HM['source'], 'hmrc_retrieved': HMRC_DATE, 'vendor_checked': CHECKED,
+               'count': N_HMRC,
+               'counts': {'hmrc_recognised': N_HMRC, 'price_checked': N_PRICE_CHECKED,
+                          'price_unverifiable': N_PRICE_UNVERIFIED, 'price_not_yet_checked': N_NOT_YET_CHECKED},
+               'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
     home(); guide(); other_pages(); blog_pages(); guide_pages(); kit_pages(); seo_files()
@@ -1638,4 +1719,5 @@ if __name__ == '__main__':
     missing = [k for k in VV['products'] if k not in {p['name'] for p in products}]
     print('Email sign-up:', f"{EMAIL['provider']} ({EMAIL['form_action']})" if EMAIL_ON else 'OFF: kit is a direct download (config/email.json has no provider/form_action)')
     print('Analytics:', f"{ANALYTICS['provider']} ({ANALYTICS['site_id']})" if ANALYTICS_ON else 'OFF (config/analytics.json has no provider/site_id)')
-    print(f'Built {len(products)} product pages ({len(CHECKEDP)} vendor-checked; {len(INDEXABLE)} indexable, {len(products) - len(INDEXABLE)} noindex per config/indexing.json). Unmatched vendor keys: {missing}')
+    print(f'Counts: {N_HMRC} HMRC-recognised, {N_PRICE_CHECKED} price-checked, {N_PRICE_UNVERIFIED} price unverifiable, {N_NOT_YET_CHECKED} not yet price-checked.')
+    print(f'Built {N_HMRC} product pages ({len(CHECKEDP)} vendor-checked; {len(INDEXABLE)} indexable, {N_HMRC - len(INDEXABLE)} noindex per config/indexing.json). Unmatched vendor keys: {missing}')

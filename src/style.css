@@ -265,6 +265,7 @@ header.site .wrap{min-height:52px}
 .ffacts{list-style:none;margin:0;padding:0;font-size:.86rem;color:#374151}
 .ffacts li{padding:1px 0 1px 16px;position:relative}.ffacts li:before{content:"✓";position:absolute;left:0;color:var(--brand);font-weight:700}
 .tag.f{background:#0b6e4f;color:#fff}
+.tag.s{background:#7a4e12;color:#fff}
 .rest-h{margin:8px 0 2px;font-size:1.15rem;color:#4b5563}
 .rest-note{margin:0 0 10px;color:#4b5563;font-size:.9rem}
 tr.grp th{background:#eef2f0;color:#1f2937;text-align:left;font-size:.85rem;letter-spacing:.03em;text-transform:uppercase;padding:8px 10px}

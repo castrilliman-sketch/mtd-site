@@ -12,7 +12,11 @@
    r.hidden=!ok;if(ok)n++;
   });
   grps.forEach(function(g){var k=g.getAttribute('data-grp');g.hidden=!rows.some(function(r){return !r.hidden&&r.getAttribute('data-group')===k})});
-  cnt.textContent=n+' of '+rows.length+' HMRC-recognised products shown';
+  var hmrc=cnt.getAttribute('data-hmrc')||String(rows.length);
+  var priced=cnt.getAttribute('data-price-checked');
+  var line=n+' of '+hmrc+' HMRC-recognised products shown';
+  if(priced) line+='. '+priced+' of '+hmrc+' are price-checked';
+  cnt.textContent=line;
   var p=new URLSearchParams();if(s)p.set('q',s);on.forEach(function(f){p.append('f',f)});if(aud&&aud.value)p.set('aud',aud.value);if(pcf&&!pcf.checked)p.set('pcf','0');
   history.replaceState(null,'',p.toString()?'?'+p+'#directory':location.pathname);
  }

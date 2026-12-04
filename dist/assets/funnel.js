@@ -57,10 +57,12 @@
     if (p.free_version === 'yes') tags.push('Free version');
     var tagHtml = tags.slice(0, 4).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
     var label = p.aff ? ('View ' + p.name + ' deal') : ('Visit ' + p.name);
-    return '<article class="pcard"><p class="pcard-name"><a href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + '</a>' + (p.featured ? ' <span class="tag f">Featured</span>' : '') + '</p>' +
+    var marks = (p.featured ? ' <span class="tag f">Featured</span>' : '') + (p.paid ? '' : '');
+    return '<article class="pcard"><p class="pcard-name"><a href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + '</a>' + marks + '</p>' +
       '<p class="pcard-price">' + price + '</p><p class="pcard-tags">' + tagHtml + '</p>' +
       '<div class="pcard-cta"><a class="btn" href="' + escapeHtml(p.href) + '" rel="' + escapeHtml(p.rel) + '" target="_blank" data-product="' + escapeHtml(p.slug) + '" data-aff="' + (p.aff ? 1 : 0) + '" data-cta="match" data-page="home">' + label + ' ↗</a>' +
-      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">More about ' + escapeHtml(p.name) + '</a></div>' +
+      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">More about it</a></div>' +
+      (p.paid ? '' : '') +
       (p.aff ? '<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' : '') + '</article>';
   }
 
@@ -77,7 +79,7 @@
       heading.textContent = 'No price-checked matches for that combination';
       note.textContent = 'Try another option, or browse the full list.';
       cards.innerHTML = '';
-      more.innerHTML = '<a class="btn ghost" href="#directory">Compare all ' + total + ' products</a>';
+      more.innerHTML = '<a class="btn ghost" href="#directory">Compare all ' + total + ' HMRC-recognised products</a>';
     } else {
       heading.textContent = 'Matches what you picked';
       var extra = s.keep === 'paper' ? ' Paper records need to be kept digitally for MTD; these options create records in software.' : '';
@@ -85,7 +87,7 @@
         (shown.some(function (p) { return p.featured; }) ? ' Featured products, which we may earn a commission from, are shown first.' : '') +
         ' Paid plans are listed before free variants.' + extra;
       cards.innerHTML = shown.map(card).join('');
-      more.innerHTML = '<a href="#directory">Compare all ' + total + ' products</a>';
+      more.innerHTML = '<a href="#directory">Compare all ' + total + ' HMRC-recognised products</a>';
     }
     if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
