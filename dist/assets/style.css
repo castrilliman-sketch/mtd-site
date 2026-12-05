@@ -281,3 +281,26 @@ tr.unverified-row td.name a{color:#4b5563;font-weight:600}
 tr.unverified-row td a{color:#4b5563}
 tr.unverified-row .tag{opacity:.75}
 tr.unverified-row .price-unverified{color:#b3261e}
+
+/* Deadline hub and Do I need MTD? checker */
+.next-deadline{background:var(--warn);border:1px solid #f0dca0;border-radius:var(--radius);padding:16px 18px;margin:18px 0}
+.next-deadline h2{margin:0 0 .35em;font-size:1.2rem}
+.next-deadline p{margin:0 0 .45em}
+.next-deadline p:last-child{margin-bottom:0}
+table.deadlines tr.is-next{background:var(--warn)}
+table.deadlines tr.is-next td{font-weight:600}
+table.deadlines tr.passed{color:var(--muted)}
+.checker{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:22px 0}
+.checker h2{margin-top:0}
+.checker fieldset{border:0;padding:0;margin:0 0 16px}
+.checker legend{font-weight:700;margin-bottom:8px;padding:0}
+.checker .pills{display:flex;flex-wrap:wrap;gap:8px}
+.checker .money{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 16px}
+.checker label.sf span{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.checker input[type=text]{width:100%;padding:12px;border:1px solid #c6ccd6;border-radius:8px;font-size:1rem;font-family:inherit;background:#fff}
+.checker input[type=text]:focus{outline:3px solid rgba(11,110,79,.25);border-color:var(--brand)}
+.checker-result{margin-top:16px}
+.checker-result:focus{outline:none}
+.checker-out h3{margin:0 0 .4em}
+.checker-out .cta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#checker-signup{margin-top:16px}

@@ -419,13 +419,13 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
-<nav class="main" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<nav class="main" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
 <main id="main">'''
 
 def foot():
     return f'''</main><footer class="site"><div class="wrap"><div class="cols3">
 <div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>HMRC list last read: {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
-<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
+<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
 <nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
@@ -623,7 +623,7 @@ def kit_pages():
 <p class="lead">Thanks for confirming. We've also emailed you these links so you can find them later.</p>
 <p class="downloads"><a class="btn big" href="{KIT_PDF}" download>Download the kit (PDF)</a> <a class="btn big ghost" href="{KIT_ICS}" download>Add all deadlines to my calendar (.ics)</a></p>
 <p class="disclose">The calendar file works with Google Calendar (Settings, then Import), Apple Calendar and Outlook. Each date has an alert 7 days before.</p>
-<h2>What next</h2><ol><li>Check when you start: <a href="/do-i-need-mtd/">Do I need MTD, and when?</a></li><li>Find software that fits: <a href="/#directory">compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked).</li>
+<h2>What next</h2><ol><li>Check when you start: <a href="/do-i-need-mtd/">Do I need MTD, and when?</a></li><li>See the dates: <a href="/mtd-deadlines/">MTD deadlines for 2026 to 2027</a>.</li><li>Find software that fits: <a href="/#directory">compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked).</li>
 <li>Look out for our next email in a couple of days: the 5 decisions to make before your first quarterly update.</li></ol></div>'''
     out += foot(); write('/free-mtd-kit/confirmed/', out)
     # Brevo: "confirmation page after submitting the form" (used when JavaScript is off) -> /free-mtd-kit/check-your-inbox/
@@ -685,7 +685,7 @@ def home():
         ("Does HMRC provide free software for Making Tax Digital?", "HMRC's guidance says you, or an agent, will need to use commercial software that works with Making Tax Digital for Income Tax. It also says free products are available for people with simple tax affairs, but they may have limits, such as a set number of transactions. <a href=\"https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax\">Source: GOV.UK, Choose the right software</a>"),
         ("What is MTD bridging software?", "Bridging software connects to records you already keep, such as a spreadsheet, and sends your quarterly updates to HMRC. Some bridging products also submit your tax return; others only send the updates. Use the 'Bridging (spreadsheets)' filter above to see them, or read <a href=\"/guides/mtd-spreadsheets-bridging-software/\">our guide to spreadsheets and bridging software</a>."),
         ("Can I use more than one MTD product?", "Yes. HMRC says you can use more than one product, but only one product for each separate submission. For example, a landlord cannot use two products to send the same property quarterly update. If you combine products, make sure together they cover your quarterly updates and your tax return. <a href=\"https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax\">Source: GOV.UK, Choose the right software</a>"),
-        ("When are MTD quarterly updates due?", "For both standard and calendar update periods, the deadlines are 7 August, 7 November, 7 February and 7 May (the following tax year). <a href=\"https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates\">Source: GOV.UK, Send quarterly updates</a>. For what happens if one is late, see <a href=\"/guides/mtd-late-quarterly-update-penalties/\">MTD penalty points explained</a>. For how the two period types differ, see <a href=\"/guides/mtd-standard-vs-calendar-update-periods/\">standard vs calendar update periods</a>."),
+        ("When are MTD quarterly updates due?", "For both standard and calendar update periods, the deadlines are 7 August, 7 November, 7 February and 7 May (the following tax year). The dates for 2026 to 2027 are on our <a href=\"/mtd-deadlines/\">MTD deadlines page</a>. <a href=\"https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates\">Source: GOV.UK, Send quarterly updates</a>. For what happens if one is late, see <a href=\"/guides/mtd-late-quarterly-update-penalties/\">MTD penalty points explained</a>. For how the two period types differ, see <a href=\"/guides/mtd-standard-vs-calendar-update-periods/\">standard vs calendar update periods</a>."),
         ("Does HMRC recommend any MTD software?", "No. HMRC says it does not recommend any product or software provider. Every product in this directory has been through HMRC's recognition process. We show our featured products first, because we may earn a commission from them (see our affiliate disclosure), then every other product under Best of the rest. Within Best of the rest, price-checked products come first, paid plans before their free variants, then A to Z. You can still filter, including to free versions only."),
         ("Why does a product say 'Quarterly updates only'?", "HMRC lists some products as able to send quarterly updates but not to submit your tax return. If you pick one of those, you'll need another product, or an agent, for the tax return after the year ends."),
     ]
@@ -705,7 +705,7 @@ def home():
     out += f'''<section class="hero funnel"><div class="wrap">
 <h1>Find your MTD software in 30 seconds</h1>
 <p class="sub">Answer three quick questions and find your MTD software in 30 seconds. {n} HMRC-recognised products are listed below. {N_PRICE_CHECKED} of them are price-checked.</p>
-<p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
+<p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="hero-link" href="/mtd-deadlines/">Deadlines</a></p>
 <h2 class="picks-h">Popular picks</h2>
 <div class="pcards row" id="popular">{popular_html}</div>
 <form class="finder" id="finder" action="/#directory" method="get">
@@ -745,7 +745,7 @@ def home():
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
-<p class="date-strip"><strong>MTD start dates:</strong> <span>6 Apr 2026 · over £50,000</span> <span>6 Apr 2027 · over £30,000</span> <span>6 Apr 2028 · over £20,000</span> <a href="/do-i-need-mtd/">See the start dates explained</a></p>
+<p class="date-strip"><strong>MTD start dates:</strong> <span>6 Apr 2026 · over £50,000</span> <span>6 Apr 2027 · over £30,000</span> <span>6 Apr 2028 · over £20,000</span> <a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">Deadlines</a></p>
 </div></section>
 <div class="wrap">
 <section id="directory"><h2>Compare all HMRC-recognised MTD software</h2>
@@ -1011,6 +1011,122 @@ def product_page(p):
     write(f"/software/{p['slug']}/", out)
 
 # ---------- guide ----------
+def quarters_for(start_year):
+    """Concrete quarterly periods and deadlines for a tax year starting 6 April start_year."""
+    y, n = start_year, start_year + 1
+    return [
+        {'n': 1, 'standard': f'6 April {y} to 5 July {y}', 'calendar': f'1 April {y} to 30 June {y}', 'deadline': f'7 August {y}', 'iso': f'{y}-08-07'},
+        {'n': 2, 'standard': f'6 April {y} to 5 October {y}', 'calendar': f'1 April {y} to 30 September {y}', 'deadline': f'7 November {y}', 'iso': f'{y}-11-07'},
+        {'n': 3, 'standard': f'6 April {y} to 5 January {n}', 'calendar': f'1 April {y} to 31 December {y}', 'deadline': f'7 February {n}', 'iso': f'{n}-02-07'},
+        {'n': 4, 'standard': f'6 April {y} to 5 April {n}', 'calendar': f'1 April {y} to 31 March {n}', 'deadline': f'7 May {n}', 'iso': f'{n}-05-07'},
+    ]
+
+def deadline_pages():
+    """Hub page: /mtd-deadlines/ — 2026 to 2027 quarterly dates, next deadline, April 2027 threshold."""
+    G = 'https://www.gov.uk/guidance/'
+    q_url = DL['sources']['quarterly']
+    ret_url = DL['sources']['tax_return']
+    facts = nice_date(DL.get('checked') or CHECKED)
+    today = datetime.date.today()
+    rows = quarters_for(2026)
+    next_q = next((r for r in rows if datetime.date.fromisoformat(r['iso']) >= today), None)
+    sa_2025 = {'title': '2025 to 2026 Self Assessment tax return', 'iso': '2027-01-31',
+               'note': 'Everyone in Self Assessment still sends this return the usual way. HMRC uses it to check the £30,000 threshold for April 2027.'}
+    mtd_return = {'title': '2026 to 2027 tax return', 'iso': '2028-01-31',
+                  'note': 'If you started MTD from 6 April 2026, you submit this return through your compatible software, after your final quarterly update. If you start MTD from 6 April 2027, this is the last return you send the usual way.'}
+
+    def mark(iso):
+        d = datetime.date.fromisoformat(iso)
+        if next_q and iso == next_q['iso']:
+            return ' class="is-next"'
+        if d < today:
+            return ' class="passed"'
+        return ''
+
+    body_rows = ''.join(
+        f'<tr{mark(r["iso"])}><td>Update {r["n"]}</td><td>{E(r["standard"])}</td><td>{E(r["calendar"])}</td><td>{E(r["deadline"])}'
+        + (' <span class="tag v">Next</span>' if next_q and r["iso"] == next_q["iso"] else (' <span class="tag">Passed</span>' if datetime.date.fromisoformat(r["iso"]) < today else ''))
+        + '</td></tr>'
+        for r in rows
+    )
+
+    if next_q:
+        next_box = f'''<div class="next-deadline" id="next">
+<h2>Next quarterly update: {E(next_q["deadline"])}</h2>
+<p>This is quarterly update {next_q["n"]} for the 2026 to 2027 tax year. For standard update periods it covers {E(next_q["standard"])}. For calendar update periods it covers {E(next_q["calendar"])}.</p>
+<p>You can send an update any time after the period ends, up to and including the deadline. You can also send it up to 10 days before the period ends if you do not expect any more transactions.</p>
+<p class="disclose">Source: <a href="{E(q_url)}">GOV.UK, Send quarterly updates</a>.</p>
+</div>'''
+    else:
+        next_box = '<p class="note">All quarterly updates for 2026 to 2027 have now passed. See the tax return deadline below.</p>'
+
+    sa_soon = datetime.date.fromisoformat(sa_2025['iso']) >= today
+    sa_note = ''
+    if sa_soon and (not next_q or datetime.date.fromisoformat(sa_2025['iso']) < datetime.date.fromisoformat(next_q['iso'])):
+        sa_note = f'''<div class="info">
+<p><strong>Also coming up: {nice_date(sa_2025["iso"])}.</strong> {E(sa_2025["note"])} After this, the next quarterly update is {E(next_q["deadline"]) if next_q else "listed below"}.</p>
+<p class="disclose">Source: <a href="{E(ret_url)}">GOV.UK, Submit your tax return</a>.</p>
+</div>'''
+
+    qas = [
+        ("When are the 2026 to 2027 quarterly updates due?",
+         "The deadlines are 7 August 2026, 7 November 2026, 7 February 2027 and 7 May 2027. They are the same for standard and calendar update periods. Each update covers the tax year so far, not just the last three months."),
+        ("When is the tax return due?",
+         "You must submit your tax return by 31 January after the end of the tax year. For 2026 to 2027 that is 31 January 2028. You still send a Self Assessment return the usual way for the tax year before you start using Making Tax Digital, so the 2025 to 2026 return is due 31 January 2027."),
+        ("What changes on 6 April 2027?",
+         "Sole traders and landlords whose qualifying income was over £30,000 in the 2025 to 2026 tax year need to use Making Tax Digital for Income Tax from 6 April 2027. Their first quarterly update is due by 7 August 2027."),
+    ]
+
+    title = choose_title([
+        'Making Tax Digital quarterly deadlines for 2026 to 2027',
+        'Making Tax Digital deadlines for 2026 to 2027 updates',
+        'Deadlines for Making Tax Digital in 2026 and 2027',
+    ])
+    desc = 'Quarterly update dates for Making Tax Digital in 2026 to 2027, the next deadline, the April 2027 £30,000 threshold, and when your tax return is due.'
+    out = head(title, desc, '/mtd-deadlines/', [faq_ld(qas), crumb_ld([('Home', '/'), ('MTD deadlines', '/mtd-deadlines/')])])
+    out += f'''<div class="wrap" style="max-width:820px"><p class="breadcrumb"><a href="/">Home</a> \u203a MTD deadlines</p>
+<h1>Making Tax Digital deadlines for 2026 to 2027</h1>
+<p class="lead">Four quarterly updates, then your tax return. The dates below are for the 2026 to 2027 tax year. If you are starting in April 2027, jump to <a href="#april-2027">the £30,000 threshold change</a>.</p>
+<p class="disclose">Every date comes from GOV.UK and is linked. Last checked {facts}. This is guidance only, not tax advice. This site is not affiliated with HMRC. <a href="/do-i-need-mtd/">Check if you need MTD, and from when</a>.</p>
+{next_box}{sa_note}
+<h2>Quarterly update dates for 2026 to 2027</h2>
+<p>There are two types of update period. Standard periods (the default) follow the tax year, 6 April to 5 April. Calendar periods are for accounts that run 1 April to 31 March. The deadlines are the same for both. Each update covers from the start of the tax year to the end of the update period, not just the last three months.</p>
+<div class="tablewrap"><table class="deadlines"><thead><tr><th>Update</th><th>Standard period</th><th>Calendar period</th><th>Deadline</th></tr></thead><tbody>
+{body_rows}
+</tbody></table></div>
+<p>If you have had no income or expenses in a period, you still have to send the update. If you want calendar periods, choose that in your software before you send your first update, because you cannot change it for the rest of the tax year afterwards. More on <a href="/guides/mtd-standard-vs-calendar-update-periods/">standard vs calendar update periods</a>.</p>
+<p class="disclose">Source: <a href="{E(q_url)}">GOV.UK, Send quarterly updates</a>.</p>
+<h2>Tax return deadline</h2>
+<p>Once you have sent your final quarterly update, you still need to complete and submit your tax return using your Making Tax Digital for Income Tax software. You must do this by 31 January after the end of the tax year, but you can submit it earlier.</p>
+<ul>
+<li><strong>{nice_date(sa_2025["iso"])}:</strong> {E(sa_2025["title"])}. {E(sa_2025["note"])}</li>
+<li><strong>{nice_date(mtd_return["iso"])}:</strong> {E(mtd_return["title"])}. {E(mtd_return["note"])}</li>
+</ul>
+<p>GOV.UK also says the deadline to pay any tax you owe is 31 January after the end of the tax year.</p>
+<p class="disclose">Sources: <a href="{E(ret_url)}">GOV.UK, Submit your tax return</a>; <a href="{G}penalties-for-making-tax-digital-for-income-tax">GOV.UK, Penalties for Making Tax Digital for Income Tax</a>.</p>
+{signup_block('inline')}
+<h2 id="april-2027">The April 2027 threshold: over £30,000</h2>
+<p>From <strong>6 April 2027</strong>, sole traders and landlords registered for Self Assessment need to use Making Tax Digital for Income Tax if their qualifying income was <strong>over £30,000</strong> in the 2025 to 2026 tax year. Qualifying income is self-employment plus property income before expenses.</p>
+<p>If you are in this group:</p>
+<ul>
+<li>You should sign up before 6 April 2027.</li>
+<li>Your first quarterly update is due by <strong>7 August 2027</strong>.</li>
+<li>You still send your 2026 to 2027 tax return the usual way, by 31 January 2028.</li>
+<li>Your first tax return through MTD software is the 2027 to 2028 return, due 31 January 2029.</li>
+<li>GOV.UK says there are no penalty points for late quarterly updates in your first tax year, but you still have to send them before you can submit your tax return, and a late tax return still gets a penalty point.</li>
+</ul>
+<p>People who already started in April 2026 (qualifying income over £50,000 in 2024 to 2025) stay in MTD and keep sending quarterly updates. From 6 April 2028 the threshold widens again, to qualifying income over £20,000 in the 2026 to 2027 tax year.</p>
+<p>If you are not sure which group you are in, use our <a href="/do-i-need-mtd/#checker">Do I need MTD? checker</a>, or read <a href="/guides/sign-up-mtd-april-2027/">how and when to sign up from April 2027</a>.</p>
+<p class="disclose">Sources: <a href="{ELIGIBILITY_URL}">GOV.UK, Find out if and when you need to use Making Tax Digital for Income Tax</a>; <a href="{G}sign-up-for-making-tax-digital-for-income-tax">GOV.UK, Sign up for Making Tax Digital for Income Tax</a>; <a href="{E(q_url)}">GOV.UK, Send quarterly updates</a>; <a href="{G}penalties-for-making-tax-digital-for-income-tax">GOV.UK, Penalties for Making Tax Digital for Income Tax</a>.</p>
+<h2>If an update is late</h2>
+<p>Late quarterly updates and late tax returns can earn penalty points. At 4 points there is a £200 penalty. If you need to use MTD from 6 April 2026 or 6 April 2027, HMRC says there are no penalty points for late quarterly updates in your first tax year. Read <a href="/guides/mtd-late-quarterly-update-penalties/">how MTD penalty points work</a>.</p>
+<p class="cta"><a class="btn" href="/#directory">Compare MTD software</a> <a class="btn ghost" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="btn ghost" href="/free-mtd-kit/">Free deadline calendar</a></p>
+<h2>Quick answers</h2>{faq_html(qas)}
+</div>'''
+    out += foot()
+    write('/mtd-deadlines/', out)
+
+
 def guide():
     G = 'https://www.gov.uk/guidance/'
     qas = [
@@ -1028,13 +1144,47 @@ def guide():
         'Do I need Making Tax Digital, and when?',
         'Do I need Making Tax Digital yet?',
     ]),
-               'Who needs MTD for Income Tax, the £50,000, £30,000 and £20,000 thresholds, quarterly deadlines and exemptions. Sourced from GOV.UK.',
+               'Who needs MTD for Income Tax, the £50,000, £30,000 and £20,000 thresholds, a checker, quarterly deadlines and exemptions. Sourced from GOV.UK.',
                '/do-i-need-mtd/', [faq_ld(qas), crumb_ld([('Home', '/'), ('Do I need MTD?', '/do-i-need-mtd/')])])
     out += f'''<div class="wrap" style="max-width:820px"><p class="breadcrumb"><a href="/">Home</a> › Do I need MTD?</p>
 <h1>Do I need Making Tax Digital, and when?</h1>
 <p class="lead">If you're a sole trader or landlord and your self-employment plus property income <em>before expenses</em> is over £50,000, you should already be using it. Over £30,000, April 2027. Over £20,000, April 2028.</p>
-<p class="cta"><a class="btn" href="/#finder">See matching software</a> <a class="btn ghost" href="/#directory">Compare all {N_HMRC} HMRC-recognised products</a></p>
-<p class="disclose">Every fact on this page comes from GOV.UK and is linked. Last checked {nice_date(CHECKED)}. <a href="/methodology/">How we check</a>.</p>
+<p class="cta"><a class="btn" href="#checker">Check if you need it</a> <a class="btn ghost" href="/#directory">Compare all {N_HMRC} HMRC-recognised products</a></p>
+<p class="disclose">Every fact on this page comes from GOV.UK and is linked. Last checked {nice_date(DL.get("checked") or CHECKED)}. <a href="/methodology/">How we check</a>.</p>
+<section class="checker" id="checker">
+<h2>Check if you need it, and from when</h2>
+<p>Enter your qualifying income — self-employment plus property income <em>before expenses</em>. The result uses the thresholds published on GOV.UK. This is guidance only, not tax advice, and this site is not affiliated with HMRC.</p>
+<form id="mtd-need-form" data-today="{datetime.date.today().isoformat()}" action="#checker-result" method="get">
+<fieldset>
+<legend>Are you a sole trader or a landlord registered for Self Assessment?</legend>
+<div class="pills">
+<label class="pill"><input type="radio" name="on-sa" value="yes" required><span>Yes</span></label>
+<label class="pill"><input type="radio" name="on-sa" value="no"><span>No</span></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Where does your income come from?</legend>
+<div class="pills">
+<label class="pill"><input type="radio" name="income-source" value="sole" required><span>Self-employment</span></label>
+<label class="pill"><input type="radio" name="income-source" value="property"><span>Property (landlord)</span></label>
+<label class="pill"><input type="radio" name="income-source" value="both"><span>Both</span></label>
+<label class="pill"><input type="radio" name="income-source" value="none"><span>I no longer get either</span></label>
+</div>
+</fieldset>
+<p>Qualifying income for each tax year, in pounds, before expenses. Leave a year blank if you do not have the figure. The 2026 to 2027 tax year is still in progress.</p>
+<div class="money">
+<label class="sf"><span>2024 to 2025</span><input type="text" name="y2024" inputmode="decimal" autocomplete="off" placeholder="e.g. 25000"></label>
+<label class="sf"><span>2025 to 2026</span><input type="text" name="y2025" inputmode="decimal" autocomplete="off" placeholder="e.g. 25000"></label>
+<label class="sf"><span>2026 to 2027 (optional)</span><input type="text" name="y2026" inputmode="decimal" autocomplete="off" placeholder="e.g. 25000"></label>
+</div>
+<p><button type="submit" class="btn big">See my result</button></p>
+</form>
+<div id="checker-result" class="checker-result" hidden tabindex="-1"></div>
+<div id="checker-signup" hidden>{signup_block('inline')}</div>
+<p class="disclose">The checker runs in your browser. We do not collect the figures you enter. Last checked {nice_date(DL.get("checked") or CHECKED)}.</p>
+<noscript><p class="note">This checker needs JavaScript. You can use the tables below, or <a href="https://www.tax.service.gov.uk/guidance/check-if-you-need-to-use-making-tax-digital-for-income-tax">HMRC's own checker</a>.</p></noscript>
+</section>
+<script src="/assets/mtd-checker.js" defer></script>
 <h2>Who needs to use it</h2>
 <p>According to HMRC, you need to use Making Tax Digital for Income Tax if <strong>all</strong> of these apply:</p>
 <ul><li>you're a sole trader or a landlord registered for Self Assessment</li><li>you get income from self-employment or property, or both</li><li>your qualifying income is over the threshold for the relevant tax year</li></ul>
@@ -1058,6 +1208,7 @@ def guide():
 <li><strong>Submit your tax return</strong> through software by 31 January after the tax year, adding any other income.</li></ol>
 <p class="disclose">Source: <a href="{G}choose-the-right-software-for-making-tax-digital-for-income-tax">GOV.UK, Choose the right software</a>.</p>
 <h2>Quarterly update deadlines</h2>
+<p>The concrete dates for 2026 to 2027, including the next deadline, are on our <a href="/mtd-deadlines/">MTD deadlines page</a>.</p>
 <div class="tablewrap"><table><thead><tr><th>Standard period (tax year)</th><th>Calendar period</th><th>Deadline</th></tr></thead><tbody>
 <tr><td>6 April to 5 July</td><td>1 April to 30 June</td><td>7 August</td></tr>
 <tr><td>6 April to 5 October</td><td>1 April to 30 September</td><td>7 November</td></tr>
@@ -1065,7 +1216,6 @@ def guide():
 <tr><td>6 April to 5 April</td><td>1 April to 31 March</td><td>7 May (following tax year)</td></tr></tbody></table></div>
 <p>If you've had no income or expenses in a period, you still have to send the update. If you want calendar periods, choose that in your software before you send your first update, because you can't change it for the rest of the tax year afterwards. More on <a href="/guides/mtd-standard-vs-calendar-update-periods/">standard vs calendar update periods</a>, including which software lists calendar periods.</p>
 <p class="disclose">Source: <a href="{G}use-making-tax-digital-for-income-tax/send-quarterly-updates">GOV.UK, Send quarterly updates</a>.</p>
-{signup_block('inline')}
 <h2>Penalties</h2>
 <p>Late quarterly updates and late tax returns earn penalty points. At 4 points there's a £200 penalty, and another £200 for each further missed deadline. If you need to use MTD from 6 April 2026 or 6 April 2027, HMRC says there are <strong>no penalty points for late quarterly updates in your first tax year</strong>. You still need to send them before you can submit your tax return, and late tax returns still get points.</p>
 <p>Read <a href="/guides/mtd-late-quarterly-update-penalties/">how MTD penalty points, late payment penalties and appeals work</a>, with worked timelines.</p>
@@ -1082,7 +1232,7 @@ def guide():
 <p class="disclose">Source: <a href="{G}find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax">GOV.UK, Find out if you can get an exemption</a>.</p>
 <h2>Next step: pick your software</h2>
 <p>You'll need HMRC-recognised software. <a class="btn" href="/#directory">Compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked).</p>
-<p>Browse our <a href="/guides/">plain-English MTD guides</a>, including <a href="/guides/free-mtd-software/">which free MTD software options exist and their limits</a>, <a href="/guides/mtd-spreadsheets-bridging-software/">whether you can keep using spreadsheets</a>, <a href="/guides/mtd-late-quarterly-update-penalties/">how late-update penalty points work</a>, <a href="/guides/mtd-exemption-digitally-excluded/">MTD exemptions and digital exclusion</a>, <a href="/guides/mtd-foreign-property/">MTD for foreign property</a> and <a href="/guides/mtd-standard-vs-calendar-update-periods/">standard vs calendar update periods</a>.</p>
+<p>See <a href="/mtd-deadlines/">MTD deadlines for 2026 to 2027</a>, or browse our <a href="/guides/">plain-English MTD guides</a>, including <a href="/guides/free-mtd-software/">which free MTD software options exist and their limits</a>, <a href="/guides/mtd-spreadsheets-bridging-software/">whether you can keep using spreadsheets</a>, <a href="/guides/mtd-late-quarterly-update-penalties/">how late-update penalty points work</a>, <a href="/guides/mtd-exemption-digitally-excluded/">MTD exemptions and digital exclusion</a>, <a href="/guides/mtd-foreign-property/">MTD for foreign property</a> and <a href="/guides/mtd-standard-vs-calendar-update-periods/">standard vs calendar update periods</a>.</p>
 <h2>Quick answers</h2>{faq_html(qas)}
 </div>'''
     out += foot()
@@ -1280,7 +1430,8 @@ GUIDES = load_guides()
 def guide_pages():
     il = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': f'Making Tax Digital guides · {NAME}', 'url': BASE + '/guides/',
           'inLanguage': 'en-GB', 'hasPart': [{'@type': 'Article', 'headline': g['title'], 'url': BASE + g['path']} for g in GUIDES]}
-    items = '<li><p class="byline">Facts checked ' + E(nice_date(CHECKED)) + '</p><h2><a href="/do-i-need-mtd/">Do I need Making Tax Digital, and when?</a></h2><p>Who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.</p></li>'
+    items = '<li><p class="byline">Facts checked ' + E(nice_date(DL.get('checked') or CHECKED)) + '</p><h2><a href="/do-i-need-mtd/">Do I need Making Tax Digital, and when?</a></h2><p>A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.</p></li>'
+    items += '<li><p class="byline">Facts checked ' + E(nice_date(DL.get('checked') or CHECKED)) + '</p><h2><a href="/mtd-deadlines/">Making Tax Digital deadlines for 2026 to 2027</a></h2><p>Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.</p></li>'
     items += ''.join(f'''<li><p class="byline">Facts checked {E(nice_date(g["checked"]))}</p>
 <h2><a href="{g["path"]}">{E(g["title"])}</a></h2><p>{E(g["description"])}</p></li>''' for g in GUIDES)
     out = head(choose_title([
@@ -1652,7 +1803,8 @@ def llms_txt():
         '## Key pages',
         '',
         item('Home', '/', f'Compare all {N_HMRC} HMRC-recognised Making Tax Digital for Income Tax products. {N_PRICE_CHECKED} are price-checked on the provider site. Pick who you are and what you need.'),
-        item('Do I need Making Tax Digital, and when?', '/do-i-need-mtd/', 'Who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.'),
+        item('Do I need Making Tax Digital, and when?', '/do-i-need-mtd/', 'A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.'),
+        item('Making Tax Digital deadlines for 2026 to 2027', '/mtd-deadlines/', 'Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.'),
         item('Making Tax Digital guides', '/guides/', "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites."),
     ]
     for g in GUIDES:
@@ -1679,7 +1831,7 @@ def llms_txt():
 
 def seo_files():
     build_date = datetime.date.today().isoformat()
-    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/free-mtd-kit/', CHECKED), ('/methodology/', CHECKED),
+    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g['checked']) for g in GUIDES]
@@ -1701,6 +1853,7 @@ if __name__ == '__main__':
     shutil.copy(f'{ROOT}/src/style.css', f'{DIST}/assets/style.css')
     shutil.copy(f'{ROOT}/src/directory.js', f'{DIST}/assets/directory.js')
     shutil.copy(f'{ROOT}/src/funnel.js', f'{DIST}/assets/funnel.js')
+    shutil.copy(f'{ROOT}/src/mtd-checker.js', f'{DIST}/assets/mtd-checker.js')
     shutil.copy(f'{ROOT}/src/unverified.js', f'{DIST}/assets/unverified.js')
     if ANALYTICS_ON: shutil.copy(f'{ROOT}/src/analytics.js', f'{DIST}/assets/analytics.js')
     if EMAIL_ON: shutil.copy(f'{ROOT}/src/signup.js', f'{DIST}/assets/signup.js')
@@ -1714,7 +1867,7 @@ if __name__ == '__main__':
                'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
-    home(); guide(); other_pages(); blog_pages(); guide_pages(); kit_pages(); seo_files()
+    home(); guide(); deadline_pages(); other_pages(); blog_pages(); guide_pages(); kit_pages(); seo_files()
     for p in products: product_page(p)
     missing = [k for k in VV['products'] if k not in {p['name'] for p in products}]
     print('Email sign-up:', f"{EMAIL['provider']} ({EMAIL['form_action']})" if EMAIL_ON else 'OFF: kit is a direct download (config/email.json has no provider/form_action)')
