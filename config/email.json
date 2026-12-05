@@ -1,22 +1,13 @@
 {
  "_how_to_use": "Email sign-up stays off until provider AND form_action are both filled in. Until then the kit is a direct download (PDF and calendar file) and no email is collected. Recommended provider: \"brevo\". After creating the Brevo sign-up form (Marketing > Forms > Sign-up, Double confirmation ON), open Share > HTML, copy the form's action URL (https://....sibforms.com/serve/....) into form_action and check the field names match the attribute names in your Brevo form. The Brevo API key for the private stats dashboard is NEVER stored here: set BREVO_API_KEY when running scripts/stats.py. See emails/README.md for the full setup.",
- "provider": "",
- "form_action": "",
+ "provider": "brevo",
+ "form_action": "https://9a975f8c.sibforms.com/serve/MUIFANPdXi2pByr80UhK7lPdM7YLNSLHRCK9oPsVB7l59dgrP0GCkMiT0sP0HUa_85qkcjJuta3Ov9xQjWweUvreK5cfcJlrCJPMWJmLevmuVkShWqs0HKPsBpUyiPnnGe1sNQLLM8z6grQAY2hvcfNT54eDRUtEX31FwJOV4zthWmLZHrGaXeYifw6pCR5nEFrrwhA3INYHglR_Bw==",
  "list_id": "",
  "fields": {
-  "email": "EMAIL",
-  "first_name": "FIRSTNAME",
-  "role": "MTD_ROLE"
- },
- "role_values": {
-  "landlord": "Landlord",
-  "sole_trader": "Sole trader",
-  "both": "Both",
-  "accountant": "Accountant or bookkeeper"
+  "email": "EMAIL"
  },
  "hidden_fields": {
   "locale": "en",
-  "html_type": "simple",
   "email_address_check": ""
  },
  "honeypot_field": "email_address_check",

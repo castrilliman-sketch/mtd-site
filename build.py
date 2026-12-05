@@ -479,7 +479,7 @@ def kit_points():
     ]
 
 CONSENT = ("We'll email you the kit, a reminder before each MTD deadline and occasional plain-English MTD tips. "
-           "Some tips may mention software we earn a commission from; we always say so. Unsubscribe in one click, any time. "
+           "Some tips may mention software we earn a commission from; we always say so. We'll send a confirmation email first: you need to click the link before anything else is sent (double opt-in). Unsubscribe in one click, any time. "
            "We never sell or share your details.")
 
 def download_kit(uid, variant):
@@ -492,32 +492,25 @@ def download_kit(uid, variant):
 def signup_form(uid, variant):
     if not EMAIL_ON:
         return download_kit(uid, variant)
-    f = EMAIL.get('fields', {}); rv = EMAIL.get('role_values', {})
-    live = EMAIL_ON
-    dis = '' if live else ' disabled'
-    roles = ''.join(f'<label class="pill"><input type="radio" name="{E(f.get("role", "MTD_ROLE"))}" value="{E(rv.get(k, lbl))}" data-k="role" data-role="{k}"{dis}><span>{lbl}</span></label>'
-                    for k, lbl in [('landlord', 'Landlord'), ('sole_trader', 'Sole trader'), ('both', 'Both'), ('accountant', 'Accountant')])
+    f = EMAIL.get('fields', {})
     hidden = ''
-    if live:
-        hp = EMAIL.get('honeypot_field', '')
-        for k, v in EMAIL.get('hidden_fields', {}).items():
-            if k == hp:
-                hidden += f'<div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="{E(k)}" value="" tabindex="-1" autocomplete="off" data-hp></label></div>'
-            else:
-                hidden += f'<input type="hidden" name="{E(k)}" value="{E(str(v))}">'
-    action = f' action="{E(EMAIL["form_action"])}" method="post" data-live="1"' if live else ' action="#" onsubmit="return false" data-live="0"'
-    btn = 'Send me the free kit' if live else 'Opening soon'
-    soon = '' if live else '<p class="signup-soon"><strong>Sign-ups open very soon.</strong> The kit is ready; we\'re just switching on the email service. Nothing you type here is sent.</p>'
-    return f'''<form class="signup-form {variant}"{action} aria-labelledby="{uid}-h">
-{soon}<div class="sf-row"><label class="sf"><span>First name</span><input type="text" name="{E(f.get("first_name", "FIRSTNAME"))}" data-k="first_name" autocomplete="given-name" maxlength="60" required{dis}></label>
-<label class="sf"><span>Email address</span><input type="email" name="{E(f.get("email", "EMAIL"))}" autocomplete="email" maxlength="120" required{dis}></label></div>
-<fieldset class="roles"><legend>I am a… <span class="opt">(optional, so reminders fit your situation)</span></legend>{roles}</fieldset>
-{hidden}<button type="submit" class="btn big"{dis}>{btn}</button>
+    hp = EMAIL.get('honeypot_field', '')
+    for k, v in EMAIL.get('hidden_fields', {}).items():
+        if k == hp:
+            hidden += f'<div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="{E(k)}" value="" tabindex="-1" autocomplete="off" data-hp></label></div>'
+        else:
+            hidden += f'<input type="hidden" name="{E(k)}" value="{E(str(v))}">'
+    # Only POST the fields the live Brevo form accepts (EMAIL, locale, email_address_check).
+    action = f' action="{E(EMAIL["form_action"])}" method="post" data-live="1"'
+    return f'''<form class="signup-form {variant} email-only"{action} aria-labelledby="{uid}-h">
+<div class="sf-row"><label class="sf"><span>Email address</span><input type="email" name="{E(f.get("email", "EMAIL"))}" autocomplete="email" maxlength="120" required></label></div>
+{hidden}<button type="submit" class="btn big">Send me the free kit</button>
 <p class="consent">{CONSENT} <a href="/privacy/#email">How we use your email</a>.</p>
 <p class="signup-msg" role="alert"></p>
 </form>
-<div class="signup-ok" hidden tabindex="-1"><strong>Nearly there, <span class="signup-name"></span>!</strong>
-<p>We've sent you an email. Click the <b>confirm</b> button in it and your kit arrives straight away. Can't see it in a couple of minutes? Check your spam or promotions folder.</p></div>'''
+<div class="signup-ok" hidden tabindex="-1"><strong>Thanks, please check your inbox to confirm.</strong>
+<p>We've sent you a confirmation email. Click the link in it to finish signing up and get the kit. Can't see it in a couple of minutes? Check your spam or promotions folder.</p></div>'''
+
 
 def signup_script():
     return '<script src="/assets/signup.js" defer></script>' if EMAIL_ON else ''
@@ -556,8 +549,7 @@ def kit_pages():
     if EMAIL_ON:
         faq = [
             ('Is it really free?', 'Yes. There\'s nothing to pay and no card details. The site is paid for by commissions and fees some providers may pay us.'),
-            ('What emails will I get?', 'The kit straight away, then three short emails over the next fortnight to help you get ready, a reminder 7 days before each quarterly update and tax return deadline (around 5 or 6 a year), and occasional MTD news when HMRC changes something important.'),
-            ('Why do you ask "I am a…"?', 'It\'s optional. It lets us leave out reminders that don\'t apply to you, for example landlord-only points if you\'re a sole trader.'),
+            ('What emails will I get?', 'A confirmation email first: you need to click the link in it before we send anything else (double opt-in). Then the kit, three short emails over the next fortnight to help you get ready, a reminder 7 days before each quarterly update and tax return deadline (around 5 or 6 a year), and occasional MTD news when HMRC changes something important.'),
             ('Will you pass my details to anyone?', 'No. We never sell or share your details. Our email service stores them for us under contract. If we ever offer to put you in touch with an accountant, that will be a separate request you choose to make.'),
             ('Can I unsubscribe?', 'Yes, with one click at the bottom of every email. We then stop emailing you straight away.'),
             ('Is this tax advice?', 'No. It\'s general information taken from GOV.UK, with links to every source. Check your own position on GOV.UK or with a qualified adviser.'),
@@ -1692,8 +1684,8 @@ def email_privacy():
     track = (' Our emails contain standard measurement that tells us whether an email was opened and which links were clicked. We use this only to see which emails are useful and to stop emailing addresses that never open anything.'
              if EMAIL.get('emails_track_opens_and_clicks', True) else '')
     return f"""<h2 id="email">Email sign-up (Free MTD Ready Kit)</h2>
-<p>If you sign up for our Free MTD Ready Kit we collect your <strong>first name</strong>, <strong>email address</strong> and, only if you choose to tell us, whether you're a landlord, sole trader, both, or an accountant. We also keep a record of when you signed up and confirmed, so we can show you agreed.</p>
-<p><strong>What we use it for:</strong> to send you the kit, a reminder before each Making Tax Digital deadline, and occasional plain-English MTD tips. Some tips may mention software we earn a commission from, and we always say so. We use the "I am a…" answer only to send you reminders that fit your situation.{track}</p>
+<p>If you sign up for our Free MTD Ready Kit we collect your <strong>email address</strong>. We also keep a record of when you signed up and confirmed, so we can show you agreed.</p>
+<p><strong>What we use it for:</strong> to send you the kit, a reminder before each Making Tax Digital deadline, and occasional plain-English MTD tips. Some tips may mention software we earn a commission from, and we always say so.{track}</p>
 <p><strong>Lawful basis:</strong> your consent, which you give by submitting the form and then clicking the confirmation link we email you (double opt-in). You can withdraw it at any time with the unsubscribe link in every email, or by contacting us.</p>
 <p><strong>Who handles it:</strong> {pl} sends our emails and stores the list on our behalf, under a data processing agreement. {prov[2]} We never sell your details or share them with software providers, accountants or advertisers.</p>
 <p><strong>How long we keep it:</strong> until you unsubscribe. After that we keep only your email address on a suppression list, so we don't email you again by mistake. If you never confirm your sign-up, you're not added to the list.</p>"""
@@ -1713,7 +1705,7 @@ def privacy_body():
     if ANALYTICS.get('track_start_here', True): ev.append('which "Start here" button you press (for example "I\'m a landlord")')
     if ANALYTICS.get('track_filters', True): ev.append('which comparison filters you switch on. If you type in the search box we only record <em>that</em> a search was used, never what you typed')
     if ANALYTICS.get('track_time_on_page', True): ev.append('roughly how long a page was open and in use (in seconds)')
-    if EMAIL_ON and ANALYTICS.get('track_signups', True): ev.append('that the email sign-up form was sent, which page it was on and which "I am a…" option was picked. Never your name or email address')
+    if EMAIL_ON and ANALYTICS.get('track_signups', True): ev.append('that the email sign-up form was sent, and which page it was on. Never your email address')
     return f"""<h2>Cookies</h2>
 <p>This site doesn't set cookies and doesn't store anything on your device to measure visits. The only exception is if you use the button below to turn analytics off: your browser then remembers that choice.</p>
 <h2>Visitor statistics</h2>

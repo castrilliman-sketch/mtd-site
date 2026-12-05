@@ -304,3 +304,6 @@ table.deadlines tr.passed{color:var(--muted)}
 .checker-out h3{margin:0 0 .4em}
 .checker-out .cta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 #checker-signup{margin-top:16px}
+
+/* Email-only sign-up: a single field should use the full width, including on compact inline forms. */
+.signup-form.email-only .sf-row,.signup.inline .signup-form.email-only .sf-row{grid-template-columns:1fr}
