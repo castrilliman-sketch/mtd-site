@@ -47,7 +47,7 @@
   c.addEventListener('click',function(){
    var pr=c.getAttribute('data-preset').split(',');boxes.forEach(function(b){b.checked=pr.indexOf(b.getAttribute('data-f'))>-1});
    [].slice.call(document.querySelectorAll('[data-preset]')).forEach(function(o){o.setAttribute('aria-pressed',o===c)});
-   apply();document.getElementById('directory').scrollIntoView({behavior:'smooth'});
+   apply();document.getElementById('directory').scrollIntoView({behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
   });
  });
  // restore from URL

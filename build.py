@@ -397,6 +397,14 @@ def verification_tags(path):
     if VERIFY.get('bing_msvalidate'): t += f'\n<meta name="msvalidate.01" content="{E(VERIFY["bing_msvalidate"])}">'
     return t
 
+NAV_JS = ("(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('site-nav');if(!b||!n)return;"
+ "function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')}"
+ "b.addEventListener('click',function(){set(!n.classList.contains('open'))});"
+ "n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});"
+ "document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}});"
+ "document.addEventListener('click',function(e){if(n.classList.contains('open')&&!n.contains(e.target)&&!b.contains(e.target))set(false)});"
+ "window.addEventListener('resize',function(){if(window.innerWidth>720)set(false)})})();")
+
 def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
     canon = BASE + path
     title, desc = fit_title(title), fit_desc(desc)
@@ -404,7 +412,8 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in blocks)
     robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-snippet:-1">'
     return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.documentElement.classList.add("js")</script>
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canon}">{robots}{verification_tags(path)}
 <meta property="og:type" content="{E(og_type)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{E(NAME)}"><meta property="og:locale" content="en_GB">
@@ -419,7 +428,9 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
-<nav class="main" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
+<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<script>{NAV_JS}</script>
 <main id="main">'''
 
 def foot():
