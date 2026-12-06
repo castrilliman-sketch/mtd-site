@@ -89,7 +89,7 @@
       cards.innerHTML = shown.map(card).join('');
       more.innerHTML = '<a href="#directory">Compare all ' + total + ' HMRC-recognised products</a>';
     }
-    if (scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll) box.scrollIntoView({ behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
   }
 
   form.addEventListener('change', function () { render(false); });

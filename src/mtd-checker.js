@@ -220,7 +220,7 @@
         box.hidden = false;
         box.innerHTML = resultHtml(result);
         box.focus && box.focus();
-        if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (box.scrollIntoView) box.scrollIntoView({ behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'nearest' });
       }
       if (signup && result.status !== 'error') signup.hidden = false;
     });
