@@ -300,7 +300,7 @@ def product_card(p, kind='visit'):
         f'<div class="pcard-cta">{outbound_cta(p, kind=kind, cls="btn", page="home")}'
         f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
         + paid_note(p)
-        + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
+        + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
         f'</article>'
     )
 
@@ -319,7 +319,7 @@ def featured_card(p):
             f'<div class="pcard-cta">{outbound_cta(p, kind="featured", cls="btn", page="home")}'
             f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
             + paid_note(p)
-            + ('<p class="disclose aff-note">Affiliate link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
+            + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
             '</article>')
 
 def finder_payload():
@@ -348,7 +348,7 @@ def finder_payload():
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
 
 def aff_row_note():
-    return '<p class="disclose">Some Visit buttons may be affiliate links; we may earn a commission if you sign up. <a href="/affiliate-disclosure/">How we make money</a>.</p>'
+    return '<p class="disclose aff-note">Some Visit buttons are affiliate links. Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">How we make money</a>.</p>'
 
 
 def yn(v, short=False):
@@ -945,7 +945,7 @@ def product_page(p):
     crumbs = [('Home', '/'), ('MTD software', '/#directory'), (p['name'], f"/software/{p['slug']}/")]
     out = head(title, desc, f"/software/{p['slug']}/", [app, crumb_ld(crumbs)], noindex=p['slug'] not in INDEXABLE)
     cta = outbound_cta(p, kind='product', page='product', label=f"Visit {p['name']}")
-    cta_note = '<span class="disclose">Affiliate link: we may earn a commission if you sign up. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else '<span class="disclose">Official website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>'
+    cta_note = '<span class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else '<span class="disclose">Official website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>'
     if p.get('price_unverifiable'):
         price_block = (f'<div class="price-unverified-box"><strong>Unable to verify price</strong><p>We checked the provider\'s website on {nice_date(p["price_checked"])} and could not verify a price. {E(p["price_note"] or "")} See the provider\'s website for current pricing.</p></div>')
     elif p['price_text'] != 'unknown' or p.get('price_note'):
@@ -1259,7 +1259,7 @@ def _ptype(p):
 
 def _plink(p):
     href, rel, aff = link_for(p)
-    tag = ' <small class="disclose">(affiliate link)</small>' if aff else ''
+    tag = ' <small class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link.</small>' if aff else ''
     return f'<a href="{E(href)}" rel="{rel}" target="_blank">Provider site</a>{tag}'
 
 FREE = [p for p in products if p['free_version'] == 'yes']
@@ -1272,7 +1272,7 @@ def _ulink(href, rel, text, target='_blank'):
 
 def _uplink(p):
     href, rel, aff = link_for(p)
-    tag = ' <small class="disclose">(affiliate link)</small>' if aff else ''
+    tag = ' <small class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link.</small>' if aff else ''
     site = _ulink(href, rel, 'Provider site')
     hmrc = _ulink(p['hmrc_url'], 'noopener', 'HMRC listing') if p.get('hmrc_url') else ''
     return site + tag + (f' · {hmrc}' if hmrc else '')
@@ -1662,9 +1662,9 @@ def other_pages():
     paid_now = [p for p in FEATURED if p['paid_placement']]
     paid_list = ', '.join(E(p['name']) for p in paid_now)
     if live:
-        aff_now = '<p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '. The button says it is an affiliate link and uses <code>rel="sponsored nofollow"</code>.</p>'
+        aff_now = '<p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '. Each affiliate link is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>'
     else:
-        aff_now = '<p>No affiliate links are live yet. Visit buttons go to the provider\'s official website, as listed by HMRC. When an affiliate link is live, the button says it is an affiliate link and uses <code>rel="sponsored nofollow"</code>.</p>'
+        aff_now = '<p>No affiliate links are live yet. Visit buttons go to the provider\'s official website, as listed by HMRC. When an affiliate link is live, it is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>'
     simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money.', f'''
 <p class="lead">This site is free to use. We may be paid a fee or earn a commission from some providers we feature.</p>
 <h2>Featured products</h2>

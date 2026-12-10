@@ -246,7 +246,7 @@ header.site .wrap{min-height:52px}
 .hero-link{font-weight:600;font-size:.95rem}
 .pcard-more{font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .pcard-more:hover{color:var(--brand)}
-.aff-note{margin:4px 0 0;font-size:.78rem}
+.aff-note{margin:4px 0 0;font-size:.78rem;font-weight:400;line-height:1.35}
 .u.dash{font-style:normal;cursor:help}
 .legend{font-size:.85rem;color:var(--muted);margin:-4px 0 8px}
 .filters .pcf{font-weight:600}
