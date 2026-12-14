@@ -1663,7 +1663,7 @@ def other_pages():
     # General wording only: the disclosure page never names which partners have live affiliate links.
     aff_now = ('<p>Some of the products listed on this site may be affiliate links, which means we may receive a fee if you sign up or buy through them. This doesn\'t change the price you pay or how we rank products.</p>'
                '<p>Each affiliate link is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>')
-    simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money.', f'''
+    simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How MTD Software Compare makes money: featured products, affiliate links and how they are labelled, and why payment never changes our prices or facts.', f'''
 <p class="lead">This site is free to use. We may be paid a fee or earn a commission from some providers we feature.</p>
 <h2>Featured products</h2>
 <p>The Featured section is commercial, not a ranking of the best software. Payment does not change the price, the features or whether a product is listed: those come from HMRC's software finder and the provider's own website, checked the same way for every product.</p>
@@ -1675,7 +1675,7 @@ def other_pages():
 <p>{aff_emails}</p>
 <h2>Accountants</h2>
 <p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
-    simple('/privacy/', 'Privacy information for this site', 'Privacy information for this site.', '''
+    simple('/privacy/', 'Privacy information for this site', 'How MTD Software Compare handles your data: cookies and analytics, the optional email sign-up, and how to contact us about your privacy.', '''
 ''' + privacy_body(), [('Home', '/'), ('Privacy', '/privacy/')])
     out = head(f'Page not found | {NAME}', 'Page not found.', '/404.html', noindex=True)
     out += '<div class="wrap"><h1>Page not found</h1><p><a href="/">Go to the MTD software comparison</a></p></div>' + foot()
@@ -1830,14 +1830,28 @@ def llms_txt():
     lines.append('')
     return '\n'.join(lines) + '\n'
 
+def _iso_date(d):
+    """Return d as a YYYY-MM-DD string if it is a valid ISO date, else None."""
+    try:
+        return datetime.date.fromisoformat(str(d)[:10]).isoformat()
+    except (TypeError, ValueError):
+        return None
+
 def seo_files():
-    build_date = datetime.date.today().isoformat()
+    # Sitemap <lastmod>: use each page's own real date (the date its facts
+    # were checked, or a post's publication date) rather than the build date,
+    # so rebuilding the site does not claim every page changed. Pages whose
+    # date is missing or invalid fall back to the latest of the vendor
+    # price-check date and the HMRC list retrieval date.
+    data_date = max(d for d in (_iso_date(CHECKED), _iso_date(HMRC_DATE)) if d)
+    def lastmod(lm):
+        return _iso_date(lm) or data_date
     urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g['checked']) for g in GUIDES]
     urls += [(f"/software/{p['slug']}/", p['price_checked'] or CHECKED) for p in products if p['slug'] in INDEXABLE]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASE}{u}</loc><lastmod>{build_date}</lastmod></url>\n' for u, lm in urls) + '</urlset>\n'
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASE}{u}</loc><lastmod>{lastmod(lm)}</lastmod></url>\n' for u, lm in urls) + '</urlset>\n'
     write('/sitemap.xml', sm)
     write('/robots.txt', robots_txt())
     write('/llms.txt', llms_txt())
