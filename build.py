@@ -1106,6 +1106,7 @@ def deadline_pages():
 <li><strong>{nice_date(mtd_return["iso"])}:</strong> {E(mtd_return["title"])}. {E(mtd_return["note"])}</li>
 </ul>
 <p>GOV.UK also says the deadline to pay any tax you owe is 31 January after the end of the tax year.</p>
+<p>In MTD software, this year-end tax return is sometimes called the final declaration. See <a href="/guides/mtd-final-declaration/">what the MTD final declaration is and how to submit it</a>.</p>
 <p class="disclose">Sources: <a href="{E(ret_url)}">GOV.UK, Submit your tax return</a>; <a href="{G}penalties-for-making-tax-digital-for-income-tax">GOV.UK, Penalties for Making Tax Digital for Income Tax</a>.</p>
 {signup_block('inline')}
 <h2 id="april-2027">The April 2027 threshold: over £30,000</h2>
@@ -1204,6 +1205,7 @@ def guide():
 <p>Qualifying income is your <strong>total income from self-employment and property, before expenses</strong> (your turnover), based on the tax return for the earlier tax year. HMRC's own example: £25,000 of rental income plus £27,000 of self-employment income gives qualifying income of £52,000.</p>
 <p><strong>It does not include</strong> employment (PAYE) income, your share of profit from a partnership as an individual partner, dividends (including from your own company), the State Pension or private pensions.</p>
 <p>If you were UK tax resident, rent from property abroad counts too; if you weren't, only UK property income and self-employment income on your UK return count. See <a href="/guides/mtd-foreign-property/">MTD and foreign property</a>.</p>
+<p>For more detail, including salary plus a side business, dividends from your own limited company and worked examples, read <a href="/guides/what-counts-towards-mtd-threshold/">what counts towards the MTD threshold</a>.</p>
 <p class="disclose">Source: <a href="{G}work-out-your-qualifying-income-for-making-tax-digital-for-income-tax">GOV.UK, Work out your qualifying income</a>.</p>
 <h2>What you'll have to do</h2>
 <ol><li><strong>Keep digital records</strong> of your self-employment and property income and expenses in compatible software.</li>
