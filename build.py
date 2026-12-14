@@ -393,7 +393,7 @@ def verification_tags(path):
     """Google Search Console / Bing ownership meta tags (homepage only, only when set in config/verification.json)."""
     if path != '/': return ''
     t = ''
-    if VERIFY.get('google_site_verification'): t += f'\n<meta name="google-site-verification" content="{E(VERIFY["google_site_verification"])}">'
+    if VERIFY.get('google_site_verification'): t += f'\n<meta name="google-site-verification" content="{E(VERIFY["google_site_verification"])}" />'
     if VERIFY.get('bing_msvalidate'): t += f'\n<meta name="msvalidate.01" content="{E(VERIFY["bing_msvalidate"])}">'
     return t
 
