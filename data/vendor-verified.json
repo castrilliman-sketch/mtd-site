@@ -114,7 +114,7 @@
       "price_checked": "2026-12-02",
       "price_text": "Free (Lite mode); paid one-off licence from £249 (0% VAT)",
       "price_note": "Lite mode is free with no time limit and can send MTD quarterly updates (MTD Self Assessment). No version files the final declaration; the vendor says to use a third-party online portal for that. Paid one-off licences (Single User £249, 0% VAT) only remove the advertising message and browser pop-up.",
-      "price_source": "https://www.adminsoftware.biz/support-faq.shtml",
+      "price_source": "https://www.adminsoftware.biz/purchase/purchase.shtml",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": 0,
       "joint": "unknown"
@@ -418,15 +418,6 @@
       "price_source": "https://ifiler.co.uk/",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": 0,
-      "joint": "unknown"
-    },
-    "Invoice Guru": {
-      "price_checked": "2026-12-02",
-      "price_text": "From £12.99/month excl. VAT",
-      "price_note": "Basic plan £12.99/month; Pro £18.99/month adds MTD VAT UK submission, banking integration and AI features. Free Starter plan is invoicing only (up to 10 invoices). Prices shown are exclusive of VAT; UK customers have 20% VAT added at checkout. 10-day free trial of premium features. No annual price is stated on the provider pricing page I read.",
-      "price_source": "https://invoice-guru.co.uk/pricing/",
-      "price_from_gbp_month": 12.99,
-      "price_from_gbp_year": null,
       "joint": "unknown"
     },
     "IQ Books": {
@@ -937,15 +928,6 @@
       "price_source": "https://varro-tax.co.uk/",
       "price_from_gbp_month": null,
       "price_from_gbp_year": 49,
-      "joint": "unknown"
-    },
-    "VoxaMTD": {
-      "price_checked": "2026-12-02",
-      "price_text": "Free; paid plans from £8.99/month (£89.99/year)",
-      "price_note": "Free plan is £0/month and sends MTD quarterly updates to HMRC, with open banking (1 connection) and AI categorisation, for up to 2 tenancies (sole traders' quarterly updates also free). Paid landlord plans: Landlord £8.99/month (£89.99/year), Portfolio £12.99 (£129.99/year), Landlord Pro £27.99 (£279.99/year); sole trader Alex AI £15/month (£150/year). 7-day free trial of paid features, no card needed. VAT status not stated on the site. Final declaration filing was not yet available at last check.",
-      "price_source": "https://www.voxamtd.com/pricing",
-      "price_from_gbp_month": 0,
-      "price_from_gbp_year": null,
       "joint": "unknown"
     },
     "VT Software": {
