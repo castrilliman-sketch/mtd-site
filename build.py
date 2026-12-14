@@ -1564,6 +1564,8 @@ def load_posts():
 
 POSTS = load_posts()
 
+BLOG_LATEST_GUIDES = ['mtd-final-declaration', 'what-counts-towards-mtd-threshold', 'mtd-cis-subcontractors']
+
 def blog_pages():
     il = {'@context': 'https://schema.org', '@type': 'Blog', 'name': f'Founders Blog · {NAME}',
           'url': BASE + '/founders-blog/', 'inLanguage': 'en-GB', 'author': person_ld(),
@@ -1580,11 +1582,17 @@ def blog_pages():
     ]),
                f'Notes from {OPERATOR} on building {NAME}, a plain-English comparison of Making Tax Digital software.',
                '/founders-blog/', [il, crumb_ld([('Home', '/'), ('Founders Blog', '/founders-blog/')])])
+    by_slug = {g['slug']: g for g in GUIDES}
+    latest = [by_slug[sl] for sl in BLOG_LATEST_GUIDES if sl in by_slug]
+    latest_guides = '' if not latest else '<h2>Latest guides</h2><ul class="post-list">' + ''.join(
+        f'''<li><p class="byline">Facts checked {E(nice_date(g["checked"]))}</p>
+<h2><a href="{g["path"]}">{E(g["title"])}</a></h2><p>{E(g["description"])}</p></li>''' for g in latest) + '</ul><p><a href="/guides/">All MTD guides →</a></p>'
     out += f'''<div class="wrap prose">
 <p class="breadcrumb"><a href="/">Home</a> › Founders Blog</p>
 <h1>Founders Blog</h1>
 <p class="lead">Notes from {E(OPERATOR)} on why this site exists and how we compare Making Tax Digital software in plain English.</p>
 <ul class="post-list">{items}</ul>
+{latest_guides}
 <p class="note-footer">Written by {E(OPERATOR)}, UK. Questions or corrections: {contact_html() if CONTACT_EMAIL else 'contact email coming soon'}. <a href="/about/">About {E(OPERATOR)}</a>.</p>
 </div>'''
     out += foot(); write('/founders-blog/', out)
