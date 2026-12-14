@@ -1654,17 +1654,15 @@ def other_pages():
     ]), f'Who runs {NAME} and why. {OPERATOR} on 20 years in London finance and a plain-English comparison of Making Tax Digital software.', '/about/', [about_person, crumb_ld(about_crumbs)])
     out += f'<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › About Daniel Wyatt</p><h1>About Daniel Wyatt</h1>{about_body}</div>'
     out += foot(); write('/about/', out)
-    live = [p for p in products if p['affiliate_url']]
     if EMAIL_ON:
         aff_emails = "If you get our Free MTD Ready Kit, our emails may sometimes mention software we earn a commission from. When they do, we say so in the email, and the same rules apply: a commission never changes what we recommend."
     else:
         aff_emails = "We do not send a kit mailing list at the moment. The kit is a free download, and you do not need to give us an email address. If we later offer optional reminder emails, and those emails mention software we earn a commission from, we will say so in the email, and the same rules will apply: a commission never changes what we recommend."
     paid_now = [p for p in FEATURED if p['paid_placement']]
     paid_list = ', '.join(E(p['name']) for p in paid_now)
-    if live:
-        aff_now = '<p>Affiliate links are live for: ' + ', '.join(E(p['name']) for p in live) + '. Each affiliate link is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>'
-    else:
-        aff_now = '<p>No affiliate links are live yet. Visit buttons go to the provider\'s official website, as listed by HMRC. When an affiliate link is live, it is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>'
+    # General wording only: the disclosure page never names which partners have live affiliate links.
+    aff_now = ('<p>Some of the products listed on this site may be affiliate links, which means we may receive a fee if you sign up or buy through them. This doesn\'t change the price you pay or how we rank products.</p>'
+               '<p>Each affiliate link is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>')
     simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How this site makes money.', f'''
 <p class="lead">This site is free to use. We may be paid a fee or earn a commission from some providers we feature.</p>
 <h2>Featured products</h2>
