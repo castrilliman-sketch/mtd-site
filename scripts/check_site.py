@@ -80,7 +80,7 @@ for p in paths:
                     if 'offers' in s and s['offers']['description'] not in vis: print('OFFER TEXT NOT VISIBLE', s['name']); bad += 1
     m = personal.findall(h)
     if m: print('PERSONAL EMAIL', p, set(m)); bad += 1
-    emails = {e.rstrip('.') for e in re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', h)} - {'customerservices@mtdsoftwarecompare.co.uk'}
+    emails = {e.rstrip('.') for e in re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', h)} - {'help@mtdsoftwarecompare.co.uk'}
     emails = {e for e in emails if not e.endswith(('.png', '.js', '.css'))}
     if emails: print('OTHER EMAIL', p, emails); bad += 1
 
