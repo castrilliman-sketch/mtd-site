@@ -421,3 +421,19 @@ nav.main a.navrs:hover{background:#C9A24F;color:#0A2A20}
 .rs-files{list-style:none;padding:0;display:grid;gap:8px}.rs-files li{background:#fff;border:1px solid #E3D9C6;border-left:4px solid #B8923F;border-radius:8px;padding:10px 14px}.rs-files b{display:block;overflow-wrap:anywhere}.rs-files span{color:var(--muted);font-size:.92rem}
 @media(min-width:721px){nav.main a{margin-left:8px;font-size:.9rem}nav.main a.navrs{padding:6px 10px}}
 .rs-btn[hidden]{display:none}
+
+/* MTD Toolkit */
+.tk-cta{display:flex;align-items:center;gap:16px;margin:18px 0;padding:20px 26px;border-radius:16px;background:linear-gradient(135deg,#e8590c,#b93a0b);color:#fff!important;text-decoration:none;border:3px solid #fff;box-shadow:0 0 0 3px #e8590c,0 12px 28px rgba(185,58,11,.38);transition:transform .15s}
+.tk-cta:hover{transform:translateY(-2px);color:#fff!important}
+.tk-cta:focus-visible{outline:4px solid #14213d;outline-offset:3px}
+.tk-cta-icon{font-size:3rem;line-height:1}
+.tk-cta-text{display:flex;flex-direction:column;gap:4px}
+.tk-cta-text strong{font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.15;font-weight:900}
+.tk-cta-text span:not([aria-hidden]){font-size:1.05rem;font-weight:500}
+@media(max-width:520px){.tk-cta{flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px;border-width:2px}.tk-cta-icon{font-size:2.2rem}}
+nav.main a.navtk{background:#d9480f;color:#fff;font-weight:800;padding:7px 14px;border-radius:8px}
+nav.main a.navtk:hover{background:#b93a0b;color:#fff}
+@media(min-width:721px){nav.main a.navtk{padding:6px 10px}}
+.tk-sec{margin:28px 0;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-left:5px solid #d9480f;border-radius:var(--radius)}
+.tk-sec h2{margin-top:0}.tk-look{margin-bottom:.2em}
+.tk-soon{background:#fff3e8;border-radius:8px;padding:10px 14px;margin:14px 0 0}

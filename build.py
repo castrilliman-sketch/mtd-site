@@ -432,14 +432,14 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
-<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navtk" href="/toolkit/">MTD Toolkit</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
 <script>{NAV_JS}</script>
 <main id="main">'''
 
 def foot():
     return f'''</main><footer class="site"><div class="wrap"><div class="cols3">
 <div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>HMRC list last read: {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
-<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
+<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
 <nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
@@ -713,6 +713,7 @@ def home():
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="hero-link" href="/mtd-deadlines/">Deadlines</a></p>
+{toolkit_cta('hero')}
 {ready_home_block()}
 <h2 class="picks-h">Popular picks</h2>
 <div class="pcards row" id="popular">{popular_html}</div>
@@ -788,6 +789,7 @@ def home():
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup">Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
 <p class="disclose">Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a> (read {nice_date(HMRC_DATE)}). "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
 </section>
+<section>{toolkit_cta('directory')}</section>
 <section><h2>Free MTD software</h2>
 <p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits. <a href="/guides/free-mtd-software/">See what each free plan includes, and the catches</a>.</p>
 </section>
@@ -1715,6 +1717,17 @@ def md_to_html(text):
     flush()
     return '\n'.join(blocks)
 
+def blog_faqs(md):
+    """Optional: a '## Frequently asked questions' section ('### Question' + answer paragraph) becomes FAQPage JSON-LD."""
+    m = re.search(r'^## Frequently asked questions\s*$(.*)', md, re.M | re.S)
+    if not m: return []
+    out = []
+    for blk in re.split(r'^### ', m.group(1), flags=re.M)[1:]:
+        q, _, a = blk.partition('\n')
+        a = ' '.join(x.strip() for x in a.strip().splitlines() if x.strip())
+        if q.strip() and a: out.append((q.strip(), md_inline(a)))
+    return out
+
 def load_posts():
     folder = os.path.join(ROOT, 'data', 'blog')
     posts = []
@@ -1741,7 +1754,7 @@ def load_posts():
         posts.append({
             'slug': fn[:-3], 'title': meta['title'], 'date': meta['date'],
             'author': meta.get('author') or OPERATOR, 'description': meta.get('description') or '',
-            'html': md_to_html(parts[2].strip()), 'path': f'/founders-blog/{fn[:-3]}/',
+            'html': md_to_html(parts[2].strip()), 'faqs': blog_faqs(parts[2].strip()), 'path': f'/founders-blog/{fn[:-3]}/',
         })
     posts.sort(key=lambda p: p['date'], reverse=True)
     return posts
@@ -1797,12 +1810,13 @@ def blog_pages():
             'url': BASE + p['path'],
         }
         crumbs = [('Home', '/'), ('Founders Blog', '/founders-blog/'), (p['title'], p['path'])]
+        extra_ld = [faq_ld(p['faqs'])] if p.get('faqs') else []
         out = head(choose_title([
             f"{p['title']} | Founders Blog | {NAME}",
             f"{p['title']} | Founders Blog",
             p['title'],
         ]), p['description'] or p['title'], p['path'],
-                   [post_ld, crumb_ld(crumbs)], og_type='article')
+                   [post_ld, crumb_ld(crumbs), *extra_ld], og_type='article')
         out += f'''<article class="wrap prose">
 <p class="breadcrumb"><a href="/">Home</a> › <a href="/founders-blog/">Founders Blog</a> › {E(p["title"])}</p>
 <h1>{E(p["title"])}</h1>
@@ -1811,6 +1825,53 @@ def blog_pages():
 <p class="note-footer">This site gives general information, not personal tax advice. <a href="/about/">About {E(OPERATOR)}</a>.</p>
 </article>'''
         out += foot(); write(p['path'], out)
+
+
+# ---------- MTD Toolkit (/toolkit/) ----------
+TOOLKIT_POST = '/founders-blog/mtd-toolkit-sole-traders-landlords/'
+TOOLKIT_SECTIONS = [
+    ('business-banking', 'Business Banking',
+     "Keeping business money in one place makes quarterly updates quicker, because your income and costs are already separate from personal spending. Sole traders are not legally required to have a business bank account, but many find one simpler.",
+     ['Whether transactions can flow into your MTD software', 'Clear fees, checked on the provider\'s own pricing page', 'How you will take payments, such as a card reader or payment links']),
+    ('save-for-your-tax-bill', 'Save for your tax bill',
+     "Nobody takes tax from your income as it comes in, so a Self Assessment bill arrives as a lump. Putting money aside as you go, somewhere you will not dip into, takes the sting out of it.",
+     ['Easy-access or fixed term, matched to when your bill is due', 'Whether the provider says savings are protected by the FSCS: check its own page', 'Separate pots, so tax money stays out of your spending']),
+    ('insurance', 'Insurance',
+     "Insurance is not an MTD requirement, but going digital is a good moment to check what protects your work or let property. We are not insurance advisers, so treat this as a checklist of questions.",
+     ['What the policy covers, and what it excludes', 'Whether you employ anyone: GOV.UK says Employers\' Liability insurance is needed as soon as you become an employer, with some exceptions', 'Whether a mortgage, lease or client contract sets insurance requirements']),
+    ('landlord-essentials', 'Landlord Essentials',
+     "Landlords have the most moving parts: rent, repairs, tenancy paperwork and quarterly updates on property income. The right helpers turn each of those into a record rather than a chore.",
+     ['Help finding and checking tenants, if you let without an agent', 'Tenancy documents kept in one place', 'Rent records you can export or link to your software']),
+    ('bookkeeping-add-ons', 'Bookkeeping Add-ons',
+     "Your MTD software does the sending. Add-ons can make the recording easier, such as receipt capture, mileage logging and invoicing. If your software already does the job, you may not need one.",
+     ['A real digital link to your software, not an export you retype', 'Receipt capture that keeps a copy HMRC could ask to see', 'Whether it is worth paying for']),
+]
+
+def toolkit_cta(where=''):
+    """Big, high-contrast call-to-action to the Toolkit page (homepage and comparison)."""
+    return ('<a class="tk-cta" href="/toolkit/" data-where="' + where + '"><span class="tk-cta-icon" aria-hidden="true">\U0001F9F0</span>'
+            '<span class="tk-cta-text"><strong>Explore the MTD Toolkit <span aria-hidden="true">\u2192</span></strong>'
+            '<span>Banking, tax savings, insurance, landlord and bookkeeping tools for going digital</span></span></a>')
+
+def toolkit_pages():
+    title = 'The MTD Toolkit: everything else you need to go digital'
+    desc = 'Beyond MTD software: business banking, saving for your tax bill, insurance, landlord essentials and bookkeeping add-ons for sole traders and landlords.'
+    il = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': title, 'url': BASE + '/toolkit/', 'inLanguage': 'en-GB',
+          'isPartOf': {'@type': 'WebSite', 'name': NAME, 'url': BASE + '/'}}
+    out = head(choose_title([title + ' | ' + NAME, title]), desc, '/toolkit/', [il, crumb_ld([('Home', '/'), ('MTD Toolkit', '/toolkit/')])])
+    secs = ''
+    for sid, h, intro, bullets in TOOLKIT_SECTIONS:
+        secs += ('<section class="tk-sec" id="' + sid + '"><h2>' + E(h) + '</h2><p>' + E(intro) + '</p>'
+                 '<p class="tk-look"><strong>What to look for</strong></p><ul>' + ''.join('<li>' + E(b) + '</li>' for b in bullets) + '</ul>'
+                 '<p class="tk-soon"><strong>Our picks are coming soon.</strong> We only list companies we think are genuinely useful to sole traders and landlords.</p></section>')
+    out += ('<div class="wrap prose" style="max-width:820px"><p class="breadcrumb"><a href="/">Home</a> \u203a MTD Toolkit</p>'
+            '<h1>' + E(title) + '</h1>'
+            '<p class="lead">Making Tax Digital software is only part of the job. These are the other tools that help sole traders and landlords keep clean digital records and stay on top of tax.</p>'
+            '<p>We keep this page short on purpose. We only list companies we think could be useful, and we would rather list a few than fill the page. Our <a href="/#directory">MTD software comparison</a> is separate. For the thinking behind each section, read <a href="' + TOOLKIT_POST + '">our guide to the MTD toolkit for sole traders and landlords</a>.</p>'
+            + secs +
+            '<p class="disclose commercial">Affiliate disclosure: some links on this page may become affiliate links. If you sign up or buy through one, we may earn a commission at no extra cost to you. Those links will be marked as ads. Payment does not change the facts we show. <a href="/affiliate-disclosure/">Read our affiliate disclosure</a>.</p>'
+            '<p class="note-footer">This site gives general information, not tax, legal or financial advice. <a href="/about/">About ' + E(OPERATOR) + '</a>.</p></div>')
+    out += foot(); write('/toolkit/', out)
 
 def other_pages():
     simple('/methodology/', 'How we check our prices and sources', 'Where our MTD software data comes from, how we check prices, and what "unknown" means.', f'''
@@ -2041,6 +2102,7 @@ def llms_txt():
         lines.append(item(g['title'], g['path'], g['description']))
     lines += [
         item('Free MTD Ready Kit', '/free-mtd-kit/', ('Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, a calendar file and email reminders 7 days before each HMRC deadline. Sourced from GOV.UK.' if EMAIL_ON else 'Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, and a calendar file with an alert 7 days before each HMRC deadline. Download from the page; no email address needed. Sourced from GOV.UK.')),
+        item('The MTD Toolkit', '/toolkit/', 'Business banking, saving for your tax bill, insurance, landlord essentials and bookkeeping add-ons for sole traders and landlords going digital.'),
         item('How we check', '/methodology/', 'Where the software data comes from, how prices are checked, what "unknown" means, and how the directory is ordered.'),
         item('About Daniel Wyatt', '/about/', f'Who runs {NAME} and why. {OPERATOR} on 20 years in London finance and a plain-English comparison of Making Tax Digital software.'),
         item('Affiliate disclosure', '/affiliate-disclosure/', 'How this site makes money.'),
@@ -2075,7 +2137,7 @@ def seo_files():
     data_date = max(d for d in (_iso_date(CHECKED), _iso_date(HMRC_DATE)) if d)
     def lastmod(lm):
         return _iso_date(lm) or data_date
-    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/methodology/', CHECKED),
+    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g['checked']) for g in GUIDES]
@@ -2113,7 +2175,7 @@ if __name__ == '__main__':
                'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
-    home(); guide(); deadline_pages(); other_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); seo_files()
+    home(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); seo_files()
     for p in products: product_page(p)
     missing = [k for k in VV['products'] if k not in {p['name'] for p in products}]
     print('Email sign-up:', f"{EMAIL['provider']} ({EMAIL['form_action']})" if EMAIL_ON else 'OFF: kit is a direct download (config/email.json has no provider/form_action)')
