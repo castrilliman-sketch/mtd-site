@@ -28,6 +28,8 @@ _EXC = json.load(open(f'{ROOT}/config/excluded.json'))
 EXCLUDED_SLUGS = set(_EXC.get('slugs', []))
 _EXCLUDED_SEEN = set()
 VV = json.load(open(f'{ROOT}/data/vendor-verified.json'))
+# HMRC-listed websites that now redirect to another domain or are dead. Keyed by HMRC product name; "" = no working site, link to the HMRC entry instead.
+WEBSITE_OVERRIDES = {k: v for k, v in json.load(open(f'{ROOT}/config/website-overrides.json')).items() if not k.startswith('_')}
 CHECKED = VV['checked']
 HMRC_DATE = HM['retrieved']
 BASE = SITE['base_url'].rstrip('/')
@@ -124,7 +126,7 @@ for r in HM['products']:
     p = {
         'name': r['name'], 'slug': slug, 'on_hmrc_list': True,
         'hmrc_url': r['hmrc_url'], 'hmrc_retrieved': HMRC_DATE,
-        'website': clean_url(r['website']),
+        'website': clean_url(WEBSITE_OVERRIDES[r['name']]) if r['name'] in WEBSITE_OVERRIDES else clean_url(r['website']),
         'free_version': 'yes' if st('Free version') == 'yes' else ('no' if f else 'unknown'),
         'creates_records': st('Software that creates digital records'),
         'bridging': st('Bridging software that connects to records'),
@@ -294,11 +296,11 @@ def product_card(p, kind='visit'):
     tag_html = ''.join(f'<span class="tag">{E(t)}</span>' for t in tags[:4])
     return (
         f'<article class="pcard">'
-        f'<p class="pcard-name"><a href="/software/{E(p["slug"])}/">{E(p["name"])}</a></p>'
+        f'<p class="pcard-name">{E(p["name"])}</p>'
         f'<p class="pcard-price">{card_price(p)}</p>'
         f'<p class="pcard-tags">{tag_html}</p>'
         f'<div class="pcard-cta">{outbound_cta(p, kind=kind, cls="btn", page="home")}'
-        f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
+        f'<a class="pcard-more" href="/software/{E(p["slug"])}/">{E(p["name"])} price and features</a></div>'
         + paid_note(p)
         + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
         f'</article>'
@@ -314,10 +316,10 @@ def featured_card(p):
     if p['cis'] == 'yes': facts.append('CIS on tax return')
     if p['joint_property'] == 'yes': facts.append('Joint property splits')
     fl = ''.join(f'<li>{E(x)}</li>' for x in facts[:5])
-    return (f'<article class="pcard fcard"><p class="pcard-name"><a href="/software/{E(p["slug"])}/">{E(p["name"])}</a>{placement_tags(p, featured=False)}</p>'
+    return (f'<article class="pcard fcard"><p class="pcard-name">{E(p["name"])}{placement_tags(p, featured=False)}</p>'
             f'<p class="pcard-price">{card_price(p)}</p><ul class="ffacts">{fl}</ul>'
             f'<div class="pcard-cta">{outbound_cta(p, kind="featured", cls="btn", page="home")}'
-            f'<a class="pcard-more" href="/software/{E(p["slug"])}/">More about it</a></div>'
+            f'<a class="pcard-more" href="/software/{E(p["slug"])}/">{E(p["name"])} price and features</a></div>'
             + paid_note(p)
             + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
             '</article>')
@@ -410,9 +412,10 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
     title, desc = fit_title(title), fit_desc(desc)
     blocks = [organization_ld(), *jsonld]
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in blocks)
+    impact_tag = "\n<meta name='impact-site-verification' value='006f442b-a3b0-4001-8b3f-94825c7eb359'>" if path == '/' else ''
     robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-snippet:-1">'
     return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{impact_tag}
 <script>document.documentElement.classList.add("js")</script>
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canon}">{robots}{verification_tags(path)}
@@ -571,8 +574,8 @@ def kit_pages():
             f'Free Making Tax Digital kit | {NAME}',
         ]
         desc = 'Free MTD kit: every Income Tax deadline for 2026 to 2028, a getting-ready checklist, a calendar file and reminders 7 days before each deadline.'
-        h1 = 'Every MTD deadline, a clear checklist, and a reminder before each one'
-        lead = 'Making Tax Digital for Income Tax means four quarterly updates a year as well as your tax return. Get every date in one place and an email 7 days before each deadline. Free.'
+        h1 = 'Free Making Tax Digital kit: every MTD deadline, a checklist and reminders'
+        lead = 'Making Tax Digital for Income Tax means four quarterly updates a year as well as your tax return. This free kit puts every MTD deadline in one place, with a getting-ready checklist and a reminder email 7 days before each deadline.'
         trust = '<span>✓ Every date from GOV.UK</span> <span>✓ No card, no spam</span> <span>✓ Unsubscribe in one click</span>'
     else:
         faq = [
@@ -588,7 +591,7 @@ def kit_pages():
             f'Free Making Tax Digital kit | {NAME}',
         ]
         desc = 'Free MTD kit: every Income Tax deadline for 2026 to 2028, a getting-ready checklist, and a calendar file with an alert 7 days before each deadline.'
-        h1 = 'Every MTD deadline and a clear checklist, ready to download'
+        h1 = 'Free Making Tax Digital kit: every MTD deadline, a checklist and a calendar'
         lead = 'Making Tax Digital for Income Tax means four quarterly updates a year as well as your tax return. Download every date in one PDF, plus a calendar file with an alert 7 days before each deadline. Free.'
         trust = '<span>✓ Every date from GOV.UK</span> <span>✓ No sign-up needed</span> <span>✓ Free to download</span>'
     out = head(choose_title(titles), fit_desc(desc),
@@ -699,15 +702,16 @@ def home():
     popular = [BY[s] for s in POPULAR_SLUGS if s in BY]
     popular_html = "".join(product_card(p, kind="popular") for p in popular)
     out = head(choose_title([
+        f"MTD software comparison: all {n} HMRC-recognised products",
         f"Compare {n} HMRC-recognised Making Tax Digital products",
         f"Compare {n} HMRC-recognised Making Tax Digital apps today",
         f"Compare {n} HMRC-recognised Making Tax Digital apps",
     ]),
-               f"Compare {n} HMRC-recognised MTD products. {N_PRICE_CHECKED} are price-checked on the provider's site. Pick who you are and what you need.",
+               f"MTD software comparison: all {n} HMRC-recognised Making Tax Digital products, {N_PRICE_CHECKED} price-checked. Find free, cheap, landlord and sole trader options.",
                "/", [web, il, faq_ld(qas)])
     out += f'''<section class="hero funnel"><div class="wrap">
-<h1>Find your MTD software in 30 seconds</h1>
-<p class="sub">Answer three quick questions and find your MTD software in 30 seconds. {n} HMRC-recognised products are listed below. {N_PRICE_CHECKED} of them are price-checked.</p>
+<h1>MTD software comparison: find your software in 30 seconds</h1>
+<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="hero-link" href="/mtd-deadlines/">Deadlines</a></p>
 {ready_home_block()}
 <h2 class="picks-h">Popular picks</h2>
@@ -784,10 +788,9 @@ def home():
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup">Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
 <p class="disclose">Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a> (read {nice_date(HMRC_DATE)}). "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
 </section>
-<details><summary>Free options we have price-checked</summary>
-<p>These are free, or have a free plan, according to the provider's own website. Free plans usually have limits, so read the note before you choose.</p>
-<ul>{free_list}</ul><p><a href="/guides/free-mtd-software/">Learn more: what each free plan includes, and the catches →</a></p>
-</details>
+<section><h2>Free MTD software</h2>
+<p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits. <a href="/guides/free-mtd-software/">See what each free plan includes, and the catches</a>.</p>
+</section>
 <section><h2>Common questions</h2>{faq_html(qas)}</section>
 <p class="below-fold-cta"><a href="/founders-blog/">Founders Blog</a>, by {E(OPERATOR)}. <a href="/methodology/">How we check</a>.</p>
 </div>
@@ -919,6 +922,18 @@ def ready_pages():
     out += foot(); write(RS_THANKS, out)
 
 # ---------- product pages ----------
+# Products with near-identical names that HMRC lists separately. Each page says
+# how it differs and links to the other, so they don't compete for one search.
+SIBLINGS = {
+    'landlord-studio': 'nexus-by-landlord-studio', 'nexus-by-landlord-studio': 'landlord-studio',
+    'andica-accounting-software': 'andica-mtd-itsa-software', 'andica-mtd-itsa-software': 'andica-accounting-software',
+}
+SIBLINGS_NOTE = {
+    'landlord-studio': "Landlord Studio also lists Nexus by Landlord Studio separately on HMRC's list.",
+    'nexus-by-landlord-studio': "This page is about Nexus. Landlord Studio's main app is listed separately by HMRC.",
+    'andica-accounting-software': "This page is about Andica's bookkeeping software. Andica's spreadsheet bridging product is listed separately by HMRC.",
+    'andica-mtd-itsa-software': "This page is about Andica's spreadsheet bridging product. Andica's bookkeeping software is listed separately by HMRC.",
+}
 def seo_label(name):
     """Title-safe form of a product name, avoiding repeated words in the name itself."""
     if not repeated_words(name):
@@ -1004,7 +1019,9 @@ def product_seo_title(p, heading):
             f"{label}: HMRC-recognised prices and features",
             f"{label} on the HMRC list: price and features",
         ]
-    pads = ['', ' compared', ' today', ' in the UK', ' at a glance', ' for UK users']
+    if p['free_version'] != 'yes' and p.get('sort_price') != 0:
+        stems = [x for x in stems if 'free plan' not in x]
+    pads = ['', ' compared', ' in the UK', ' for UK users']
     cands = []
     for stem in stems:
         for pad in pads:
@@ -1027,7 +1044,8 @@ def product_page(p):
     heading = p['name']
     if is_free_variant(p) and not re.search(r'\bfree\b', heading, re.I):
         heading = f"{heading} Free"
-    inc_txt = ', '.join(inc).replace('Sole trader', 'sole trader').replace('Foreign property', 'foreign property') or 'unknown'
+    _inc = [x.replace('Sole trader', 'sole trader').replace('Foreign property', 'foreign property') for x in inc]
+    inc_txt = (', '.join(_inc[:-1]) + ' and ' + _inc[-1]) if len(_inc) > 1 else (_inc[0] if _inc else 'unknown')
     if is_free_variant(p) and other:
         summary = f"{E(heading)} is the free version of {E(other['name'])}, listed separately on HMRC's list of software recognised for Making Tax Digital for Income Tax. HMRC lists it as {tlist}, for {inc_txt} income. "
     elif other:
@@ -1044,13 +1062,33 @@ def product_page(p):
     if p['cis'] == 'yes': suits.append('It is ready to report Construction Industry Scheme (CIS) deductions on your tax return.')
     # Free variants always keep "Free" in the heading used for the title and H1.
     title = product_seo_title(p, heading)
-    checked = (', checked ' + nice_date(p['price_checked'])) if p['vendor_checked'] else ''
-    if is_free_variant(p):
-        desc = f"Is {heading} HMRC-recognised for MTD? Yes. This page is about the free version: price{checked}, limits and key features in plain English."
+    h1 = title[:-len(f' | {NAME}')] if title.endswith(f' | {NAME}') else title
+    if seo_label(heading) != heading:
+        h1 = h1.replace(seo_label(heading), heading, 1)
+    if '…' in h1 or heading not in h1:
+        h1 = f"{heading}: Making Tax Digital price and features"
+    has_price = p['price_text'] and p['price_text'] != 'unknown' and not p.get('price_unverifiable')
+    price_bit = (f"{p['price_text']} (checked {nice_date(p['price_checked'])})" if has_price
+                 else ('price could not be verified' if p.get('price_unverifiable') else 'price not yet checked'))
+    who_bit = f"for {inc_txt} income" if inc_txt != 'unknown' else 'for Making Tax Digital for Income Tax'
+    file_bit = 'sends quarterly updates and your tax return' if p['tax_return'] else 'quarterly updates only'
+    kind_bit = 'bridging software' if p['bridging'] == 'yes' and p['creates_records'] != 'yes' else ('records and bridging software' if p['bridging'] == 'yes' else 'record-keeping software')
+    if is_free_variant(p) and other:
+        lead_bit, tail = f"{heading}, the free version of {other['name']}", 'Limits and features.'
     elif other:
-        desc = f"Is {p['name']} HMRC-recognised for MTD? Yes. This page is about the paid product: price{checked} and key features in plain English."
+        lead_bit, tail = f"{p['name']} (paid plan) for MTD", 'Features and free alternative.'
     else:
-        desc = f"Is {p['name']} HMRC-recognised for MTD? Yes. See price{checked}, free version and key features in plain English."
+        lead_bit, tail = f"{p['name']} for MTD", 'Features and alternatives.'
+    short_price = p['price_text'] if has_price else price_bit
+    cands = [
+        f"{lead_bit}: {price_bit}. HMRC-recognised {kind_bit} {who_bit}; {file_bit}. {tail}",
+        f"{lead_bit}: {price_bit}. HMRC-recognised {kind_bit} {who_bit}; {file_bit}.",
+        f"{lead_bit}: {short_price}. HMRC-recognised {kind_bit} {who_bit}; {file_bit}.",
+        f"{lead_bit}: {short_price}. HMRC-recognised {who_bit}; {file_bit}.",
+        f"{lead_bit}: {short_price}. HMRC-recognised; {file_bit}.",
+        f"{lead_bit}: {short_price}. HMRC-recognised MTD software.",
+    ]
+    desc = next((c for c in cands if fit_desc(c) == c), cands[-1])
     desc = fit_desc(desc)
     app = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': p['name'], 'applicationCategory': 'FinanceApplication',
            'operatingSystem': p['compatible_with'] if p['compatible_with'] != 'unknown' else None, 'url': p['website'],
@@ -1066,15 +1104,15 @@ def product_page(p):
     app = {k: v for k, v in app.items() if v is not None}
     crumbs = [('Home', '/'), ('MTD software', '/#directory'), (p['name'], f"/software/{p['slug']}/")]
     out = head(title, desc, f"/software/{p['slug']}/", [app, crumb_ld(crumbs)], noindex=p['slug'] not in INDEXABLE)
-    cta = outbound_cta(p, kind='product', page='product', label=f"Visit {p['name']}")
-    cta_note = '<span class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else '<span class="disclose">Official website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>'
+    cta = outbound_cta(p, kind='product', page='product', label=f"Visit {p['name']}" if p['website'] or aff else f"{p['name']} on HMRC's list")
+    cta_note = '<span class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else (f'<span class="disclose">Official {E(p["name"])} website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>' if p['website'] else '<span class="disclose">The website HMRC lists for this product no longer leads to it, so this button opens its HMRC entry.</span>')
     if p.get('price_unverifiable'):
         price_block = (f'<div class="price-unverified-box"><strong>Unable to verify price</strong><p>We checked the provider\'s website on {nice_date(p["price_checked"])} and could not verify a price. {E(p["price_note"] or "")} See the provider\'s website for current pricing.</p></div>')
     elif p['price_text'] != 'unknown' or p.get('price_note'):
         price_block = (f'<p><strong>{E(p["price_text"])}</strong></p>' + (f'<p>{E(p["price_note"])}</p>' if p.get('price_note') else '') +
                        f'<p class="disclose">Checked {nice_date(p["price_checked"])} on <a href="{E(p["price_source"])}" rel="noopener" target="_blank">the provider\'s pricing page</a>. Prices and offers change, so confirm before you buy.</p>')
     else:
-        price_block = f'<p>We haven\'t checked this price yet. HMRC says: <strong>{"free version available" if p["free_version"] == "yes" else "paid version"}</strong>. See the provider\'s website for current pricing.</p>'
+        price_block = f'<p>We haven\'t checked this price yet. HMRC says: {"free version available" if p["free_version"] == "yes" else "paid version"}. See the provider\'s website for current pricing.</p>'
     joint = yn(p['joint_property']) + (f' <a class="disclose" href="{E(p["joint_source"])}" rel="noopener" target="_blank">(source)</a>' if p.get('joint_source') else '')
     alts = [a for a in PRICE_CHECKED if a['slug'] != p['slug'] and set(incomes(a)) & set(inc)]
     alts.sort(key=lambda a: (not a['featured'], is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
@@ -1097,40 +1135,46 @@ def product_page(p):
     else:
         short = f"{E(p['name'])} is HMRC-recognised for Making Tax Digital for Income Tax.{filing}"
         pair_nav = ''
+    sib = BY.get(SIBLINGS.get(p['slug'], ''))
+    if sib:
+        pair_nav += f'<p class="disclose pair-nav">{E(SIBLINGS_NOTE[p["slug"]])} See <a href="/software/{sib["slug"]}/">{E(sib["name"])} price and features</a>.</p>'
     out += f'''<div class="wrap"><p class="breadcrumb"><a href="/">Home</a> › <a href="/#directory">MTD software</a> › {E(p['name'])}</p>
 <div class="cols"><div>
-<h1>{E(heading)}</h1>
-<p class="lead">{short}</p>
+<h1>{E(h1)}</h1>
+<p class="lead">{short} HMRC lists it as {tlist}, {E(who_bit)}.</p>
 {pair_nav}<div class="cta">{cta}{cta_note}</div>
 <div class="facts">
-<div class="fact"><small>On HMRC's list</small><b class="y">Yes</b> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a></div>
-<div class="fact"><small>Free version (HMRC)</small><b>{yn(p['free_version'])}</b></div>
-<div class="fact"><small>Bridging / spreadsheets</small><b>{yn(p['bridging'])}</b> <a class="disclose" href="/guides/mtd-spreadsheets-bridging-software/">(bridging guide)</a></div>
-<div class="fact"><small>Landlords (UK property)</small><b>{yn(p['uk_property'])}</b></div>
-<div class="fact"><small>Sole traders</small><b>{yn(p['sole_trader'])}</b></div>
-<div class="fact"><small>Foreign property</small><b>{yn(p['foreign_property'])}</b> <a class="disclose" href="/guides/mtd-foreign-property/">(foreign property guide)</a></div>
-<div class="fact"><small>CIS on tax return</small><b>{yn(p['cis'])}</b></div>
-<div class="fact"><small>Joint property splits</small><b>{joint}</b> <a class="disclose" href="/guides/jointly-owned-property-mtd/">(joint property guide)</a></div>
-<div class="fact"><small>Submits</small><b>{E(p['submits'])}</b></div>
-<div class="fact"><small>MTD for VAT too</small><b>{yn(p['vat'])}</b></div>
-<div class="fact"><small>HMRC Assist built in</small><b>{yn(p['hmrc_assist'])}</b></div>
-<div class="fact"><small>Runs on</small><b>{E(p['software_type'])}</b><br><small>{E(p['compatible_with'])}</small></div>
+<div class="fact"><small>On HMRC's list</small><span class="fv y">Yes</span> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a></div>
+<div class="fact"><small>Free version (HMRC)</small><span class="fv">{yn(p['free_version'])}</span></div>
+<div class="fact"><small>Bridging / spreadsheets</small><span class="fv">{yn(p['bridging'])}</span> <a class="disclose" href="/guides/mtd-spreadsheets-bridging-software/">(bridging guide)</a></div>
+<div class="fact"><small>Landlords (UK property)</small><span class="fv">{yn(p['uk_property'])}</span></div>
+<div class="fact"><small>Sole traders</small><span class="fv">{yn(p['sole_trader'])}</span></div>
+<div class="fact"><small>Foreign property</small><span class="fv">{yn(p['foreign_property'])}</span> <a class="disclose" href="/guides/mtd-foreign-property/">(foreign property guide)</a></div>
+<div class="fact"><small>CIS on tax return</small><span class="fv">{yn(p['cis'])}</span></div>
+<div class="fact"><small>Joint property splits</small><span class="fv">{joint}</span> <a class="disclose" href="/guides/jointly-owned-property-mtd/">(joint property guide)</a></div>
+<div class="fact"><small>Submits</small><span class="fv">{E(p['submits'])}</span></div>
+<div class="fact"><small>MTD for VAT too</small><span class="fv">{yn(p['vat'])}</span></div>
+<div class="fact"><small>HMRC Assist built in</small><span class="fv">{yn(p['hmrc_assist'])}</span></div>
+<div class="fact"><small>Runs on</small><span class="fv">{E(p['software_type'])}</span><br><small>{E(p['compatible_with'])}</small></div>
 </div>
 <h2>Price</h2>{price_block}{('<p class="disclose">HMRC lists a free version of this product. See <a href="/guides/free-mtd-software/">free MTD software: what is really free, and the catches</a>.</p>') if p['free_version'] == 'yes' else ''}
-<h2>What it can put on your tax return</h2>
-<p>HMRC lists {len(ready)} of {len(tr)} other income and tax-return items as ready now{f", {len(dev)} in development" if dev else ""}{f" and {len(no)} not included" if no else ""}. "In development" means the provider has told HMRC it will build it in time for the 2026 to 2027 tax return.</p>
+<h2>Who {E(p['name'])} suits</h2>
+<p>{E(p['name'])} is {tlist}, {E(who_bit)}. {' '.join(suits) or 'Check the provider site for who it is aimed at.'}</p>
+<h2>What {E(p['name'])} can put on your tax return</h2>
+<p>For {E(p['name'])}, HMRC lists {len(ready)} of {len(tr)} other income and tax-return items as ready now{f", {len(dev)} in development" if dev else ""}{f" and {len(no)} not included" if no else ""}.{' "In development" means the provider has told HMRC it will build it in time for the 2026 to 2027 tax return.' if dev else ''}</p>
 <div class="tablewrap"><table><thead><tr><th>Item</th><th>Status (HMRC)</th></tr></thead><tbody>{tr_rows}</tbody></table></div>
-<h2>Other details</h2>
-<p>Update periods: standard (6 April to 5 April) {yn(p['standard_period'])}; calendar (1 April to 31 March) {yn(p['calendar_period'])} (<a href="/guides/mtd-standard-vs-calendar-update-periods/">what's the difference?</a>). For individuals: {yn(p['individual'])}. For agents: {yn(p['agent'])}. Accessibility features listed: {E(acc)}. Language: {E(p['language'])}.</p>
-<h2>Getting started</h2>
-<ol><li>Check you need MTD and when: <a href="/do-i-need-mtd/">our plain-English guide</a>.</li>
-<li><a href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax" rel="noopener">Sign up for Making Tax Digital for Income Tax</a> on GOV.UK, if you haven't already.</li>
-<li>Choose your software, then <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/get-your-software-ready" rel="noopener">authorise it with HMRC</a>.</li></ol>
+<h2>Other {E(p['name'])} details</h2>
+<p>{E(p['name'])} update periods: standard (6 April to 5 April) {yn(p['standard_period'])}; calendar (1 April to 31 March) {yn(p['calendar_period'])} (<a href="/guides/mtd-standard-vs-calendar-update-periods/">what's the difference?</a>). For individuals: {yn(p['individual'])}. For agents: {yn(p['agent'])}. Accessibility features listed: {E(acc)}. Language: {E(p['language'])}.</p>
+<h2>Getting started with {E(p['name'])}</h2>
+<ol><li>Before you choose {E(p['name'])}, check whether you need MTD, and when, with our <a href="/do-i-need-mtd/">Do I need MTD? checker</a>.</li>
+<li><a href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax" rel="noopener">Sign up for Making Tax Digital for Income Tax</a> on GOV.UK, if you haven't already. You can sign up before or after you set up {E(p['name'])}.</li>
+<li>If {E(p['name'])} suits you, set it up on the provider's website, then <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/get-your-software-ready" rel="noopener">authorise it with HMRC</a>.</li>
+<li>Note the quarterly update dates you'll need to meet with {E(p['name'])} on our <a href="/mtd-deadlines/">MTD deadlines page</a>.</li></ol>
 {signup_block('inline')}
 </div>
-<aside><div class="card"><strong>{E(p['name'])}</strong><p>{price_html(p)}</p>{cta}<p>{cta_note}</p>
-{('<h3>Price-checked alternatives</h3><ul>' + alt_html + '</ul><p class="disclose">Featured products are listed first. <a href="/affiliate-disclosure/">How we make money</a>.</p>') if alt_html else ''}
-<p><a href="/#directory">← Compare all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked)</p></div></aside>
+<aside><div class="card"><p class="aside-name">{E(p['name'])}</p><p>{price_html(p)}</p>{cta}<p>{cta_note}</p>
+{('<h3>Price-checked alternatives to ' + E(p['name']) + '</h3><ul>' + alt_html + '</ul><p class="disclose">Alternatives to ' + E(p['name']) + ': featured products are listed first. <a href="/affiliate-disclosure/">How we make money</a>.</p>') if alt_html else ''}
+<p><a href="/#directory">← Compare {E(p['name'])} with all {N_HMRC} HMRC-recognised products</a> ({N_PRICE_CHECKED} price-checked)</p></div></aside>
 </div></div>'''
     out += foot()
     write(f"/software/{p['slug']}/", out)
@@ -1322,7 +1366,7 @@ def guide():
 <tr><td>£20,000</td><td>2026 to 2027</td><td>6 April 2028</td></tr></tbody></table></div>
 <p>HMRC checks your Self Assessment tax return each year. If you're over the threshold it will write to you, but HMRC is clear that if you don't get a letter it is still your responsibility to check. Partnerships will need to join later; HMRC hasn't set the date yet.</p>
 <p>Starting in April 2027? See <a href="/guides/sign-up-mtd-april-2027/">how and when to sign up if you're over £30,000</a>, including whether HMRC signs you up and the key dates for your first year.</p>
-<p class="disclose">Source: <a href="{ELIGIBILITY_URL}">GOV.UK</a>. You can also use <a href="https://tax.service.gov.uk/guidance/check-if-you-need-to-use-making-tax-digital-for-income-tax">HMRC's own checker tool</a>.</p>
+<p class="disclose">Source: <a href="{ELIGIBILITY_URL}">GOV.UK</a>. You can also use <a href="https://www.tax.service.gov.uk/guidance/check-if-you-need-to-use-making-tax-digital-for-income-tax">HMRC's own checker tool</a>.</p>
 <h2>What counts as qualifying income</h2>
 <p>Qualifying income is your <strong>total income from self-employment and property, before expenses</strong> (your turnover), based on the tax return for the earlier tax year. HMRC's own example: £25,000 of rental income plus £27,000 of self-employment income gives qualifying income of £52,000.</p>
 <p><strong>It does not include</strong> employment (PAYE) income, your share of profit from a partnership as an individual partner, dividends (including from your own company), the State Pension or private pensions.</p>
@@ -1585,7 +1629,7 @@ def guide_pages():
     ]),
                "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites.",
                '/guides/', [il, crumb_ld([('Home', '/'), ('Guides', '/guides/')])])
-    out += f'''<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › Guides</p><h1>Making Tax Digital guides</h1>
+    out += f'''<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › Guides</p><h1>Making Tax Digital guides for landlords and sole traders</h1>
 <p class="lead">Plain-English answers to the questions landlords and sole traders ask most about Making Tax Digital for Income Tax. Every fact is linked to its source.</p>
 <ul class="post-list">{items}</ul></div>'''
     out += foot(); write('/guides/', out)
@@ -1717,10 +1761,11 @@ def blog_pages():
 <p>{E(p["description"])}</p>
 <p><a href="{p["path"]}">Read the post →</a></p></li>''' for p in POSTS) or '<li><p>No posts yet.</p></li>'
     out = head(choose_title([
+        'Founders Blog: building a plain-English MTD software comparison',
         f'Founders Blog from the site operator | {NAME}',
         f'Founders Blog | {NAME}',
     ]),
-               f'Notes from {OPERATOR} on building {NAME}, a plain-English comparison of Making Tax Digital software.',
+               f'Notes from {OPERATOR} on building {NAME}: why it exists, how we check MTD software, and the latest plain-English Making Tax Digital guides.',
                '/founders-blog/', [il, crumb_ld([('Home', '/'), ('Founders Blog', '/founders-blog/')])])
     by_slug = {g['slug']: g for g in GUIDES}
     latest = [by_slug[sl] for sl in BLOG_LATEST_GUIDES if sl in by_slug]
@@ -1729,11 +1774,16 @@ def blog_pages():
 <h2><a href="{g["path"]}">{E(g["title"])}</a></h2><p>{E(g["description"])}</p></li>''' for g in latest) + '</ul><p><a href="/guides/">All MTD guides →</a></p>'
     out += f'''<div class="wrap prose">
 <p class="breadcrumb"><a href="/">Home</a> › Founders Blog</p>
-<h1>Founders Blog</h1>
+<h1>Founders Blog: building a plain-English MTD software comparison</h1>
 <p class="lead">Notes from {E(OPERATOR)} on why this site exists and how we compare Making Tax Digital software in plain English.</p>
+<p>Making Tax Digital for Income Tax changes how sole traders and landlords deal with HMRC: digital records, four quarterly updates a year and a tax return sent from software. This blog is where I explain the thinking behind the site, what I've learned while building it, and how the comparison is kept accurate.</p>
+<p>Everything here follows the same rules as the rest of the site. Facts come from GOV.UK, HMRC's software finder or the provider's own website, and they're linked so you can check them yourself. It's general information, not tax advice.</p>
+<h2>Posts</h2>
 <ul class="post-list">{items}</ul>
 {latest_guides}
-<p class="note-footer">Written by {E(OPERATOR)}, UK. Questions or corrections: {contact_html() if CONTACT_EMAIL else 'contact email coming soon'}. <a href="/about/">About {E(OPERATOR)}</a>.</p>
+<h2>Start here</h2>
+<p>New to Making Tax Digital? Use the <a href="/do-i-need-mtd/">Do I need MTD? checker</a> to see if and when it applies to you, note the dates on our <a href="/mtd-deadlines/">MTD deadlines page</a>, then use the <a href="/#directory">MTD software comparison</a> to shortlist software that fits how you keep your records. Our <a href="/methodology/">how we check</a> page explains where every price and feature comes from.</p>
+<p class="note-footer">Written by {E(OPERATOR)}, the site operator, UK. Questions or corrections: {contact_html() if CONTACT_EMAIL else 'contact email coming soon'}. <a href="/about/">About {E(OPERATOR)}</a>.</p>
 </div>'''
     out += foot(); write('/founders-blog/', out)
     for p in POSTS:
@@ -1796,13 +1846,28 @@ def other_pages():
 <p>A plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. It's run by me, {E(OPERATOR)}, founder of {operator_org_link()}, in the UK, and written for UK landlords and sole traders.</p>
 <h2>What this site isn't</h2>
 <p>It isn't HMRC, it isn't connected with any government body, and it doesn't give tax advice.</p>
+<h2>How the comparison works</h2>
+<p>Every product on this site comes from <a href="{FINDER}">HMRC's own software finder</a> for Making Tax Digital for Income Tax. That list tells us which products HMRC recognises and what each one can do: whether it keeps digital records or bridges from a spreadsheet, which income types it covers, and whether it can submit your tax return as well as your quarterly updates. We last read it on {nice_date(HMRC_DATE)}, and it currently gives us {N_HMRC} products.</p>
+<p>HMRC's list doesn't include prices, so we check those ourselves on each provider's own pricing page. {N_PRICE_CHECKED} of the {N_HMRC} products have a price checked this way. Where we couldn't confirm a price, we say so rather than guess. The full process is on our <a href="/methodology/">how we check</a> page.</p>
+<h2>What you'll find here</h2>
+<ul><li><a href="/#directory">The MTD software comparison</a>: every HMRC-recognised product in one table you can filter by landlord, sole trader, free version, spreadsheets and more.</li>
+<li><a href="/do-i-need-mtd/">Do I need MTD?</a>: a quick checker for whether, and from when, Making Tax Digital for Income Tax applies to you.</li>
+<li><a href="/mtd-deadlines/">MTD deadlines</a>: every quarterly update and tax return date, taken from GOV.UK.</li>
+<li><a href="/guides/">MTD guides</a>: plain-English explainers on free software, spreadsheets, jointly owned property, penalties and more.</li>
+<li><a href="/free-mtd-kit/">The free MTD Ready Kit</a>: the dates and a getting-ready checklist in one place.</li></ul>
+<h2>Who it's for</h2>
+<p>The site is written for UK sole traders and landlords who will need to keep digital records and send quarterly updates to HMRC: from 6 April 2026 if your qualifying income is over £50,000, from April 2027 if it's over £30,000, and from April 2028 if it's over £20,000. If you use an accountant, it can also help you understand the software they suggest.</p>
+<h2>How the site is paid for</h2>
+<p>The site is free to use. Some providers we feature may pay us a fee or a commission, and every affiliate link is labelled. Payment never changes the price, the features or whether a product is listed. Our <a href="/affiliate-disclosure/">affiliate disclosure</a> explains exactly how this works.</p>
+<h2>Corrections</h2>
+<p>Prices and features change. If you spot something out of date, tell me and I'll check it against the provider's own website and correct it.</p>
 <h2>Contact</h2>
 <p>{contact_html()}.</p>'''
     out = head(choose_title([
         f'About Daniel Wyatt, who runs the site | {NAME}',
         f'About Daniel Wyatt | {NAME}',
     ]), f'Who runs {NAME} and why. {OPERATOR} on 20 years in London finance and a plain-English comparison of Making Tax Digital software.', '/about/', [about_person, crumb_ld(about_crumbs)])
-    out += f'<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › About Daniel Wyatt</p><h1>About Daniel Wyatt</h1>{about_body}</div>'
+    out += f'<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › About Daniel Wyatt</p><h1>About Daniel Wyatt, who runs this MTD software comparison</h1>{about_body}</div>'
     out += foot(); write('/about/', out)
     if EMAIL_ON:
         aff_emails = "If you get our Free MTD Ready Kit, our emails may sometimes mention software we earn a commission from. When they do, we say so in the email, and the same rules apply: a commission never changes what we recommend."
@@ -1823,8 +1888,21 @@ def other_pages():
 {aff_now}
 <h2>Our emails</h2>
 <p>{aff_emails}</p>
+<h2>Why we use affiliate links</h2>
+<p>Checking {N_HMRC} products against HMRC's list and each provider's own pricing page takes time, and we don't charge you to use the site or the free MTD Ready Kit. Affiliate commissions and fees from some featured providers help pay for that work. They are never a reason to list a product, leave one out, or describe it differently.</p>
+<h2>How the comparison is ordered</h2>
+<p>The comparison table shows Featured products first. Every other HMRC-recognised product follows under Best of the rest, with price-checked products first and then A to Z. Products whose price we could not verify are listed last, greyed out, and you can still open them. You can re-sort the table by name or price, or filter it, at any time.</p>
+<h2>What payment never changes</h2>
+<ul><li>The price we show. It comes from the provider's own pricing page, with the date we checked it.</li>
+<li>The features we show. They come from HMRC's software finder, exactly as HMRC lists them.</li>
+<li>Whether a product is listed. Every HMRC-recognised product we have checked is in the comparison, paid or not.</li>
+<li>The price you pay. An affiliate link costs you nothing extra.</li></ul>
+<h2>How to spot a commercial link</h2>
+<p>Every affiliate link carries the label “Ad”, next to the button. Buttons without that label go straight to the provider's official website as listed by HMRC, and we earn nothing from them. Our <a href="/methodology/">methodology page</a> explains how every fact on the site is checked.</p>
 <h2>Accountants</h2>
-<p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
+<p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>
+<h2>Questions</h2>
+<p>If anything on this page is unclear, or you think a link is not labelled properly, email {contact_html()} and we will look at it.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
     simple('/privacy/', 'Privacy information for this site', 'How MTD Software Compare handles your data: cookies and analytics, the optional email sign-up, and how to contact us about your privacy.', '''
 ''' + privacy_body(), [('Home', '/'), ('Privacy', '/privacy/')])
     out = head(f'Page not found | {NAME}', 'Page not found.', '/404.html', noindex=True)

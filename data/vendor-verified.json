@@ -15,7 +15,7 @@
       "price_checked": "2026-12-02",
       "price_text": "£27 + VAT per tax year (Individual)",
       "price_note": "Individual plan £27 + VAT per tax year, currently 10% off list price £30 + VAT until 1 Jan 2027. First 3 tax-year quarters free for all users and VAT reporting is free forever. Group £54, Agent £90, Pro £180 + VAT per tax year.",
-      "price_source": "https://comsci.co.uk/100PcMTD",
+      "price_source": "https://100pcmtd.co.uk/",
       "price_from_gbp_month": null,
       "price_from_gbp_year": 27,
       "joint": "unknown"
@@ -279,7 +279,7 @@
       "price_checked": "2026-12-02",
       "price_text": "From £8/month (no VAT added at checkout)",
       "price_note": "Business Owner Essential plan £8/month (75 documents + 40 statement pages/month); Business £15/month, Multi-business £33/month. Practice plans from £29/month billed yearly. 14-day free trial on all plans. Annual billing is ten months for twelve.",
-      "price_source": "https://www.haisem.co.uk/",
+      "price_source": "https://distilapp.co.uk/pricing",
       "price_from_gbp_month": 8,
       "price_from_gbp_year": null,
       "joint": "unknown"
@@ -1290,7 +1290,7 @@
     "Xero": {
       "price_text": "From £7/month excl. VAT",
       "price_from_gbp_month": 7,
-      "price_note": "CHANGED: was 'From £18/month excl. VAT'. Xero now lists a Simple plan for non-VAT sole traders/landlords at £7/month excl. VAT (MTD for Income Tax ready, no VAT filing); Ignite remains £18/month, Grow £39, Comprehensive £55, Ultimate £70. New customers get 90% off for the first 6 months. Confirmed on Xero's own site (xero.com pricing pages).",
+      "price_note": "Xero now lists a Simple plan for non-VAT sole traders/landlords at £7/month excl. VAT (MTD for Income Tax ready, no VAT filing); Ignite remains £18/month, Grow £39, Comprehensive £55, Ultimate £70. New customers get 90% off for the first 6 months. Confirmed on Xero's own site (xero.com pricing pages).",
       "price_source": "https://www.xero.com/uk/pricing-plans/",
       "joint": "unknown",
       "affiliate": {
