@@ -438,7 +438,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 
 def foot():
     return f'''</main><footer class="site"><div class="wrap"><div class="cols3">
-<div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>HMRC list last read: {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
+<div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>Checked against HMRC's software list on {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
 <nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
 <nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
@@ -787,7 +787,7 @@ def home():
 </tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup">Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
 <tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup">Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup">Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
-<p class="disclose">Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a> (read {nice_date(HMRC_DATE)}). "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
+<p class="disclose">Checked against HMRC's software list on {nice_date(HMRC_DATE)}. Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a>. "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
 </section>
 <section>{toolkit_cta('directory')}</section>
 <section><h2>Free MTD software</h2>
@@ -1146,7 +1146,7 @@ def product_page(p):
 <p class="lead">{short} HMRC lists it as {tlist}, {E(who_bit)}.</p>
 {pair_nav}<div class="cta">{cta}{cta_note}</div>
 <div class="facts">
-<div class="fact"><small>On HMRC's list</small><span class="fv y">Yes</span> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a></div>
+<div class="fact"><small>On HMRC's list</small><span class="fv y">Yes</span> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a><br><span class="disclose">Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
 <div class="fact"><small>Free version (HMRC)</small><span class="fv">{yn(p['free_version'])}</span></div>
 <div class="fact"><small>Bridging / spreadsheets</small><span class="fv">{yn(p['bridging'])}</span> <a class="disclose" href="/guides/mtd-spreadsheets-bridging-software/">(bridging guide)</a></div>
 <div class="fact"><small>Landlords (UK property)</small><span class="fv">{yn(p['uk_property'])}</span></div>
@@ -1877,7 +1877,7 @@ def other_pages():
     simple('/methodology/', 'How we check our prices and sources', 'Where our MTD software data comes from, how we check prices, and what "unknown" means.', f'''
 <p class="lead">Our rule is simple: we only show a fact if we can point to where it came from. If we can't confirm something, we say "Unknown" rather than guess.</p>
 <h2>Where the data comes from</h2>
-<ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Last read on {nice_date(HMRC_DATE)}: {N_HMRC} HMRC-recognised products (after products removed in config/excluded.json). This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
+<ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Checked against HMRC's software list on {nice_date(HMRC_DATE)}: {N_HMRC} HMRC-recognised products (after products removed in config/excluded.json). This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
 <li><strong>Prices:</strong> read by us on each provider's own pricing page. A price is checked, meaning verified on that page, for {N_PRICE_CHECKED} of the {N_HMRC} HMRC-recognised products. We opened the provider site for a further {N_PRICE_UNVERIFIED} and could not verify a price, so those are not counted as price-checked. The other {N_NOT_YET_CHECKED} have not had a price check yet. Each checked product page shows the date and links to the page. We note introductory offers separately from the regular price.</li>
 <li><strong>Joint property support:</strong> shown as "Yes" only when the provider's own site says it splits income and expenses between joint owners. HMRC's finder doesn't record this. See <a href="/guides/jointly-owned-property-mtd/">our jointly owned property guide</a>.</li>
 <li><strong>CIS:</strong> "CIS on tax return" is HMRC's status for reporting Construction Industry Scheme deductions on your tax return. It doesn't mean the software files contractor CIS returns.</li>
@@ -1908,7 +1908,7 @@ def other_pages():
 <h2>What this site isn't</h2>
 <p>It isn't HMRC, it isn't connected with any government body, and it doesn't give tax advice.</p>
 <h2>How the comparison works</h2>
-<p>Every product on this site comes from <a href="{FINDER}">HMRC's own software finder</a> for Making Tax Digital for Income Tax. That list tells us which products HMRC recognises and what each one can do: whether it keeps digital records or bridges from a spreadsheet, which income types it covers, and whether it can submit your tax return as well as your quarterly updates. We last read it on {nice_date(HMRC_DATE)}, and it currently gives us {N_HMRC} products.</p>
+<p>Every product on this site comes from <a href="{FINDER}">HMRC's own software finder</a> for Making Tax Digital for Income Tax. That list tells us which products HMRC recognises and what each one can do: whether it keeps digital records or bridges from a spreadsheet, which income types it covers, and whether it can submit your tax return as well as your quarterly updates. Checked against HMRC's software list on {nice_date(HMRC_DATE)}, and it currently gives us {N_HMRC} products.</p>
 <p>HMRC's list doesn't include prices, so we check those ourselves on each provider's own pricing page. {N_PRICE_CHECKED} of the {N_HMRC} products have a price checked this way. Where we couldn't confirm a price, we say so rather than guess. The full process is on our <a href="/methodology/">how we check</a> page.</p>
 <h2>What you'll find here</h2>
 <ul><li><a href="/#directory">The MTD software comparison</a>: every HMRC-recognised product in one table you can filter by landlord, sole trader, free version, spreadsheets and more.</li>
@@ -2128,6 +2128,9 @@ def _iso_date(d):
     except (TypeError, ValueError):
         return None
 
+# Old URL -> new URL. HMRC renamed "TaxBridge by Filr" to "filr" (product 3662), which changed its slug.
+REDIRECTS = {'/software/taxbridge-by-filr/': '/software/filr/'}
+
 def seo_files():
     # Sitemap <lastmod>: use each page's own real date (the date its facts
     # were checked, or a post's publication date) rather than the build date,
@@ -2177,6 +2180,13 @@ if __name__ == '__main__':
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
     home(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); seo_files()
     for p in products: product_page(p)
+    # Static redirect stubs for URLs that changed (meta refresh + canonical; not in the sitemap).
+    for old, new in REDIRECTS.items():
+        t = 'This page has moved | ' + NAME
+        out = head(t, 'This page has moved to a new address on ' + NAME + '.', new)
+        out = out.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><meta http-equiv="refresh" content="0; url={new}">', 1)
+        out += f'<div class="wrap"><main id="main"><h1>This page has moved</h1><p>Go to <a href="{new}">{BASE}{new}</a>.</p></main></div>'
+        write(old, out + foot())
     missing = [k for k in VV['products'] if k not in {p['name'] for p in products}]
     print('Email sign-up:', f"{EMAIL['provider']} ({EMAIL['form_action']})" if EMAIL_ON else 'OFF: kit is a direct download (config/email.json has no provider/form_action)')
     print('Analytics:', f"{ANALYTICS['provider']} ({ANALYTICS['site_id']})" if ANALYTICS_ON else 'OFF (config/analytics.json has no provider/site_id)')
