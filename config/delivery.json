@@ -1,0 +1,4 @@
+{
+  "_note": "Base URL of the separate mtd-delivery Vercel project (repo castrilliman-sketch/mtd-delivery). Placeholder until Daniel deploys; change it here only.",
+  "base_url": "https://mtd-delivery.vercel.app"
+}

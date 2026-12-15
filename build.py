@@ -432,14 +432,14 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
-<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
 <script>{NAV_JS}</script>
 <main id="main">'''
 
 def foot():
     return f'''</main><footer class="site"><div class="wrap"><div class="cols3">
 <div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>HMRC list last read: {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
-<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
+<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
 <nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
@@ -713,6 +713,7 @@ def home():
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="hero-link" href="/mtd-deadlines/">Deadlines</a></p>
+{ready_home_block()}
 <h2 class="picks-h">Popular picks</h2>
 <div class="pcards row" id="popular">{popular_html}</div>
 <form class="finder" id="finder" action="/#directory" method="get">
@@ -798,6 +799,127 @@ def home():
 <script src="/assets/funnel.js" defer></script>'''
     out += foot()
     write('/', out)
+
+# ---------- MTD Ready System pages ----------
+def rs_img(name, w, h, alt, eager=False):
+    return f'<img src="{RS_IMG}/{name}.webp" width="{w}" height="{h}" alt="{E(alt)}"{"" if eager else " loading=\"lazy\""} decoding="async">'
+
+def ready_home_block():
+    """Premium product block directly under the homepage hero buttons."""
+    pts = ['Records workbooks in HMRC\'s categories, with quarterly totals worked out for you',
+           'Setup planner and sign-up checklist',
+           'Quarterly update and year-end (final declaration) routines',
+           'Software decision planner, including spreadsheet and bridging options']
+    return f"""<section class="rs-home" aria-labelledby="rs-home-h"><div class="rs-home-grid"><div class="rs-home-text">
+<p class="rs-eyebrow">Premium · MTD Ready System</p>
+<h2 id="rs-home-h">Everything you need to set up Making Tax Digital, in one place</h2>
+<p>Records workbooks for sole traders and landlords, a setup planner, quarterly and year-end checklists, and a software decision planner. Plain-English and checked against GOV.UK.</p>
+<ul class="rs-ticks">{''.join(f'<li>{E(x)}</li>' for x in pts)}</ul>
+<p class="rs-buy"><span class="rs-price"><b>£69</b> one-off</span> <a class="rs-btn big" href="{RS_PAY}" rel="noopener">{RS_BTN}</a> <a class="rs-link" href="/mtd-ready-system/">See what's inside</a></p>
+<p class="rs-small">{RS_NOTE}</p></div>
+<a class="rs-home-img" href="/mtd-ready-system/" tabindex="-1" aria-hidden="true">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide', eager=True)}</a></div></section>"""
+
+RS_WHY = [
+    ('One clear plan instead of scattered rules', 'Your start date, sign-up, software choice and record-keeping set out in order, so you do each step once.'),
+    ('Records that match what HMRC asks for', "Workbooks laid out in HMRC's self-employment and property categories, with each quarter's totals worked out for you."),
+    ('A routine for every quarter and for year end', 'Checklists for each quarterly update, and a step-by-step route through the year-end adjustments and your tax return (the final declaration).'),
+    ('Choose software with your eyes open', 'A decision planner and scoring worksheet, plus a straight answer on whether a spreadsheet and bridging software will do.'),
+    ('Built for real situations', 'Landlords with several properties, jointly owned property, and CIS subcontractors each get their own section.'),
+]
+RS_INCL = [
+    ('Start Here guide (PDF)', 'Your route through the whole system, in the order to do it.'),
+    ('MTD Setup Planner', 'Work out your qualifying income and start date, then a sign-up checklist and the decisions to lock in before your first update (including standard or calendar update periods).'),
+    ('Records Workbook, Sole Trader edition', "(Excel and Google Sheets) Income and expenses in HMRC's categories, with automatic quarterly totals for standard or calendar periods and a quarter tracker."),
+    ('Records Workbook, Landlord edition', '(Excel and Google Sheets) Rent and costs by property, finance costs kept separate, and joint-ownership shares.'),
+    ('Quarterly Update Pack', 'A checklist for before, during and after each update, a "what to check before you send" list, and a tracker for every deadline to May 2028.'),
+    ('Year-End and Final Declaration Guide', 'What to do after your fourth update, adjustments, adding other income, and submitting your tax return through your software.'),
+    ('Software Decision Planner', 'Spreadsheet and bridging software or full bookkeeping software? A scoring worksheet (Worksheet D) to compare your options, plus a link to our independent directory.'),
+    ('Special Situations sections', 'Jointly owned property, foreign property, CIS subcontractors, and what counts towards the threshold.'),
+    ('Deadline calendar (2026 to 2028)', 'For Google, Apple or Outlook, with alerts before each date.'),
+]
+RS_LOOK = [
+    ('04-guide-setup-planner-worksheet', 600, 849, 'Setup Planner worksheet', 'portrait'),
+    ('06-guide-quarterly-checklist', 600, 849, 'Quarterly update checklist', 'portrait'),
+    ('10-wall-planner', 1000, 707, 'Deadline wall planner (A4 landscape)', 'wide'),
+    ('11-sole-trader-workbook-dashboard', 900, 610, 'Sole trader workbook dashboard (sample data)', 'wide'),
+    ('12-landlord-workbook-dashboard', 900, 610, 'Landlord workbook dashboard (sample data)', 'wide'),
+]
+RS_FOR = ['Sole traders and landlords who started MTD in April 2026 and want a tidier routine.',
+          'Sole traders and landlords starting in April 2027 (qualifying income over £30,000) or April 2028 (over £20,000).',
+          'People who keep records in a spreadsheet and want to stay with it, and people choosing software for the first time.']
+RS_COMPARE = [('Deadline calendar and reminders', 'Yes', 'Yes'),
+              ('Getting-ready checklist', 'Yes', 'Yes, expanded into a full Setup Planner'),
+              ('Records workbooks', 'No', 'Yes, sole trader and landlord'),
+              ('Quarterly and year-end routines', 'Short', 'Full checklists and guide'),
+              ('Software decision planner', 'No', 'Yes'),
+              ('Price', 'Free', '£69 one-off')]
+RS_FAQ = [
+    ('Is this software that sends my updates to HMRC?', "No. It's a system of guides, checklists and record-keeping workbooks. You still send your updates and tax return with HMRC-recognised software, or with bridging software if you use a spreadsheet."),
+    ('Do I need it if I already use accounting software?', 'It can still help. The Setup Planner, quarterly and year-end checklists, software planner and special-situations sections work whichever software you use. The workbooks are most useful if you keep records in a spreadsheet.'),
+    ('Does it work with Excel and Google Sheets?', 'Yes. Both workbooks come in .xlsx format and open in Excel and Google Sheets.'),
+    ('Is this tax advice?', "No. The MTD Ready System gives general information and tools. It isn't tax, legal or financial advice, and it doesn't guarantee that HMRC will accept any submission. Check your own position on GOV.UK or with a qualified adviser."),
+    ('How do I get it?', "You'll be taken straight to your download page after payment."),
+    ('Who makes it?', 'MTD Software Compare, run by Daniel Wyatt. Every date and rule is checked against GOV.UK, and we show when it was last checked.'),
+]
+RS_DESC = 'Plain-English MTD system for sole traders and landlords: records workbooks, setup planner, quarterly and year-end checklists. One-off £69.'
+
+def ready_pages():
+    title = choose_title([
+        'MTD Ready System: Making Tax Digital setup and records pack',
+        'MTD Ready System: Making Tax Digital setup and records',
+        f'MTD Ready System | {NAME}',
+    ])
+    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'MTD Ready System',
+            'description': 'A premium, plain-English system for Making Tax Digital for Income Tax: records workbooks, setup checklists, quarterly and year-end routines, a software decision planner and deadline calendar.',
+            'image': f'{BASE}{RS_IMG}/01-guide-cover.webp', 'brand': {'@type': 'Brand', 'name': NAME},
+            'offers': {'@type': 'Offer', 'price': '69.00', 'priceCurrency': 'GBP', 'url': RS_PAY, 'availability': 'https://schema.org/InStock'}}
+    out = head(title, RS_DESC, '/mtd-ready-system/', [prod, faq_ld(RS_FAQ), crumb_ld([('Home', '/'), ('MTD Ready System', '/mtd-ready-system/')])])
+    btn = f'<a class="rs-btn big" href="{RS_PAY}" rel="noopener">{RS_BTN}</a>'
+    out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">
+<p class="rs-eyebrow">The premium MTD Ready System · from {E(NAME)}</p>
+<h1>Get Making Tax Digital right from day one, and keep it simple every quarter</h1>
+<p class="rs-sub">The complete setup and records system for sole traders and landlords. Know exactly what to do before you start, keep clean digital records, and send every quarterly update and your year-end tax return with confidence.</p>
+<p class="rs-meta"><b>£69</b> one-off · Instant download · Includes the sole trader and landlord workbook editions</p>
+<p class="rs-actions">{btn}</p>
+<p class="rs-trust">Plain-English, GOV.UK-sourced and checked by Daniel Wyatt. {RS_NOTE}</p></div>
+<div class="rs-cover">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide, 38 pages', eager=True)}</div></div></div></section>
+<div class="wrap rs-page">
+<section><h2>Why people buy it</h2><div class="rs-cards">{''.join(f'<div class="rs-card"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in RS_WHY)}</div></section>
+<section><h2>What's included</h2><ol class="rs-incl">{''.join(f'<li><b>{E(a)}.</b> {E(b)}</li>' for a, b in RS_INCL)}</ol></section>
+<section><h2>Look inside</h2><p class="rs-note">A few pages from the guide, the wall planner and the two workbooks. Workbook screenshots use sample data.</p>
+<div class="rs-gallery">{''.join(f'<figure class="rs-shot {k}">{rs_img(n, w, h, c)}<figcaption>{E(c)}</figcaption></figure>' for n, w, h, c, k in RS_LOOK)}</div></section>
+<section><h2>Who it's for</h2><div class="rs-box"><ul class="rs-ticks">{''.join(f'<li>{E(x)}</li>' for x in RS_FOR)}</ul>
+<p>It isn't HMRC-recognised software and can't send anything to HMRC. You'll use it alongside HMRC-recognised software, or bridging software if you keep a spreadsheet.</p></div></section>
+<section><h2>Free kit or Ready System?</h2><div class="tablewrap"><table class="rs-table"><thead><tr><th></th><th>Free MTD Ready Kit</th><th>MTD Ready System</th></tr></thead><tbody>{''.join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td><td>{E(c)}</td></tr>' for a, b, c in RS_COMPARE)}</tbody></table></div>
+<p><a class="btn ghost" href="/free-mtd-kit/">Get the free kit instead</a></p></section>
+<section><h2>Common questions</h2>{faq_html(RS_FAQ)}</section>
+<section class="rs-close"><p class="rs-eyebrow">Get the MTD Ready System</p><p class="rs-close-h"><b>£69</b> one-off. Every edition included.</p>
+<p class="rs-actions">{btn}</p><p class="rs-small">{RS_NOTE} HMRC does not endorse this product or any software.</p></section>
+</div>"""
+    out += foot(); write('/mtd-ready-system/', out)
+
+    # Thank-you page (Stripe redirects here after payment, with ?session_id=...). It asks the separate delivery endpoint for the zip.
+    # noindex, not in the sitemap or llms.txt, not linked from the site. The zip itself is NOT in this repo or on this site.
+    dl_files = [('MTD-Ready-System-Guide.pdf', '38-page A4 guide: Start Here, Setup Planner, Quarterly Update Pack, Year-End and Final Declaration Guide, Software Decision Planner, Special Situations, Deadline Calendar 2026 to 2028, Glossary, Sources'),
+                ('MTD-Ready-System-Sole-Trader-Workbook.xlsx', 'Records workbook, sole trader edition'),
+                ('MTD-Ready-System-Landlord-Workbook.xlsx', 'Records workbook, landlord edition'),
+                ('MTD-Ready-System-Deadline-Wall-Planner.pdf', 'One-page A4 landscape wall planner'),
+                ('MTD-Ready-System-Deadline-Calendar.ics', 'Deadline calendar for Google, Apple or Outlook'),
+                ('README.txt', 'Short read-me')]
+    t2 = 'Download your MTD Ready System | ' + NAME
+    out = head(t2, 'Download your MTD Ready System.', RS_THANKS, noindex=True)
+    out += f"""<div class="wrap rs-page rs-dl"><div class="rs-dl-box" id="rs-thanks" data-endpoint="{E(RS_DELIVERY_BASE)}/api/download"><p class="rs-eyebrow">MTD Ready System</p>
+<h1>Thank you. Your MTD Ready System is ready.</h1>
+<p class="rs-status wait" id="rs-status" role="status" aria-live="polite">Checking your payment…</p>
+<noscript><p class="rs-status bad">Your download needs JavaScript. Please turn it on and refresh this page, or email help@mtdsoftwarecompare.co.uk.</p></noscript>
+<p class="rs-actions"><button type="button" class="rs-btn big" id="rs-again">Download the MTD Ready System (ZIP)</button></p>
+<p class="rs-small">One ZIP file, about 0.4 MB. Unzip it to get the files below. This link works for 30 days and up to 5 downloads.</p></div>
+<section><h2>What's inside</h2><ul class="rs-files">{''.join(f'<li><b>{E(a)}</b><span>{E(b)}</span></li>' for a, b in dl_files)}</ul></section>
+<section class="rs-box"><p>Open the workbooks in Excel, LibreOffice Calc or Google Sheets (File > Import). Start on the Settings tab.</p>
+<p>The workbooks help you keep records. They are not HMRC-recognised software and can't send anything to HMRC.</p>
+<p>Problem with your download? Email <a href="mailto:help@mtdsoftwarecompare.co.uk">help@mtdsoftwarecompare.co.uk</a>.</p></section>
+<p class="rs-small">{RS_NOTE} HMRC does not endorse this product.</p></div><script src="/assets/ready-thanks.js" defer></script>"""
+    out += foot(); write(RS_THANKS, out)
 
 # ---------- product pages ----------
 # Products with near-identical names that HMRC lists separately. Each page says
@@ -1409,6 +1531,23 @@ def tok_period_table():
             '<th>Calendar periods (HMRC)</th><th>Income types (HMRC)</th><th>Tax return (HMRC listing)</th><th>Links</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>')
 
+# ---------- MTD Ready System (our own paid product) ----------
+RS_PAY = 'https://buy.stripe.com/eVq28s4OO9Us1xA6q90VO08'
+RS_BTN = 'Get the MTD Ready System – £69'
+RS_THANKS = '/thank-you/mtd-ready-system/'
+RS_DELIVERY_BASE = json.load(open(f'{ROOT}/config/delivery.json'))['base_url'].rstrip('/')  # separate mtd-delivery Vercel project
+RS_IMG = '/assets/ready-system'
+RS_DATE = '2026-12-15'
+RS_NOTE = 'General information and tools, not tax advice.'
+
+def ready_cta(line=None):
+    """Boxed Ready System promo used inside guides ({{ready_cta}}); the text lives here, only the opening line can vary per guide (meta 'ready_line')."""
+    h = line or 'Want the whole thing laid out for you?'
+    return (f'<aside class="rs-cta" aria-label="The MTD Ready System, our own product"><p class="rs-cta-h">{E(h)}</p>'
+            '<p>The MTD Ready System gives you the setup planner, records workbooks, quarterly and year-end checklists and a software decision planner, in one place. £69 one-off.</p>'
+            f'<p class="rs-actions"><a class="rs-btn" href="{RS_PAY}" rel="noopener">{RS_BTN}</a> <a class="rs-link" href="/mtd-ready-system/">See what\'s inside</a></p>'
+            f'<p class="rs-small">Our own product. {RS_NOTE}</p></aside>')
+
 def _cnt(f): return str(sum(1 for p in FREE if f(p)))
 GUIDE_TOKENS = {
     'products_total': lambda: str(N_HMRC),  # HMRC-recognised products listed
@@ -1465,6 +1604,7 @@ def load_guides():
         meta = json.loads(m.group(1)); body = raw[m.end():]
         def sub(mm, fn=fn):
             k = mm.group(1)
+            if k == 'ready_cta': return ready_cta(meta.get('ready_line'))
             if k not in GUIDE_TOKENS: raise KeyError(f'Unknown guide token {k} in {fn}')
             return GUIDE_TOKENS[k]()
         meta['html'] = re.sub(r'\{\{(\w+)\}\}', sub, body)
@@ -1895,6 +2035,7 @@ def llms_txt():
         item('Do I need Making Tax Digital, and when?', '/do-i-need-mtd/', 'A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.'),
         item('Making Tax Digital deadlines for 2026 to 2027', '/mtd-deadlines/', 'Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.'),
         item('Making Tax Digital guides', '/guides/', "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites."),
+        item('MTD Ready System', '/mtd-ready-system/', 'Our own premium product (one-off £69): a plain-English MTD setup and records system for sole traders and landlords, with records workbooks, a setup planner, quarterly and year-end checklists and a software decision planner.'),
     ]
     for g in GUIDES:
         lines.append(item(g['title'], g['path'], g['description']))
@@ -1934,7 +2075,7 @@ def seo_files():
     data_date = max(d for d in (_iso_date(CHECKED), _iso_date(HMRC_DATE)) if d)
     def lastmod(lm):
         return _iso_date(lm) or data_date
-    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/methodology/', CHECKED),
+    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g['checked']) for g in GUIDES]
@@ -1961,6 +2102,8 @@ if __name__ == '__main__':
     if ANALYTICS_ON: shutil.copy(f'{ROOT}/src/analytics.js', f'{DIST}/assets/analytics.js')
     if EMAIL_ON: shutil.copy(f'{ROOT}/src/signup.js', f'{DIST}/assets/signup.js')
     for i in (1, 2): shutil.copy(f'{ROOT}/src/kit-preview-{i}.png', f'{DIST}/assets/kit-preview-{i}.png')
+    shutil.copytree(f'{ROOT}/src/ready-system', f'{DIST}/assets/ready-system')
+    shutil.copy(f'{ROOT}/src/ready-thanks.js', f'{DIST}/assets/ready-thanks.js')
     os.makedirs(f'{DIST}/kit')
     for f in (KIT_PDF, KIT_ICS): shutil.copy(ROOT + f, DIST + f)
     json.dump({'source': HM['source'], 'hmrc_retrieved': HMRC_DATE, 'vendor_checked': CHECKED,
@@ -1970,7 +2113,7 @@ if __name__ == '__main__':
                'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
-    home(); guide(); deadline_pages(); other_pages(); blog_pages(); guide_pages(); kit_pages(); seo_files()
+    home(); guide(); deadline_pages(); other_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); seo_files()
     for p in products: product_page(p)
     missing = [k for k in VV['products'] if k not in {p['name'] for p in products}]
     print('Email sign-up:', f"{EMAIL['provider']} ({EMAIL['form_action']})" if EMAIL_ON else 'OFF: kit is a direct download (config/email.json has no provider/form_action)')
