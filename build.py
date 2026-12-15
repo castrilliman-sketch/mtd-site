@@ -833,7 +833,6 @@ RS_INCL = [
     ('Software Decision Planner', 'Spreadsheet and bridging software or full bookkeeping software? A scoring worksheet (Worksheet D) to compare your options, plus a link to our independent directory.'),
     ('Special Situations sections', 'Jointly owned property, foreign property, CIS subcontractors, and what counts towards the threshold.'),
     ('Deadline calendar (2026 to 2028)', 'For Google, Apple or Outlook, with alerts before each date.'),
-    ('Free updates', 'For the 2026 to 2027 and 2027 to 2028 tax years if HMRC changes its guidance.'),
 ]
 RS_LOOK = [
     ('04-guide-setup-planner-worksheet', 600, 849, 'Setup Planner worksheet', 'portrait'),
@@ -857,7 +856,6 @@ RS_FAQ = [
     ('Does it work with Excel and Google Sheets?', 'Yes. Both workbooks come in .xlsx format and open in Excel and Google Sheets.'),
     ('Is this tax advice?', "No. The MTD Ready System gives general information and tools. It isn't tax, legal or financial advice, and it doesn't guarantee that HMRC will accept any submission. Check your own position on GOV.UK or with a qualified adviser."),
     ('How do I get it?', "You'll be taken straight to your download page after payment."),
-    ('Can I cancel?', "You normally have 14 days to cancel a digital purchase. If a file is faulty or doesn't match its description, your statutory rights still apply: email help@mtdsoftwarecompare.co.uk."),
     ('Who makes it?', 'MTD Software Compare, run by Daniel Wyatt. Every date and rule is checked against GOV.UK, and we show when it was last checked.'),
 ]
 RS_DESC = 'Plain-English MTD system for sole traders and landlords: records workbooks, setup planner, quarterly and year-end checklists. One-off £69.'
