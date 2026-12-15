@@ -412,9 +412,10 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
     title, desc = fit_title(title), fit_desc(desc)
     blocks = [organization_ld(), *jsonld]
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in blocks)
+    impact_tag = "\n<meta name='impact-site-verification' value='006f442b-a3b0-4001-8b3f-94825c7eb359'>" if path == '/' else ''
     robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-snippet:-1">'
     return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{impact_tag}
 <script>document.documentElement.classList.add("js")</script>
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canon}">{robots}{verification_tags(path)}
