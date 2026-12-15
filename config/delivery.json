@@ -1,4 +1,4 @@
 {
-  "_note": "Base URL of the separate mtd-delivery Vercel project (repo castrilliman-sketch/mtd-delivery). Placeholder until Daniel deploys; change it here only.",
+  "_note": "Base URL of the separate mtd-delivery Vercel project (repo castrilliman-sketch/mtd-delivery). Live production URL, deployed 15 Dec 2026. Change it here only.",
   "base_url": "https://mtd-delivery.vercel.app"
 }
