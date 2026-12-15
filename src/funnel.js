@@ -58,10 +58,10 @@
     var tagHtml = tags.slice(0, 4).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
     var label = p.aff ? ('View ' + p.name + ' deal') : ('Visit ' + p.name);
     var marks = (p.featured ? ' <span class="tag f">Featured</span>' : '') + (p.paid ? '' : '');
-    return '<article class="pcard"><p class="pcard-name"><a href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + '</a>' + marks + '</p>' +
+    return '<article class="pcard"><p class="pcard-name">' + escapeHtml(p.name) + marks + '</p>' +
       '<p class="pcard-price">' + price + '</p><p class="pcard-tags">' + tagHtml + '</p>' +
       '<div class="pcard-cta"><a class="btn" href="' + escapeHtml(p.href) + '" rel="' + escapeHtml(p.rel) + '" target="_blank" data-product="' + escapeHtml(p.slug) + '" data-aff="' + (p.aff ? 1 : 0) + '" data-cta="match" data-page="home">' + label + ' ↗</a>' +
-      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">More about it</a></div>' +
+      '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + ' price and features</a></div>' +
       (p.paid ? '' : '') +
       (p.aff ? '<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' : '') + '</article>';
   }
