@@ -3,7 +3,7 @@
  "always_index": [
   "zoho", "accounting-from-sage", "sage-sole-trader-and-landlord", "sage-sole-trader-and-landlord-free",
   "tide-accounting", "xero", "quickbooks-intuit", "landlord-vision", "landlord-studio",
-  "patma-property-manager", "anna-self-assessment", "iris-kashflow"
+  "patma-property-manager", "anna-self-assessment"
  ],
  "release_for_indexing": [],
  "auto_index_verified": true,
