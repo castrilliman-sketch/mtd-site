@@ -6,3 +6,4 @@ stats/earnings.csv
 
 __pycache__/
 *.pyc
+stats/

@@ -2,6 +2,8 @@
    No cookies, no localStorage (except the visitor's own opt-out choice), no personal data, no search text.
    Events (GoatCounter "event" paths; never start with "/"):
      out:<aff|site|link>:<product-slug or host>:<page>   outbound click
+     (aff = data-aff=1, or rel~=sponsored excluding paid Featured links that are sponsored without nofollow;
+     programme slug from data-product, else the host->slug map in data-mtd-aff from config/affiliates.json, else the host)
      start:<preset>:<page>                              Start-here button
      filter:<f1+f2|none>[:search]:<page>                filter state, debounced
      time:<seconds>:<page>                              engaged seconds since last report (sent when tab hidden/closed)
@@ -9,6 +11,7 @@
 (function(){
  var s=document.currentScript||document.querySelector('script[data-mtd-provider]');if(!s)return;
  var P=s.getAttribute('data-mtd-provider'),ID=s.getAttribute('data-mtd-site'),O={};
+ var AFFMAP={};try{AFFMAP=JSON.parse(s.getAttribute('data-mtd-aff')||'{}')}catch(e){}
  try{O=JSON.parse(s.getAttribute('data-mtd-opts')||'{}')}catch(e){}
  var KEY='mtd-analytics-optout';
  function optedOut(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
@@ -33,7 +36,12 @@
  if(O.track_outbound_clicks!==false){
   function onClick(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
    if(u.host===location.host||!/^https?:$/.test(u.protocol))return;
-   var slug=a.getAttribute('data-product'),kind=slug?(a.getAttribute('data-aff')==='1'?'aff':'site'):'link';
+   var slug=a.getAttribute('data-product'),da=a.getAttribute('data-aff'),host=u.host.replace(/^www\./,''),
+       rel=(a.getAttribute('rel')||'').toLowerCase().split(/\s+/),sponsored=rel.indexOf('sponsored')!==-1,
+       // affiliate = data-aff=1, or rel sponsored unless it is a paid Featured link (sponsored, data-aff=0)
+       isAff=da==='1'||(sponsored&&da!=='0'&&(rel.indexOf('nofollow')!==-1||da===null)),
+       kind=isAff?'aff':(slug?'site':'link');
+   if(isAff&&!slug)slug=AFFMAP[host]||host;
    send('out:'+kind+':'+(slug||u.host.replace(/^www\./,''))+':'+page,(kind==='link'?'Outbound link to ':'Visit-site click: ')+(slug||u.host)+(kind==='aff'?' (affiliate)':''))}
   document.addEventListener('click',onClick,true);document.addEventListener('auxclick',function(e){if(e.button===1)onClick(e)},true);
  }

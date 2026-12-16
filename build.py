@@ -386,9 +386,21 @@ def analytics_tag():
     if not ANALYTICS_ON: return ''
     opts = {k: v for k, v in ANALYTICS.items() if k not in ('provider', 'site_id')}
     return (f'\n<script src="/assets/analytics.js" defer data-mtd-provider="{E(ANALYTICS["provider"])}" '
-            f'data-mtd-site="{E(ANALYTICS["site_id"])}" data-mtd-opts="{E(json.dumps(opts))}"></script>')
+            f'data-mtd-site="{E(ANALYTICS["site_id"])}" data-mtd-opts="{E(json.dumps(opts))}" '
+            f'data-mtd-aff="{E(json.dumps(affiliate_host_map(), separators=(",", ":")))}"></script>')
 
 VERIFY = {k: (v or '').strip() for k, v in json.load(open(f'{ROOT}/config/verification.json')).items() if not k.startswith('_')}
+def affiliate_host_map():
+    """host (no www.) -> programme slug, from the affiliate URLs in config/affiliates.json.
+    Inline affiliate links (e.g. in guides) carry no data-product, so analytics.js uses this to name the programme.
+    If two products share a host (Landlord Studio and Nexus), the first one listed wins unless the link has data-product."""
+    m = {}
+    for slug, url in AFF.items():
+        if not url: continue
+        host = urlsplit(url).netloc.lower().removeprefix('www.')
+        if host and host not in m: m[host] = slug
+    return m
+
 def verification_tags(path):
     """Google Search Console / Bing ownership meta tags (homepage only, only when set in config/verification.json)."""
     if path != '/': return ''
@@ -2024,7 +2036,7 @@ def privacy_body():
     prov = {'goatcounter': ('GoatCounter', 'https://www.goatcounter.com/help/privacy')}.get(ANALYTICS['provider'], (ANALYTICS['provider'], ''))
     pl = f'<a href="{prov[1]}" rel="noopener">{prov[0]}</a>' if prov[1] else E(prov[0])
     ev = []
-    if ANALYTICS.get('track_outbound_clicks', True): ev.append('when you click a link to another website, such as a software provider\'s "Visit" button: which product or website, and which of our pages you clicked from')
+    if ANALYTICS.get('track_outbound_clicks', True): ev.append('when you click a link to another website, such as a software provider\'s "Visit" button: which product or website, and which of our pages you clicked from. This includes clicks on affiliate links, recording which programme and which of our pages the click came from')
     if ANALYTICS.get('track_start_here', True): ev.append('which "Start here" button you press (for example "I\'m a landlord")')
     if ANALYTICS.get('track_filters', True): ev.append('which comparison filters you switch on. If you type in the search box we only record <em>that</em> a search was used, never what you typed')
     if ANALYTICS.get('track_time_on_page', True): ev.append('roughly how long a page was open and in use (in seconds)')

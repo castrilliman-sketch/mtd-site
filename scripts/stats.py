@@ -23,6 +23,7 @@ Affiliate earnings: put real figures exported from the affiliate networks in sta
 import argparse, csv, datetime as dt, gzip, html, io, json, os, random, re, sys, time, urllib.request, urllib.error
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +33,17 @@ ECFG = {k: v for k, v in json.load(open(f'{ROOT}/config/email.json')).items() if
 LON = ZoneInfo('Europe/London')
 E = html.escape
 OUT_DIR = f'{ROOT}/stats'
+AFFCFG = {k: v for k, v in json.load(open(f'{ROOT}/config/affiliates.json')).items() if not k.startswith('_')}
+def _aff_host_map():
+    """host (no www.) -> programme slug from config/affiliates.json (same rule as build.py's affiliate_host_map)."""
+    m = {}
+    for slug, url in AFFCFG.items():
+        if not url: continue
+        host = urlparse(url).netloc.lower().removeprefix('www.')
+        if host and host not in m: m[host] = slug
+    return m
+AFF_HOSTS = _aff_host_map()
+
 COUNTRIES = {'GB': 'United Kingdom', 'IE': 'Ireland', 'US': 'United States', 'DE': 'Germany', 'FR': 'France', 'NL': 'Netherlands',
              'ES': 'Spain', 'IN': 'India', 'CA': 'Canada', 'AU': 'Australia', 'PL': 'Poland', 'IT': 'Italy', 'PK': 'Pakistan',
              'NG': 'Nigeria', 'AE': 'United Arab Emirates', 'PT': 'Portugal', 'RO': 'Romania', 'JE': 'Jersey', 'GG': 'Guernsey', 'IM': 'Isle of Man'}
@@ -174,6 +186,7 @@ def analyse(rows, start, end):
     prod = defaultdict(lambda: {'clicks': 0, 'aff': 0, 'clickers': set(), 'from': Counter()})
     outlinks = Counter(); starts = Counter(); filt = Counter(); combos = Counter(); searches = 0
     su_page = Counter(); su_role = Counter(); su_sess = set()
+    legacy_aff = [0]; aff_prog = defaultdict(Counter); aff_pages = Counter()
     for r in ev:
         kind, args, page = split_event(r['Path'])
         if kind == 'time' and args:
@@ -183,6 +196,14 @@ def analyse(rows, start, end):
             if args[0] in ('aff', 'site'):
                 pr = prod[args[1]]; pr['clicks'] += 1; pr['aff'] += args[0] == 'aff'; pr['clickers'].add(r['Session']); pr['from'][page] += 1
                 p = pg[page]; p['clicks'] += 1; p['aff'] += args[0] == 'aff'; p['clickers'].add(r['Session'])
+                if args[0] == 'aff': aff_prog[args[1]][page] += 1; aff_pages[page] += 1
+            elif args[0] == 'link' and args[1].lower().removeprefix('www.') in AFF_HOSTS:
+                # older tracking (before 16 Dec 2026) logged inline affiliate links in guides as out:link:<host>:<page>
+                slug = AFF_HOSTS[args[1].lower().removeprefix('www.')]
+                pr = prod[slug]; pr['clicks'] += 1; pr['aff'] += 1; pr['clickers'].add(r['Session']); pr['from'][page] += 1
+                p = pg[page]; p['clicks'] += 1; p['aff'] += 1; p['clickers'].add(r['Session'])
+                legacy_aff[0] += 1
+                aff_prog[slug][page] += 1; aff_pages[page] += 1
             else:
                 outlinks[args[1]] += 1
         elif kind == 'signup':
@@ -207,6 +228,10 @@ def analyse(rows, start, end):
     A['out_clicks'] = sum(p['clicks'] for p in A['products']); A['aff_clicks'] = sum(p['aff'] for p in A['products'])
     A['site_ctr'] = (len({r['Session'] for r in ev if split_event(r['Path'])[0] == 'out' and split_event(r['Path'])[1][:1] in (['aff'], ['site'])}) / A['visitors']) if A['visitors'] else None
     A['outlinks'] = outlinks.most_common(10)
+    A['legacy_aff'] = legacy_aff[0]
+    A['aff_by_programme'] = sorted(({'slug': k, 'clicks': sum(v.values()), 'pages': v.most_common()} for k, v in aff_prog.items()), key=lambda x: -x['clicks'])
+    A['aff_by_page'] = aff_pages.most_common()
+    A['aff_matrix'] = {k: dict(v) for k, v in aff_prog.items()}
     ch = Counter(); src = Counter()
     for r in first.values():
         c, s = channel(r.get('Referrer', ''), r.get('Referrer scheme', ''))
@@ -357,6 +382,12 @@ def render(A, start, end, state, note, earn, brevo=None):
         LOGO = f'{E(_lead)} <span>{E(_accent)}</span>'
     else:
         LOGO = f'<span>{E(_n)}</span>'
+    progs = sorted({p['slug'] for p in (g('aff_by_programme') or [])}, key=lambda x: -sum((g('aff_matrix') or {}).get(x, {}).values()))
+    aff_prog_html = table(["Programme", "Affiliate clicks", "Pages clicked from"], [(E(p['slug']), f"{p['clicks']:,}", ', '.join(f'<code>{E(a)}</code> ({b})' for a, b in p['pages'][:4])) for p in (g('aff_by_programme') or [])], 'No affiliate clicks in this period')
+    aff_pages_html = table(["Page", "Affiliate clicks"], [(f'<code>{E(a)}</code>', f"{b:,}") for a, b in (g('aff_by_page') or [])], 'No affiliate clicks in this period')
+    mpages = [a for a, _ in (g('aff_by_page') or [])]
+    aff_matrix_html = table(["Page"] + [E(x) for x in progs] + ["Total"], [[f'<code>{E(pg_)}</code>'] + [f"{(g('aff_matrix') or {}).get(x, {}).get(pg_, 0):,}" for x in progs] + [f"{b:,}"] for pg_, b in (g('aff_by_page') or [])], 'No affiliate clicks in this period') if progs else '<div class="none">No affiliate clicks in this period.</div>'
+    legacy_html = f'<p class="muted">Includes {g("legacy_aff"):,} older inline-link clicks that were recorded as ordinary outbound links to an affiliate website.</p>' if g('legacy_aff') else ''
     return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Private stats – {E(SITE["name"])}</title><style>{CSS}</style></head><body><div class="wrap">
 <header><div><h1>{LOGO} · private stats</h1>
@@ -369,6 +400,9 @@ def render(A, start, end, state, note, earn, brevo=None):
 <div class="card wide"><h2>Top pages</h2>{table(["Page", "Views", "Visitors", "Entrances", "Avg time", "Visit-site clicks", "Affiliate clicks", "Click-through"], pages, nd)}
 <p class="muted">Click-through = share of a page's visitors who clicked a "Visit …" button to a software provider. This is the conversion rate that drives affiliate income.</p></div>
 <div class="card wide"><h2>"Visit site" clicks per product</h2>{table(["Product", "Clicks", "Affiliate clicks", "People", "Top pages clicked from"], prods, nd)}</div>
+<div class="card"><h2>Affiliate clicks by programme</h2>{aff_prog_html}</div>
+<div class="card"><h2>Affiliate clicks by page</h2>{aff_pages_html}</div>
+<div class="card wide"><h2>Affiliate clicks: programme × page</h2>{aff_matrix_html}{legacy_html}</div>
 <div class="card"><h2>Where visitors came from</h2>{table(["Channel", "Visits", "Share"], share_rows(g("channels") or [], vis), nd)}</div>
 <div class="card"><h2>Top referrers / search sources</h2>{table(["Source", "Channel", "Visits"], [(E(s), E(c), f"{v:,}") for (c, s), v in (g("sources") or [])], nd)}</div>
 <div class="card"><h2>Devices</h2>{table(["Device", "Visits", "Share"], share_rows(g("devices") or [], vis), nd)}{table(["Operating system", "Visits", "Share"], share_rows(g("systems") or [], vis), "") if not empty else ""}</div>
@@ -383,22 +417,111 @@ def render(A, start, end, state, note, earn, brevo=None):
 <p class="muted">Avg engaged time counts only seconds when the tab was visible and the visitor had scrolled, clicked or typed in the last minute, so it is usually lower than "time on page" in Google Analytics. Bots are excluded. Visitors are counted by GoatCounter's random session ID (resets after 8 hours), not cookies.</p>
 </div></body></html>'''
 
+# ---------------- weekly report ----------------
+def _chg(cur, prev):
+    if prev in (None, 0): return 'new' if cur else 'no change'
+    d = cur - prev; pct = d / prev * 100
+    return f'{"+" if d > 0 else ""}{d:,} ({"+" if pct > 0 else ""}{pct:.0f}%)'
+
+def weekly_report(rows, start, end, source):
+    """Returns (html, text) for the 7 days start..end compared with the 7 days before."""
+    p_end = start - dt.timedelta(days=1); p_start = p_end - dt.timedelta(days=6)
+    A = analyse(rows, start, end) if rows is not None else None
+    P = analyse(rows, p_start, p_end) if rows is not None else None
+    gen = dt.datetime.now(LON)
+    title = f'{SITE["name"]}: weekly report, {start:%a %d %b} to {end:%a %d %b %Y}'
+    if A is None:
+        msg = 'No data: ' + source
+        return (f'<!doctype html><html><body><h1>{E(title)}</h1><p>{E(msg)}</p></body></html>', f'{title}\n{msg}\n')
+    kpis = [('Visitors', A['visitors'], P['visitors']), ('Page views', A['pageviews'], P['pageviews']),
+            ('Affiliate clicks', A['aff_clicks'], P['aff_clicks']),
+            ('All "Visit site" clicks (affiliate + non-affiliate)', A['out_clicks'], P['out_clicks']),
+            ('Email sign-up form submissions', A['signups'], P['signups'])]
+    top = A['pages'][:10]
+    prev_views = {p['path']: p['views'] for p in P['pages']}
+    progs = [p['slug'] for p in A['aff_by_programme']]
+    for p in P['aff_by_programme']:
+        if p['slug'] not in progs: progs.append(p['slug'])
+    cur_prog = {p['slug']: p['clicks'] for p in A['aff_by_programme']}
+    prev_prog = {p['slug']: p['clicks'] for p in P['aff_by_programme']}
+    pages = [a for a, _ in A['aff_by_page']]
+    for a, _ in P['aff_by_page']:
+        if a not in pages: pages.append(a)
+    cur_pg, prev_pg = dict(A['aff_by_page']), dict(P['aff_by_page'])
+    matrix_pages = [a for a, _ in A['aff_by_page']]
+
+    # plain text
+    t = [title, f'Compared with the previous week, {p_start:%a %d %b} to {p_end:%a %d %b %Y}. Source: {source}.', '']
+    t.append('SUMMARY')
+    for lab, c, p in kpis: t.append(f'  {lab}: {c:,}  (previous week {p:,}; change {_chg(c, p)})')
+    t += ['', 'TOP PAGES (views)']
+    for i, p in enumerate(top, 1): t.append(f'  {i}. {p["path"]}: {p["views"]:,} views, {p["visitors"]:,} visitors (previous week {prev_views.get(p["path"], 0):,})')
+    if not top: t.append('  none')
+    t += ['', 'AFFILIATE CLICKS BY PROGRAMME']
+    for s_ in progs: t.append(f'  {s_}: {cur_prog.get(s_, 0):,} (previous week {prev_prog.get(s_, 0):,}; change {_chg(cur_prog.get(s_, 0), prev_prog.get(s_, 0))})')
+    if not progs: t.append('  none')
+    t += ['', 'AFFILIATE CLICKS BY PAGE']
+    for a in pages: t.append(f'  {a}: {cur_pg.get(a, 0):,} (previous week {prev_pg.get(a, 0):,})')
+    if not pages: t.append('  none')
+    t += ['', 'AFFILIATE CLICKS: PROGRAMME x PAGE']
+    for a in matrix_pages: t.append(f'  {a}: ' + ', '.join(f'{s_} {A["aff_matrix"].get(s_, {}).get(a, 0)}' for s_ in progs if A['aff_matrix'].get(s_, {}).get(a, 0)))
+    if not matrix_pages: t.append('  none')
+    if A['legacy_aff']: t.append(f'\nNote: includes {A["legacy_aff"]} older inline affiliate-link clicks recorded as ordinary outbound links.')
+    t += ['', f'Generated {gen:%d %b %Y %H:%M} UK time. Affiliate networks report their own clicks and sales; these are clicks on our site.']
+    text = '\n'.join(t) + '\n'
+
+    # html
+    def tbl(head, rows_, empty='none'):
+        if not rows_: return f'<p style="color:#5b6475">{E(empty)}</p>'
+        th = ''.join(f'<th style="text-align:{"left" if i == 0 else "right"};border-bottom:2px solid #dfe3ea;padding:4px 8px">{E(h)}</th>' for i, h in enumerate(head))
+        tr = ''.join('<tr>' + ''.join(f'<td style="text-align:{"left" if i == 0 else "right"};border-bottom:1px solid #eee;padding:4px 8px">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows_)
+        return f'<table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
+    h = [f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title></head>',
+         '<body style="margin:0;padding:16px;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#14213d">',
+         f'<h1 style="font-size:20px;margin:0 0 4px">{E(title)}</h1>',
+         f'<p style="color:#5b6475;margin:0 0 12px">Compared with the previous week, {p_start:%a %d %b} to {p_end:%a %d %b %Y}.</p>',
+         '<h2 style="font-size:16px">Summary</h2>',
+         tbl(['Metric', 'This week', 'Previous week', 'Change'], [(E(l), f'{c:,}', f'{p:,}', E(_chg(c, p))) for l, c, p in kpis]),
+         '<h2 style="font-size:16px">Top pages</h2>',
+         tbl(['Page', 'Views', 'Visitors', 'Views previous week'], [(f'<code>{E(p["path"])}</code>', f'{p["views"]:,}', f'{p["visitors"]:,}', f'{prev_views.get(p["path"], 0):,}') for p in top], 'No visits this week'),
+         '<h2 style="font-size:16px">Affiliate clicks by programme</h2>',
+         tbl(['Programme', 'Clicks', 'Previous week', 'Change'], [(E(s_), f'{cur_prog.get(s_, 0):,}', f'{prev_prog.get(s_, 0):,}', E(_chg(cur_prog.get(s_, 0), prev_prog.get(s_, 0)))) for s_ in progs], 'No affiliate clicks'),
+         '<h2 style="font-size:16px">Affiliate clicks by page</h2>',
+         tbl(['Page', 'Clicks', 'Previous week'], [(f'<code>{E(a)}</code>', f'{cur_pg.get(a, 0):,}', f'{prev_pg.get(a, 0):,}') for a in pages], 'No affiliate clicks'),
+         '<h2 style="font-size:16px">Affiliate clicks: programme × page</h2>',
+         tbl(['Page'] + progs + ['Total'], [[f'<code>{E(a)}</code>'] + [f'{A["aff_matrix"].get(s_, {}).get(a, 0):,}' for s_ in progs] + [f'{cur_pg.get(a, 0):,}'] for a in matrix_pages], 'No affiliate clicks')]
+    if A['legacy_aff']: h.append(f'<p style="color:#5b6475">Includes {A["legacy_aff"]} older inline affiliate-link clicks recorded as ordinary outbound links.</p>')
+    h.append(f'<p style="color:#5b6475;font-size:13px">Generated {gen:%d %b %Y %H:%M} UK time from {E(source)}. Affiliate networks report their own clicks and sales; these are clicks on our site.</p></body></html>')
+    return '\n'.join(h), text
+
+def weekly_range(to=None):
+    """Last complete Monday-Sunday week before today (or the week ending on --to)."""
+    if to: end = dt.date.fromisoformat(to)
+    else:
+        today = dt.datetime.now(LON).date()
+        end = today - dt.timedelta(days=today.weekday() + 1)   # most recent Sunday
+    return end - dt.timedelta(days=6), end
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--days', type=int, default=30); ap.add_argument('--from', dest='frm'); ap.add_argument('--to')
     ap.add_argument('--csv'); ap.add_argument('--sample', action='store_true'); ap.add_argument('--out')
+    ap.add_argument('--report', choices=['weekly'], help='write a weekly report (stats/weekly-report.html and .txt) for the last complete Mon-Sun week, compared with the week before')
     a = ap.parse_args()
     end = dt.date.fromisoformat(a.to) if a.to else dt.datetime.now(LON).date()
     start = dt.date.fromisoformat(a.frm) if a.frm else end - dt.timedelta(days=a.days - 1)
+    if a.report == 'weekly':
+        start, end = weekly_range(a.to)
     os.makedirs(OUT_DIR, exist_ok=True)
     out = a.out or (f'{OUT_DIR}/sample.html' if a.sample else f'{OUT_DIR}/index.html')
     token = os.environ.get('GOATCOUNTER_TOKEN', '').strip()
     prov, code = CFG.get('provider'), CFG.get('site_id')
     A, state, note = None, 'empty', ''
+    ROWS = [None]
     if a.sample:
-        A, state = analyse(sample_rows(start, end), start, end), 'sample'
+        ROWS[0] = sample_rows(start - dt.timedelta(days=7), end); A, state = analyse(ROWS[0], start, end), 'sample'
     elif a.csv:
-        A, state, note = analyse(parse_rows(read_csv_text(a.csv)), start, end), 'live', f'GoatCounter export file {os.path.basename(a.csv)}'
+        ROWS[0] = parse_rows(read_csv_text(a.csv)); A, state, note = analyse(ROWS[0], start, end), 'live', f'GoatCounter export file {os.path.basename(a.csv)}'
     elif not prov or not code:
         note = 'Analytics isn\'t switched on yet, so nothing has been collected. To start: (1) create a free GoatCounter account and pick a site code; (2) put <code>"provider": "goatcounter"</code> and <code>"site_id": "&lt;your code&gt;"</code> in <code>config/analytics.json</code>, rebuild and publish; (3) in GoatCounter, switch on Settings → Data collection → "Individual pageviews" and create an API key (read/export permission); (4) run <code>GOATCOUNTER_TOKEN=… python3 scripts/stats.py</code>.'
     elif prov != 'goatcounter':
@@ -407,7 +530,7 @@ def main():
         note = f'Tracking is configured for GoatCounter site <code>{E(code)}</code>, but no API token was given. Run with <code>GOATCOUNTER_TOKEN=…</code> set to load real numbers.'
     else:
         try:
-            A, state, note = analyse(parse_rows(gc_export(code, token)), start, end), 'live', f'GoatCounter ({code}.goatcounter.com)'
+            ROWS[0] = parse_rows(gc_export(code, token)); A, state, note = analyse(ROWS[0], start, end), 'live', f'GoatCounter ({code}.goatcounter.com)'
         except urllib.error.HTTPError as e:
             msg = e.read().decode('utf-8', 'replace')[:300]
             note = f'Could not read GoatCounter (HTTP {e.code}): {E(msg)}. If it mentions individual pageviews, switch on Settings → Data collection → "Individual pageviews".'
@@ -418,6 +541,13 @@ def main():
     brevo = brevo_signups(start, end) if state != 'sample' else 'sample mode (Brevo not contacted).'
     open(out, 'w').write(render(A, start, end, state, note, earnings(start, end) if state != 'sample' else None, brevo))
     print(f'Wrote {out} ({state})')
+    if a.report == 'weekly':
+        src = note if state == 'live' else ('SAMPLE DATA (made up)' if state == 'sample' else re.sub('<[^>]+>', '', note) or 'no data')
+        html_r, text_r = weekly_report(ROWS[0], start, end, src)
+        base = a.out[:-5] if a.out and a.out.endswith('.html') else (a.out or f'{OUT_DIR}/weekly-report')
+        open(base + '.html', 'w').write(html_r); open(base + '.txt', 'w').write(text_r)
+        print(f'Wrote {base}.html and {base}.txt (weekly report {start} to {end}, {state})')
+        if state not in ('live', 'sample'): sys.exit(2)
 
 if __name__ == '__main__':
     main()
