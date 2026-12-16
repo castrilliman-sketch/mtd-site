@@ -4,7 +4,7 @@
 
 The site is run by Daniel Wyatt in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).
 
-It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 137 HMRC-recognised products. A price has been checked on the provider's own website for 111 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
+It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 112 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
 
 This site gives general information only. It is not tax, legal or financial advice.
 
@@ -12,7 +12,7 @@ Contact: help@mtdsoftwarecompare.co.uk
 
 ## Key pages
 
-- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 137 HMRC-recognised Making Tax Digital for Income Tax products. 111 are price-checked on the provider site. Pick who you are and what you need.
+- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 112 are price-checked on the provider site. Pick who you are and what you need.
 - [Do I need Making Tax Digital, and when?](https://mtdsoftwarecompare.co.uk/do-i-need-mtd/): A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.
 - [Making Tax Digital deadlines for 2026 to 2027](https://mtdsoftwarecompare.co.uk/mtd-deadlines/): Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.
 - [Making Tax Digital guides](https://mtdsoftwarecompare.co.uk/guides/): Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites.
@@ -37,7 +37,7 @@ Contact: help@mtdsoftwarecompare.co.uk
 
 ## Featured MTD software
 
-These 12 products are shown first on the homepage because we may be paid a fee or earn a commission from their providers. Facts below are from HMRC and each provider's own website, checked the same way as every other product. Only indexable product pages are listed here.
+These 13 products are shown first on the homepage because we may be paid a fee or earn a commission from their providers. Facts below are from HMRC and each provider's own website, checked the same way as every other product. Only indexable product pages are listed here.
 
 - [Accounting from Sage](https://mtdsoftwarecompare.co.uk/software/accounting-from-sage/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader and UK property. Start from £20/month excl. VAT. Creates digital records. Submits quarterly updates and the tax return.
 - [ANNA Self Assessment](https://mtdsoftwarecompare.co.uk/software/anna-self-assessment/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader and UK property. Free plan includes MTD filing. Creates digital records and can be used as bridging software. Submits quarterly updates and the tax return.
@@ -51,4 +51,5 @@ These 12 products are shown first on the homepage because we may be paid a fee o
 - [Xero](https://mtdsoftwarecompare.co.uk/software/xero/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader, UK property and Foreign property. From £7/month excl. VAT. Creates digital records. Submits quarterly updates and the tax return.
 - [Zoho](https://mtdsoftwarecompare.co.uk/software/zoho/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader, UK property and Foreign property. Free plan; paid from £10/month billed annually. Creates digital records and can be used as bridging software. Submits quarterly updates and the tax return.
 - [Sage Sole Trader & Landlord Free](https://mtdsoftwarecompare.co.uk/software/sage-sole-trader-and-landlord-free/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader and UK property. Free. Creates digital records. Submits quarterly updates and the tax return.
+- [IRIS Kashflow](https://mtdsoftwarecompare.co.uk/software/iris-kashflow/): HMRC-recognised Making Tax Digital for Income Tax software for Sole trader. Starter £13.50/month. Creates digital records. Submits quarterly updates and the tax return.
 
