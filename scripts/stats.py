@@ -417,26 +417,112 @@ def render(A, start, end, state, note, earn, brevo=None):
 <p class="muted">Avg engaged time counts only seconds when the tab was visible and the visitor had scrolled, clicked or typed in the last minute, so it is usually lower than "time on page" in Google Analytics. Bots are excluded. Visitors are counted by GoatCounter's random session ID (resets after 8 hours), not cookies.</p>
 </div></body></html>'''
 
+# ---------------- aggregated stats API (weekly report) ----------------
+import time as _time
+import urllib.parse as _up
+
+def _gc_get(code, token, path, params):
+    """GET from GoatCounter's aggregated stats API, staying under the 4 requests/second limit."""
+    url = f'https://{code}.goatcounter.com/api/v0{path}?' + _up.urlencode(params, doseq=True)
+    for attempt in range(5):
+        _time.sleep(0.3)
+        req = urllib.request.Request(url, headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return json.loads(resp.read() or b'{}')
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 4:
+                _time.sleep(2 * (attempt + 1)); continue
+            raise
+
+def _utc_range(start, end):
+    """London dates start..end (inclusive) -> UTC start/end timestamps for the API."""
+    s = dt.datetime.combine(start, dt.time(0), LON).astimezone(dt.timezone.utc)
+    e = dt.datetime.combine(end + dt.timedelta(days=1), dt.time(0), LON).astimezone(dt.timezone.utc) - dt.timedelta(seconds=1)
+    return s.strftime('%Y-%m-%dT%H:%M:%SZ'), e.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+def gc_hits(code, token, start, end):
+    """All paths (pages and events) with their counts for start..end, following pagination (exclude_paths)."""
+    s, e = _utc_range(start, end)
+    hits, seen = [], []
+    while True:
+        params = {'start': s, 'end': e, 'limit': 100}
+        if seen: params['exclude_paths'] = ','.join(str(i) for i in seen)
+        d = _gc_get(code, token, '/stats/hits', params)
+        batch = d.get('hits') or []
+        hits += batch
+        seen += [h['path_id'] for h in batch]
+        if not d.get('more') or not batch: break
+    tot = _gc_get(code, token, '/stats/total', {'start': s, 'end': e})
+    return hits, tot
+
+def _norm_page(p):
+    if p and p.startswith('/') and not p.endswith('/') and '.' not in p.rsplit('/', 1)[-1]: p += '/'
+    return p or '/'
+
+def analyse_hits(hits, tot):
+    """Build the subset of analyse() results the weekly report needs, from aggregated hits.
+    GoatCounter's aggregated counts are visits (unique visitors per path per period), not raw clicks."""
+    pages = defaultdict(lambda: {'views': 0, 'visitors': 0})
+    prod = defaultdict(lambda: {'clicks': 0, 'aff': 0})
+    aff_prog = defaultdict(Counter); aff_pages = Counter(); legacy = 0; signups = 0; events = 0
+    for h in hits:
+        path, n = h['path'], h['count']
+        if not h.get('event'):
+            p = _norm_page(path); pages[p]['views'] += n; pages[p]['visitors'] += n
+            continue
+        events += n
+        kind, args, page = split_event(path)
+        page = _norm_page(page) if page else page
+        if kind == 'signup': signups += n
+        elif kind == 'out' and len(args) >= 2:
+            if args[0] in ('aff', 'site'):
+                slug, is_aff = args[1], args[0] == 'aff'
+            elif args[0] == 'link' and args[1].lower().removeprefix('www.') in AFF_HOSTS:
+                slug, is_aff = AFF_HOSTS[args[1].lower().removeprefix('www.')], True; legacy += n
+            else:
+                continue
+            prod[slug]['clicks'] += n; prod[slug]['aff'] += n if is_aff else 0
+            if is_aff: aff_prog[slug][page] += n; aff_pages[page] += n
+    total = tot.get('total', 0); total_ev = tot.get('total_events', 0)
+    page_sum = sum(p['views'] for p in pages.values())
+    return {
+        'visitors': max(total - total_ev, 0), 'pageviews': page_sum, 'gc_total_incl_events': total,
+        'events': events, 'signups': signups, 'legacy_aff': legacy,
+        'pages': sorted(({'path': k, 'views': v['views'], 'visitors': v['visitors']} for k, v in pages.items()), key=lambda x: -x['views']),
+        'out_clicks': sum(p['clicks'] for p in prod.values()), 'aff_clicks': sum(p['aff'] for p in prod.values()),
+        'aff_by_programme': sorted(({'slug': k, 'clicks': sum(v.values()), 'pages': v.most_common()} for k, v in aff_prog.items()), key=lambda x: -x['clicks']),
+        'aff_by_page': aff_pages.most_common(), 'aff_matrix': {k: dict(v) for k, v in aff_prog.items()},
+    }
+
 # ---------------- weekly report ----------------
 def _chg(cur, prev):
     if prev in (None, 0): return 'new' if cur else 'no change'
     d = cur - prev; pct = d / prev * 100
     return f'{"+" if d > 0 else ""}{d:,} ({"+" if pct > 0 else ""}{pct:.0f}%)'
 
-def weekly_report(rows, start, end, source):
+def weekly_report(rows, start, end, source, precomputed=None):
     """Returns (html, text) for the 7 days start..end compared with the 7 days before."""
-    p_end = start - dt.timedelta(days=1); p_start = p_end - dt.timedelta(days=6)
-    A = analyse(rows, start, end) if rows is not None else None
-    P = analyse(rows, p_start, p_end) if rows is not None else None
+    p_start = start - dt.timedelta(days=7); p_end = end - dt.timedelta(days=7)   # same weekdays the week before
+    if precomputed is not None:
+        A, P = precomputed
+    else:
+        A = analyse(rows, start, end) if rows is not None else None
+        P = analyse(rows, p_start, p_end) if rows is not None else None
     gen = dt.datetime.now(LON)
     title = f'{SITE["name"]}: weekly report, {start:%a %d %b} to {end:%a %d %b %Y}'
+    if (end - start).days != 6: title = title.replace('weekly report,', 'weekly report (week so far),', 1)
     if A is None:
         msg = 'No data: ' + source
         return (f'<!doctype html><html><body><h1>{E(title)}</h1><p>{E(msg)}</p></body></html>', f'{title}\n{msg}\n')
-    kpis = [('Visitors', A['visitors'], P['visitors']), ('Page views', A['pageviews'], P['pageviews']),
+    kpis = [('Visitors', A['visitors'], P['visitors'])]
+    if 'gc_total_incl_events' not in A: kpis.append(('Page views', A['pageviews'], P['pageviews']))
+    kpis += [
             ('Affiliate clicks', A['aff_clicks'], P['aff_clicks']),
             ('All "Visit site" clicks (affiliate + non-affiliate)', A['out_clicks'], P['out_clicks']),
             ('Email sign-up form submissions', A['signups'], P['signups'])]
+    if 'gc_total_incl_events' in A:
+        kpis.append(('GoatCounter dashboard total (visits incl. event visits)', A['gc_total_incl_events'], P['gc_total_incl_events']))
     top = A['pages'][:10]
     prev_views = {p['path']: p['views'] for p in P['pages']}
     progs = [p['slug'] for p in A['aff_by_programme']]
@@ -510,7 +596,7 @@ def main():
     a = ap.parse_args()
     end = dt.date.fromisoformat(a.to) if a.to else dt.datetime.now(LON).date()
     start = dt.date.fromisoformat(a.frm) if a.frm else end - dt.timedelta(days=a.days - 1)
-    if a.report == 'weekly':
+    if a.report == 'weekly' and not a.frm:
         start, end = weekly_range(a.to)
     os.makedirs(OUT_DIR, exist_ok=True)
     out = a.out or (f'{OUT_DIR}/sample.html' if a.sample else f'{OUT_DIR}/index.html')
@@ -522,6 +608,8 @@ def main():
         ROWS[0] = sample_rows(start - dt.timedelta(days=7), end); A, state = analyse(ROWS[0], start, end), 'sample'
     elif a.csv:
         ROWS[0] = parse_rows(read_csv_text(a.csv)); A, state, note = analyse(ROWS[0], start, end), 'live', f'GoatCounter export file {os.path.basename(a.csv)}'
+    elif a.report == 'weekly' and token and prov == 'goatcounter' and code and not a.sample and not a.csv:
+        state = 'agg'   # handled below with the aggregated stats API
     elif not prov or not code:
         note = 'Analytics isn\'t switched on yet, so nothing has been collected. To start: (1) create a free GoatCounter account and pick a site code; (2) put <code>"provider": "goatcounter"</code> and <code>"site_id": "&lt;your code&gt;"</code> in <code>config/analytics.json</code>, rebuild and publish; (3) in GoatCounter, switch on Settings → Data collection → "Individual pageviews" and create an API key (read/export permission); (4) run <code>GOATCOUNTER_TOKEN=… python3 scripts/stats.py</code>.'
     elif prov != 'goatcounter':
@@ -538,6 +626,29 @@ def main():
             note = f'Could not read GoatCounter: {E(str(e))}'
     if state == 'live' and A and A['pageviews'] == 0 and A['events'] == 0:
         A, state, note = None, 'empty', f'Connected to {E(note)}, but nothing was recorded between {start:%d %b} and {end:%d %b %Y}.'
+    if a.report == 'weekly' and state == 'agg':
+        p_start = start - dt.timedelta(days=7); p_end = end - dt.timedelta(days=7)
+        try:
+            h1, t1 = gc_hits(code, token, start, end)
+            h2, t2 = gc_hits(code, token, p_start, p_end)
+            A1, P1 = analyse_hits(h1, t1), analyse_hits(h2, t2)
+            src = (f'GoatCounter aggregated stats API ({code}.goatcounter.com). Counts are GoatCounter visits '
+                   '(unique visitors per path), so a visitor who views a page or clicks a link several times counts once')
+            html_r, text_r = weekly_report(None, start, end, src, precomputed=(A1, P1))
+            state = 'live'
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode('utf-8', 'replace')[:300]
+            html_r, text_r = weekly_report(None, start, end, f'Could not read GoatCounter (HTTP {e.code}): {msg}')
+            state = 'error'
+        except Exception as e:
+            html_r, text_r = weekly_report(None, start, end, f'Could not read GoatCounter: {e}')
+            state = 'error'
+        base = a.out[:-5] if a.out and a.out.endswith('.html') else (a.out[:-4] if a.out and a.out.endswith('.txt') else (a.out or f'{OUT_DIR}/weekly-report'))
+        os.makedirs(os.path.dirname(os.path.abspath(base)), exist_ok=True)
+        open(base + '.html', 'w').write(html_r); open(base + '.txt', 'w').write(text_r)
+        print(f'Wrote {base}.html and {base}.txt (weekly report {start} to {end}, {state})')
+        if state != 'live': sys.exit(2)
+        return
     brevo = brevo_signups(start, end) if state != 'sample' else 'sample mode (Brevo not contacted).'
     open(out, 'w').write(render(A, start, end, state, note, earnings(start, end) if state != 'sample' else None, brevo))
     print(f'Wrote {out} ({state})')
