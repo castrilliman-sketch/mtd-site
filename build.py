@@ -817,7 +817,7 @@ def ready_home_block():
 <h2 id="rs-home-h">Everything you need to set up Making Tax Digital, in one place</h2>
 <p>Records workbooks for sole traders and landlords, a setup planner, quarterly and year-end checklists, and a software decision planner. Plain-English and checked against GOV.UK.</p>
 <ul class="rs-ticks">{''.join(f'<li>{E(x)}</li>' for x in pts)}</ul>
-<p class="rs-buy"><span class="rs-price"><b>£69</b> one-off</span> <a class="rs-btn big" href="{RS_PAY}" rel="noopener">{RS_BTN}</a> <a class="rs-link" href="/mtd-ready-system/">See what's inside</a></p>
+<p class="rs-buy"><span class="rs-price"><b>£69</b> one-off</span> {rs_button('rs-btn big')} <a class="rs-link" href="/mtd-ready-system/">See what's inside</a></p>
 <p class="rs-small">{RS_NOTE}</p></div>
 <a class="rs-home-img" href="/mtd-ready-system/" tabindex="-1" aria-hidden="true">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide', eager=True)}</a></div></section>"""
 
@@ -874,9 +874,9 @@ def ready_pages():
     prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'MTD Ready System',
             'description': 'A premium, plain-English system for Making Tax Digital for Income Tax: records workbooks, setup checklists, quarterly and year-end routines, a software decision planner and deadline calendar.',
             'image': f'{BASE}{RS_IMG}/01-guide-cover.webp', 'brand': {'@type': 'Brand', 'name': NAME},
-            'offers': {'@type': 'Offer', 'price': '69.00', 'priceCurrency': 'GBP', 'url': RS_PAY, 'availability': 'https://schema.org/InStock'}}
+            'offers': {'@type': 'Offer', 'price': '69.00', 'priceCurrency': 'GBP', 'url': RS_PAY if RS_SALES_ON else f'{BASE}/mtd-ready-system/', 'availability': 'https://schema.org/InStock' if RS_SALES_ON else 'https://schema.org/OutOfStock'}}
     out = head(title, RS_DESC, '/mtd-ready-system/', [prod, faq_ld(RS_FAQ), crumb_ld([('Home', '/'), ('MTD Ready System', '/mtd-ready-system/')])])
-    btn = f'<a class="rs-btn big" href="{RS_PAY}" rel="noopener">{RS_BTN}</a>'
+    btn = rs_button('rs-btn big')
     out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">
 <p class="rs-eyebrow">The premium MTD Ready System · from {E(NAME)}</p>
 <h1>Get Making Tax Digital right from day one, and keep it simple every quarter</h1>
@@ -1537,7 +1537,17 @@ def tok_period_table():
 RS_PAY = 'https://buy.stripe.com/eVq28s4OO9Us1xA6q90VO08'
 RS_BTN = 'Get the MTD Ready System – £69'
 RS_THANKS = '/thank-you/mtd-ready-system/'
-RS_DELIVERY_BASE = json.load(open(f'{ROOT}/config/delivery.json'))['base_url'].rstrip('/')  # separate mtd-delivery Vercel project
+_RS_DELIVERY = json.load(open(f'{ROOT}/config/delivery.json'))
+RS_DELIVERY_BASE = _RS_DELIVERY['base_url'].rstrip('/')  # separate mtd-delivery Vercel project
+# One switch for every Buy button: set "sales_enabled" to true in config/delivery.json to bring them back.
+RS_SALES_ON = _RS_DELIVERY.get('sales_enabled', True) is not False
+RS_SOON = _RS_DELIVERY.get('sales_off_note') or 'Available again shortly'
+
+def rs_button(cls):
+    """Buy button, or a neutral note while sales are switched off."""
+    if RS_SALES_ON:
+        return f'<a class="{cls}" href="{RS_PAY}" rel="noopener">{RS_BTN}</a>'
+    return f'<span class="rs-soon">{E(RS_SOON)}</span>'
 RS_IMG = '/assets/ready-system'
 RS_DATE = '2026-12-15'
 RS_NOTE = 'General information and tools, not tax advice.'
@@ -1547,7 +1557,7 @@ def ready_cta(line=None):
     h = line or 'Want the whole thing laid out for you?'
     return (f'<aside class="rs-cta" aria-label="The MTD Ready System, our own product"><p class="rs-cta-h">{E(h)}</p>'
             '<p>The MTD Ready System gives you the setup planner, records workbooks, quarterly and year-end checklists and a software decision planner, in one place. £69 one-off.</p>'
-            f'<p class="rs-actions"><a class="rs-btn" href="{RS_PAY}" rel="noopener">{RS_BTN}</a> <a class="rs-link" href="/mtd-ready-system/">See what\'s inside</a></p>'
+            f'<p class="rs-actions">{rs_button('rs-btn')} <a class="rs-link" href="/mtd-ready-system/">See what\'s inside</a></p>'
             f'<p class="rs-small">Our own product. {RS_NOTE}</p></aside>')
 
 def _cnt(f): return str(sum(1 for p in FREE if f(p)))
