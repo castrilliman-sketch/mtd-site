@@ -63,7 +63,7 @@
       '<div class="pcard-cta"><a class="btn" href="' + escapeHtml(p.href) + '" rel="' + escapeHtml(p.rel) + '" target="_blank" data-product="' + escapeHtml(p.slug) + '" data-aff="' + (p.aff ? 1 : 0) + '" data-cta="match" data-page="home">' + label + ' ↗</a>' +
       '<a class="pcard-more" href="/software/' + escapeHtml(p.slug) + '/">' + escapeHtml(p.name) + ' price and features</a></div>' +
       (p.paid ? '' : '') +
-      (p.aff ? '<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' : '') + '</article>';
+      '</article>';
   }
 
   function render(scroll) {

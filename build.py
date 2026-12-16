@@ -301,8 +301,7 @@ def product_card(p, kind='visit'):
         f'<p class="pcard-tags">{tag_html}</p>'
         f'<div class="pcard-cta">{outbound_cta(p, kind=kind, cls="btn", page="home")}'
         f'<a class="pcard-more" href="/software/{E(p["slug"])}/">{E(p["name"])} price and features</a></div>'
-        + paid_note(p)
-        + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
+        + paid_note(p) +
         f'</article>'
     )
 
@@ -320,8 +319,7 @@ def featured_card(p):
             f'<p class="pcard-price">{card_price(p)}</p><ul class="ffacts">{fl}</ul>'
             f'<div class="pcard-cta">{outbound_cta(p, kind="featured", cls="btn", page="home")}'
             f'<a class="pcard-more" href="/software/{E(p["slug"])}/">{E(p["name"])} price and features</a></div>'
-            + paid_note(p)
-            + ('<p class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a></p>' if link_for(p)[2] else '') +
+            + paid_note(p) +
             '</article>')
 
 def finder_payload():
@@ -444,7 +442,26 @@ def foot():
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
 
+# Daniel's rule (16 Dec 2026): no per-link "Ad" badges. Every page that carries an affiliate link
+# gets one affiliate disclaimer at the start of <main> and one at the end.
+AFF_PAGE_NOTE = ('<p class="disclose aff-page-note">Affiliate disclosure: some links on this page are affiliate links. '
+                 'If you sign up or buy through them, we may receive a commission, at no extra cost to you. '
+                 '<a href="/affiliate-disclosure/">How we make money</a>.</p>')
+AFF_LINK_RE = re.compile(r'<a\b[^>]*\brel="sponsored nofollow[^"]*"')
+
+def add_page_affiliate_notes(content):
+    m = re.search(r'<main\b[^>]*>', content)
+    end = content.rfind('</main>')
+    if not m or end < 0 or 'aff-page-note' in content:
+        return content
+    if not AFF_LINK_RE.search(content[m.end():end]):
+        return content
+    top = f'<div class="wrap aff-page-top">{AFF_PAGE_NOTE}</div>'
+    bottom = f'<div class="wrap aff-page-bottom">{AFF_PAGE_NOTE}</div>'
+    return content[:m.end()] + top + content[m.end():end] + bottom + content[end:]
+
 def write(path, content):
+    content = add_page_affiliate_notes(content)
     fp = os.path.join(DIST, path.lstrip('/'))
     if fp.endswith('/'): fp += 'index.html'
     os.makedirs(os.path.dirname(fp), exist_ok=True)
@@ -1107,7 +1124,7 @@ def product_page(p):
     crumbs = [('Home', '/'), ('MTD software', '/#directory'), (p['name'], f"/software/{p['slug']}/")]
     out = head(title, desc, f"/software/{p['slug']}/", [app, crumb_ld(crumbs)], noindex=p['slug'] not in INDEXABLE)
     cta = outbound_cta(p, kind='product', page='product', label=f"Visit {p['name']}" if p['website'] or aff else f"{p['name']} on HMRC's list")
-    cta_note = '<span class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">Disclosure</a>.</span>' if aff else (f'<span class="disclose">Official {E(p["name"])} website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>' if p['website'] else '<span class="disclose">The website HMRC lists for this product no longer leads to it, so this button opens its HMRC entry.</span>')
+    cta_note = '' if aff else (f'<span class="disclose">Official {E(p["name"])} website, as listed by HMRC. <a href="/affiliate-disclosure/">How we make money</a>.</span>' if p['website'] else '<span class="disclose">The website HMRC lists for this product no longer leads to it, so this button opens its HMRC entry.</span>')
     if p.get('price_unverifiable'):
         price_block = (f'<div class="price-unverified-box"><strong>Unable to verify price</strong><p>We checked the provider\'s website on {nice_date(p["price_checked"])} and could not verify a price. {E(p["price_note"] or "")} See the provider\'s website for current pricing.</p></div>')
     elif p['price_text'] != 'unknown' or p.get('price_note'):
@@ -1429,8 +1446,7 @@ def _ptype(p):
 
 def _plink(p):
     href, rel, aff = link_for(p)
-    tag = ' <small class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link.</small>' if aff else ''
-    return f'<a href="{E(href)}" rel="{rel}" target="_blank">Provider site</a>{tag}'
+    return f'<a href="{E(href)}" rel="{rel}" target="_blank">Provider site</a>'
 
 FREE = [p for p in products if p['free_version'] == 'yes']
 FREE_CHECKED = [p for p in FREE if p['vendor_checked'] and p['price_text'] != 'unknown' and 'per HMRC' not in p['price_text']]
@@ -1442,10 +1458,9 @@ def _ulink(href, rel, text, target='_blank'):
 
 def _uplink(p):
     href, rel, aff = link_for(p)
-    tag = ' <small class="disclose aff-note">Ad — we earn commission on qualifying purchases or paid sign-ups through this link.</small>' if aff else ''
     site = _ulink(href, rel, 'Provider site')
     hmrc = _ulink(p['hmrc_url'], 'noopener', 'HMRC listing') if p.get('hmrc_url') else ''
-    return site + tag + (f' · {hmrc}' if hmrc else '')
+    return site + (f' · {hmrc}' if hmrc else '')
 
 UNVERIFIED_DIALOG = """
 <dialog id="unverified-dialog" class="unverified-dialog" aria-labelledby="unverified-dialog-title" aria-describedby="unverified-dialog-desc">
@@ -1929,7 +1944,7 @@ def other_pages():
 <h2>Who it's for</h2>
 <p>The site is written for UK sole traders and landlords who will need to keep digital records and send quarterly updates to HMRC: from 6 April 2026 if your qualifying income is over £50,000, from April 2027 if it's over £30,000, and from April 2028 if it's over £20,000. If you use an accountant, it can also help you understand the software they suggest.</p>
 <h2>How the site is paid for</h2>
-<p>The site is free to use. Some providers we feature may pay us a fee or a commission, and every affiliate link is labelled. Payment never changes the price, the features or whether a product is listed. Our <a href="/affiliate-disclosure/">affiliate disclosure</a> explains exactly how this works.</p>
+<p>The site is free to use. Some providers we feature may pay us a fee or a commission, and pages with affiliate links carry an affiliate disclosure at the top and bottom. Payment never changes the price, the features or whether a product is listed. Our <a href="/affiliate-disclosure/">affiliate disclosure</a> explains exactly how this works.</p>
 <h2>Corrections</h2>
 <p>Prices and features change. If you spot something out of date, tell me and I'll check it against the provider's own website and correct it.</p>
 <h2>Contact</h2>
@@ -1948,7 +1963,7 @@ def other_pages():
     paid_list = ', '.join(E(p['name']) for p in paid_now)
     # General wording only: the disclosure page never names which partners have live affiliate links.
     aff_now = ('<p>Some of the products listed on this site may be affiliate links, which means we may receive a fee if you sign up or buy through them. This doesn\'t change the price you pay or how we rank products.</p>'
-               '<p>Each affiliate link is labelled “Ad — we earn commission on qualifying purchases or paid sign-ups through this link.” and uses <code>rel="sponsored nofollow noopener"</code>.</p>')
+               '<p>Each affiliate link uses <code>rel="sponsored nofollow noopener"</code>.</p>')
     simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How MTD Software Compare makes money: featured products, affiliate links and how they are labelled, and why payment never changes our prices or facts.', f'''
 <p class="lead">This site is free to use. We may be paid a fee or earn a commission from some providers we feature.</p>
 <h2>Featured products</h2>
@@ -1969,7 +1984,7 @@ def other_pages():
 <li>Whether a product is listed. Every HMRC-recognised product we have checked is in the comparison, paid or not.</li>
 <li>The price you pay. An affiliate link costs you nothing extra.</li></ul>
 <h2>How to spot a commercial link</h2>
-<p>Every affiliate link carries the label “Ad”, next to the button. Buttons without that label go straight to the provider's official website as listed by HMRC, and we earn nothing from them. Our <a href="/methodology/">methodology page</a> explains how every fact on the site is checked.</p>
+<p>Pages that contain affiliate links carry an affiliate disclosure at the top and at the bottom of the page. Affiliate links also use <code>rel="sponsored nofollow"</code> for search engines. Other buttons go straight to the provider's official website as listed by HMRC, and we earn nothing from them. Our <a href="/methodology/">methodology page</a> explains how every fact on the site is checked.</p>
 <h2>Accountants</h2>
 <p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>
 <h2>Questions</h2>
