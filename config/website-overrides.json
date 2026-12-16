@@ -2,5 +2,5 @@
  "_how_to_use": "Overrides the website HMRC lists for a product when HMRC's URL is dead or now redirects to a different domain (found in the Seobility audit / link check, 15 Dec 2026). Key = HMRC product name exactly. Value = the provider's current official URL, or \"\" if there is no working site we can confirm, in which case the Visit button links to the product's HMRC entry.",
  "100PcMTD": "https://100pcmtd.co.uk/",
  "Distil": "https://distilapp.co.uk/",
- "EasyTax": ""
+ "EasyTax": "https://mtdbuddy.com/"
 }

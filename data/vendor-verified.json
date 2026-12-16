@@ -102,9 +102,9 @@
       "joint": "unknown"
     },
     "ActiveSoft-MTD": {
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "price_text": "Free forever; Standard £99.99/year",
-      "price_note": "Free plan covers all HMRC-mandated MTD features for a full tax year, limited to 1 property and 1 business. Paid Standard plan is £99.99/year (£8.33/month equivalent) with a 90-day free trial, no card required; a One-Off Pass is £39 for a single submission/tax year. VAT status not stated on the pricing page.",
+      "price_note": "Free plan is £0 forever for 1 self-employment business + 1 UK rental property, including quarterly updates and the final declaration, no card required. Foreign property is on the paid Standard plan only (£99.99/year, 90-day free trial; One-Off Pass £39 per tax year). VAT status not stated on the pricing page.",
       "price_source": "https://www.activesoft.uk/pricing",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": 99.99,
@@ -120,10 +120,10 @@
       "joint": "unknown"
     },
     "Affordable MTD": {
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "price_text": "Free until 6 April 2027, then £19.99/year",
-      "price_note": "Free for the whole 2026-27 tax year covering all four quarterly updates and the final declaration; from the 2027-28 tax year it is a flat £19.99/year with no monthly option, tiers or per-submission fees. A card is taken at sign-up but not charged until April 2027. VAT status not stated on the provider's page (a third party notes the vendor is not VAT-registered).",
-      "price_source": "https://www.affordablemtd.com/help/billing-and-subscription",
+      "price_note": "Free until 6 April 2027, then £19.99/year with no monthly option, tiers or per-submission fees. A card is taken at sign-up and charged at the end of the free period unless cancelled — before the 2026–27 final declaration is due on 31 January 2028. Covers self-employment and UK property; foreign property not yet. Quarterly updates, annual adjustments and final declaration are listed features. Not VAT-registered, so no VAT is added.",
+      "price_source": "https://www.affordablemtd.com/terms",
       "price_from_gbp_month": null,
       "price_from_gbp_year": 19.99,
       "joint": "unknown"
@@ -287,7 +287,7 @@
     "DIY Tax": {
       "price_checked": "2026-12-02",
       "price_text": "Free; paid £7 + VAT/month or £75 + VAT/year",
-      "price_note": "Free Edition is free with limits (one business or property, up to 30 invoices/expenses, 1MB storage). Paid editions have no restrictions and cover both MTD VAT and ITSA. No credit card required for the free version.",
+      "price_note": "Free Edition is £0 with no card required, up to 30 invoices/expenses and 1MB storage, with unlimited quarterly updates. DIY Tax's own pages conflict on whether Free covers one or multiple businesses/properties, so that limit is not verified. Paid editions (£7 + VAT/month or £75 + VAT/year) cover MTD VAT and Income Tax.",
       "price_source": "https://diy-tax.co.uk/",
       "price_from_gbp_month": 7,
       "price_from_gbp_year": 75,
@@ -340,10 +340,10 @@
       "joint": "unknown"
     },
     "FileThat!": {
-      "price_checked": "2026-12-02",
-      "price_text": "£3.99–£5.99 per filing; no subscription (VAT not stated)",
-      "price_note": "Pay per quarterly update: £3.99 under £30k income, £4.99 £30k–£50k, £5.99 over £50k, so one business costs £15.96–£23.96/year for four updates. Final declaration, nil VAT returns and amendments are free; 4 free credits on sign-up (no card), capped at £55/year for individuals. VAT treatment not stated.",
-      "price_source": "https://filethat.co.uk/",
+      "price_checked": "2026-12-16",
+      "price_text": "£3.99–£5.99 per filing; no subscription (no VAT added)",
+      "price_note": "Pay per quarterly update: £3.99 under £30k income, £4.99 £30k–£50k, £5.99 over £50k, so one business costs £15.96–£23.96/year for four updates. Final declaration, nil VAT returns and amendments are free; 4 free credits on sign-up (no card), capped at £55/year for individuals. FileThat! is not VAT-registered, so no VAT is added.",
+      "price_source": "https://filethat.co.uk/pricing",
       "price_from_gbp_month": null,
       "price_from_gbp_year": 15.96,
       "joint": "unknown"
@@ -358,9 +358,9 @@
       "joint": "unknown"
     },
     "Finantr": {
-      "price_checked": "2026-12-02",
-      "price_text": "Free; Plus £4.99/month (free during early access, VAT not stated)",
-      "price_note": "Free plan covers MTD quarterly filing and the tax return for as long as you like. Plus (£4.99/month, currently free for everyone during early access) adds receipt capture, invoicing and income certificates; no annual price is published and VAT is not stated.",
+      "price_checked": "2026-12-16",
+      "price_text": "Free; Plus £4.99/month (free for everyone until 7 February 2027, VAT not stated)",
+      "price_note": "Free plan covers MTD quarterly filing and the tax return for sole traders; property income is not supported. Plus (£4.99/month) is free for everyone until 7 February 2027 with no automatic charge; after that, Free receipt capture is capped at 20/month and voice/bank import move to Plus. VAT status not stated.",
       "price_source": "https://finantr.com/making-tax-digital",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": null,
@@ -423,7 +423,7 @@
     "IQ Books": {
       "price_checked": "2026-12-02",
       "price_text": "Free; paid plans from £10/month excl. VAT",
-      "price_note": "Free plan covers one business with the full ledger including MTD VAT and Income Tax filing. Paid plans only change the automation credit allowance: Starter £10/month (£102/year), Accountant £30/month (£306/year). Prices exclude VAT. A third-party review quoted a £5 Starter plan, but the provider's own current pages (feature matrix and blog) state £10/month.",
+      "price_note": "Free plan covers one business with the full ledger including MTD VAT and Income Tax filing. Paid plans only change the automation credit allowance: Starter £10/month (£102/year), Accountant £30/month (£306/year). VAT wording not verified on 16 December 2026. A third-party review quoted a £5 Starter plan, but the provider's own current pages (feature matrix and blog) state £10/month.",
       "price_source": "https://reconcileiq.com/blog/iq-books-bookkeeping-software",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": 0,
@@ -486,9 +486,9 @@
       "joint": "unknown"
     },
     "LedgerlyPro": {
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "price_text": "Free (Free MTD); full bookkeeping £9.99/month, no VAT added",
-      "price_note": "Free MTD plan (£0) covers income/expense records, bank statement imports, MTD quarterly updates and the year-end return for supported self-employment. Full bookkeeping plan is £9.99/month after a 30-day free trial (no card) or £1/month for the first 6 months (card needed); no VAT is added as the provider is not VAT-registered. No annual plan is offered.",
+      "price_note": "Free MTD plan (£0, ongoing, no card) covers income/expense records, bank statement imports, MTD quarterly updates and the MTD final declaration for supported self-employment. It expressly does not include the full annual Self Assessment tax return, and UK property is excluded. Full bookkeeping is £9.99/month after a 30-day free trial (no card) or £1/month for the first 6 months (card needed); no VAT is added as the provider is not VAT-registered. No annual plan is offered.",
       "price_source": "https://www.ledgerlypro.co.uk/pricing",
       "price_from_gbp_month": 0,
       "price_from_gbp_year": 0,
@@ -701,8 +701,8 @@
     },
     "Quarterwise": {
       "price_checked": "2026-12-02",
-      "price_text": "Free; Pro £12/month or £99/year",
-      "price_note": "Free plan covers one property or one self-employment business including quarterly updates and the tax return, with no card and no time limit. Pro (£12/month, or £8.25/month billed £99/year) adds unlimited properties/businesses, AI categorisation, receipt capture and a live tax estimate. VAT treatment is not stated on the site.",
+      "price_text": "Free; Pro £99/year (£12/month not verified)",
+      "price_note": "Free plan covers one property or one self-employment business including quarterly updates and the tax return, with no card and no time limit. Pro (£8.25/month billed £99/year; £12/month not verified on 16 December 2026) adds unlimited properties/businesses, AI categorisation, receipt capture and a live tax estimate. VAT treatment is not stated on the site.",
       "price_source": "https://quarterwise.co.uk/",
       "price_from_gbp_month": 12,
       "price_from_gbp_year": 99,
@@ -989,23 +989,23 @@
       "price_from_gbp_month": null
     },
     "Aligned.tax MTD for Spreadsheets": {
-      "price_text": "Free for individuals",
+      "price_text": "Free for individuals (quarterly updates only)",
       "price_from_gbp_month": 0,
-      "price_note": "Free always for individuals filing their own quarterly updates, no card or time limit. Accountants/bookkeepers free until April 2027, first 3 clients free forever, then £0.75-£1.50 +VAT per active client per month from 2027/28.",
-      "price_source": "https://aligned.tax/",
+      "price_note": "Free £0 spreadsheet quarterly updates for self-employment, UK and foreign property, no card, time limit or per-submission fee. Year end / final declaration is NOT included in Free: it is in Essentials (£49.99/year exc. VAT or £4.99/month exc. VAT) and Plus (£99.99/year or £9.99/month, exc. VAT), included on yearly plans or as a monthly add-on. Accountants/bookkeepers free until April 2027, then per-client +VAT.",
+      "price_source": "https://aligned.tax/pricing",
       "joint": "unknown",
       "affiliate": {
         "status": "unknown"
       },
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "price_from_gbp_year": 0
     },
     "ANNA Self Assessment": {
       "price_text": "Free plan includes MTD filing",
       "price_from_gbp_month": 0,
-      "price_note": "Free plan £0/month; MTD ITSA filing free on all plans. Auto Accountant add-on is free for 4 months, then £29/month on Free and Grow plans. ANNA pricing page could not be fetched directly on 2026-12-02, verified from ANNA's own pricing page content via search (anna.money/pricing/).",
+      "price_note": "Free plan £0/month; MTD ITSA filing free on all plans. Auto Accountant add-on is free for 4 months, then £29/month exc. VAT on Free and Grow plans; ANNA prices exclude VAT. Landlord MTD filing is described as free for 2026–2027.",
       "price_source": "https://anna.money/pricing/",
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "joint": "unknown",
       "affiliate": {
         "status": "yes",
@@ -1055,17 +1055,16 @@
       "price_from_gbp_month": 12.99
     },
     "Coconut Free": {
-      "price_text": "unknown",
+      "price_text": "No standalone free plan",
       "price_from_gbp_month": null,
-      "price_note": "Unable to verify price — price not stated on site.",
-      "price_source": "https://www.getcoconut.com/free-making-tax-digital-software",
+      "price_note": "Coconut has no standalone free plan. The 14-day trial (no card) cannot submit MTD updates or a Self Assessment return. 24 months free is only with a qualifying new Zempler account (deposit and connect within 7 days; which plan is granted is not stated). Paid: Bridging £49.99/year incl. VAT plus £49.99 year-end; MTD Filing £12.99/month or £129.99/year incl. VAT.",
+      "price_source": "https://www.getcoconut.com/pricing",
       "joint": "unknown",
       "affiliate": {
         "status": "unknown"
       },
-      "price_checked": "2026-12-02",
-      "price_from_gbp_year": null,
-      "price_unverifiable": true
+      "price_checked": "2026-12-16",
+      "price_from_gbp_year": null
     },
     "FreeAgent": {
       "price_text": "Sole trader £19/month, landlord £10/month (excl. VAT)",
@@ -1193,7 +1192,7 @@
     "PaTMa Property Manager": {
       "price_text": "Free for 1 unit; Pro £15/month",
       "price_from_gbp_month": 0,
-      "price_note": "Free plan £0/month for 1 unit; Pro £15/month (5 units, £1.50/unit/month extra). New Accounts plan £9/month flat for unlimited units, MTD-focused. All prices include VAT.",
+      "price_note": "Free plan £0/month for 1 unit; Pro £15/month (5 units, £1.50/unit/month extra, £1.20/unit/month at 101+ units). New Accounts plan £9/month flat for unlimited units, MTD-focused. All prices include VAT. Free plan includes quarterly updates and a tax-return report; final-declaration filing is not stated — a report is not filing.",
       "price_source": "https://www.patma.co.uk/property-manager/pricing/",
       "joint": "unknown",
       "affiliate": {
@@ -1201,7 +1200,7 @@
         "note": "publisher affiliate via In-house. 25% of referred revenue for the first year (active paid subscriptions, excluding VAT); 90-day cookie. Referrals get £10/month off for the first three months. Commission notified one month after each quarter; affiliate invoices; paid within 10 days. Review in a couple of working days.",
         "source": "https://www.patma.co.uk/affiliates/"
       },
-      "price_checked": "2026-12-02",
+      "price_checked": "2026-12-16",
       "price_from_gbp_year": null
     },
     "QuickBooks (Intuit)": {
@@ -1221,8 +1220,8 @@
     "RentalBux Free": {
       "price_text": "Free",
       "price_from_gbp_month": 0,
-      "price_note": "Free MTD plan now stated as '100% FREE UNTIL March 2028' for 1 property or simple self-employment; HMRC-recognised, no credit card required. Still £0, so price unchanged, but the free period now has a stated end date.",
-      "price_source": "https://rentalbux.com/free-mtd-software",
+      "price_note": "Free MTD plan stated as free until March 2028, no credit card required. RentalBux's own pages conflict: its homepage says 1 property or 1 self-employed business with the Final Declaration on paid plans; its free-plan guide says UK property only, self-employment not included, Final Declaration included and joint ownership not included. Free self-employment and free Final Declaration are therefore not verified — confirm with RentalBux.",
+      "price_source": "https://rentalbux.com/support/free-plan-whats-included-limitations",
       "joint": "paid plans only",
       "joint_source": "https://rentalbux.com/landlords/joint-ownership-profit-splits",
       "affiliate": {
@@ -1248,8 +1247,8 @@
     "Sage Sole Trader & Landlord Free": {
       "price_text": "Free",
       "price_from_gbp_month": 0,
-      "price_note": "Sage Sole Trader Free is a free, HMRC-recognised app for non-VAT-registered sole traders.",
-      "price_source": "https://www.sage.com/en-gb/making-tax-digital/sole-trader/",
+      "price_note": "Sage Sole Trader Free is a free, HMRC-recognised app for non-VAT-registered sole traders, covering ONE income source only: a sole trader who is also a landlord needs a separate paid subscription for the second source. Includes 5 sales invoices a month and 25 auto-categorised transactions a month. Explicit free final-declaration wording was not verified on Sage's pages on 16 December 2026.",
+      "price_source": "https://www.sage.com/en-gb/pricing/",
       "joint": "unknown",
       "affiliate": {
         "status": "yes",
@@ -1262,8 +1261,8 @@
     "Tide Accounting": {
       "price_text": "Free for sole traders",
       "price_from_gbp_month": 0,
-      "price_note": "MTD features are built into Tide's free business bank account with zero subscription fees. Tide Accounting subscription (£13.99 +VAT/month for sole traders) adds VAT submissions and reporting. Tide MTD page could not be fetched directly on 2026-12-02, verified from Tide's own MTD page content via search.",
-      "price_source": "https://www.tide.co/making-tax-digital",
+      "price_note": "MTD features are built into Tide's free business bank account with zero subscription fees for sole traders (up to 3 invoices a month). Tide's own MTD page now says quarterly updates and a final declaration are included free, but HMRC's listing does not show the tax return for Tide — provider says yes, HMRC listing does not show it (not verified; confirm with Tide). Landlord free coverage not verified. Tide Accounting subscription (£13.99 +VAT/month for sole traders) adds VAT submissions and reporting.",
+      "price_source": "https://www.tide.co/lp/mtd/",
       "price_checked": "2026-12-02",
       "joint": "unknown",
       "affiliate": {
@@ -1304,7 +1303,7 @@
     "Zoho": {
       "price_text": "Free plan; paid from £10/month billed annually",
       "price_from_gbp_month": 0,
-      "price_note": "Free plan £0; Standard £12/month or £10/month billed annually; Professional £24/£20, Premium £30/£25. Prices exclusive of local taxes.",
+      "price_note": "Free plan £0; Standard £12/month or £10/month billed annually; Professional £24/£20, Premium £30/£25. Prices exclusive of local taxes. Free-plan MTD Income Tax quarterly/final-declaration detail not verified on 16 December 2026 (pricing page lists MTD VAT on Free).",
       "price_source": "https://www.zoho.com/uk/books/pricing/",
       "joint": "unknown",
       "affiliate": {
@@ -1314,6 +1313,24 @@
       },
       "price_checked": "2026-12-02",
       "price_from_gbp_year": null
+    },
+    "EasyTax": {
+      "price_text": "Free (now MTD Buddy)",
+      "price_note": "Now called MTD Buddy. Free for sole-trader quarterly updates and MTD VAT: £0 per filing, no card, subscription, paid tier or time limit. Property income is not covered and the final declaration is not available yet, so landlords and anyone needing the year-end return need another product or an agent.",
+      "price_source": "https://mtdbuddy.com/pricing",
+      "price_from_gbp_month": 0,
+      "price_from_gbp_year": 0,
+      "price_checked": "2026-12-16",
+      "joint": "unknown"
+    },
+    "My Rental Accounts": {
+      "price_text": "Free for landlords (quarterly updates)",
+      "price_note": "DIY Spreadsheet plan free forever and Fully Digital plan free, for unlimited properties, covering quarterly updates with 1 bank connection included (extra bank accounts £6 + VAT/year). The annual tax return is only stated in the paid accountant service (£30 + VAT/month, extra properties £5 + VAT/month); DIY final-declaration filing is not stated. Foreign-property coverage not verified.",
+      "price_source": "https://myrentalaccounts.com/",
+      "price_from_gbp_month": 0,
+      "price_from_gbp_year": 0,
+      "price_checked": "2026-12-16",
+      "joint": "unknown"
     }
   }
 }

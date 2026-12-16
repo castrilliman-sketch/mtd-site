@@ -4,7 +4,7 @@
 
 The site is run by Daniel Wyatt in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).
 
-It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 112 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
+It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 115 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
 
 This site gives general information only. It is not tax, legal or financial advice.
 
@@ -12,7 +12,7 @@ Contact: help@mtdsoftwarecompare.co.uk
 
 ## Key pages
 
-- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 112 are price-checked on the provider site. Pick who you are and what you need.
+- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 115 are price-checked on the provider site. Pick who you are and what you need.
 - [Do I need Making Tax Digital, and when?](https://mtdsoftwarecompare.co.uk/do-i-need-mtd/): A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.
 - [Making Tax Digital deadlines for 2026 to 2027](https://mtdsoftwarecompare.co.uk/mtd-deadlines/): Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.
 - [Making Tax Digital guides](https://mtdsoftwarecompare.co.uk/guides/): Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites.
@@ -27,7 +27,7 @@ Contact: help@mtdsoftwarecompare.co.uk
 - [Can I keep using spreadsheets for Making Tax Digital? Bridging software and the digital links rules](https://mtdsoftwarecompare.co.uk/guides/mtd-spreadsheets-bridging-software/): Yes, you can keep spreadsheets under MTD for Income Tax, but they need HMRC-recognised bridging software to send quarterly updates and your tax return. What GOV.UK says about digital links, what each record needs, fixing mistakes, and what to compare.
 - [Jointly owned property and Making Tax Digital: what you report, and how software handles it](https://mtdsoftwarecompare.co.uk/guides/jointly-owned-property-mtd/): How Making Tax Digital for Income Tax treats jointly let property: your share only, optional expenses in quarterly updates, how it counts towards the threshold, and which software says it splits income between owners.
 - [Signing up for MTD for Income Tax from April 2027 (the £30,000 threshold): who, when and how](https://mtdsoftwarecompare.co.uk/guides/sign-up-mtd-april-2027/): Who needs Making Tax Digital for Income Tax from 6 April 2027, how HMRC decides and tells you, whether HMRC signs you up, what the GOV.UK sign-up service asks for, volunteering early, first-year dates and what happens near the £30,000 line.
-- [Free MTD software for Income Tax: what's really free, and the catches](https://mtdsoftwarecompare.co.uk/guides/free-mtd-software/): Which HMRC-recognised Making Tax Digital for Income Tax software has a free version, what the free plans include, and the limits to check, including whether it can send your tax return.
+- [Free MTD software for sole traders and landlords: what's really free, and the catches](https://mtdsoftwarecompare.co.uk/guides/free-mtd-software/): Compare genuinely free MTD software for sole traders and landlords. See which £0 plans include quarterly updates and the tax return, plus limits and catches.
 - [Free MTD Ready Kit](https://mtdsoftwarecompare.co.uk/free-mtd-kit/): Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, a calendar file and email reminders 7 days before each HMRC deadline. Sourced from GOV.UK.
 - [The MTD Toolkit](https://mtdsoftwarecompare.co.uk/toolkit/): Business banking, saving for your tax bill, insurance, landlord essentials and bookkeeping add-ons for sole traders and landlords going digital.
 - [How we check](https://mtdsoftwarecompare.co.uk/methodology/): Where the software data comes from, how prices are checked, what "unknown" means, and how the directory is ordered.

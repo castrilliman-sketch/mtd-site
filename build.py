@@ -792,7 +792,7 @@ def home():
 <p class="featured-note">{len(FEATURED)} HMRC-recognised products. Prices on these cards were checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
 <h3 id="rest-h" class="rest-h">Best of the rest</h3>
-<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. Filter, sort or search the whole list.</p>
+<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. The remaining {N_NOT_YET_CHECKED} products have not had a price check yet. Filter, sort or search the whole list.</p>
 <form class="filters" role="search" onsubmit="return false">
 <input type="search" id="q" placeholder="Search by name, e.g. Xero" aria-label="Search software by name">
 <label><input type="checkbox" data-f="free"> Free version</label>
@@ -1460,6 +1460,17 @@ def _plink(p):
     href, rel, aff = link_for(p)
     return f'<a href="{E(href)}" rel="{rel}" target="_blank">Provider site</a>'
 
+# Free-plan tax-return position where it differs from the HMRC product listing.
+# Verified/flagged on provider sites 2026-12-16; see free-guide recheck report.
+FREE_TR_OVERRIDE = {
+    'aligned-tax-mtd-for-spreadsheets': 'No — paid plans only',
+    'tide-accounting': 'Provider says yes; HMRC listing does not show it',
+    'rentalbux-free': 'Not verified — provider pages conflict',
+}
+
+def _free_tr(p):
+    return E(FREE_TR_OVERRIDE[p['slug']]) if p['slug'] in FREE_TR_OVERRIDE else _tr(p)
+
 FREE = [p for p in products if p['free_version'] == 'yes']
 FREE_CHECKED = [p for p in FREE if p['vendor_checked'] and p['price_text'] != 'unknown' and 'per HMRC' not in p['price_text']]
 FREE_UNCHECKED = [p for p in FREE if p not in FREE_CHECKED]
@@ -1493,10 +1504,10 @@ def tok_free_unchecked_table():
 
 def tok_free_plans_table():
     head = ('<div class="tablewrap"><table class="free-plans"><thead><tr><th>Software</th><th>Free plan (provider)</th><th>What the provider says about it</th>'
-            '<th>Income types (HMRC)</th><th>Tax return (HMRC listing)</th><th>Type</th><th>Links</th></tr></thead>')
+            '<th>Income types (HMRC)</th><th>Tax return</th><th>Type</th><th>Links</th></tr></thead>')
     checked = ''.join(
         f'<tr><td><a href="/software/{p["slug"]}/">{E(p["name"])}</a></td><td>{E(p["price_text"])}</td><td>{E(p["price_note"] or "Not stated")}</td>'
-        f'<td>{_inc(p)}</td><td>{_tr(p)}</td><td>{_ptype(p)}</td><td>{_plink(p)} · <a href="{E(p["price_source"])}" rel="noopener" target="_blank">price source</a></td></tr>'
+        f'<td>{_inc(p)}</td><td>{_free_tr(p)}</td><td>{_ptype(p)}</td><td>{_plink(p)} · <a href="{E(p["price_source"])}" rel="noopener" target="_blank">price source</a></td></tr>'
         for p in FREE_CHECKED)
     unchecked = ''.join(
         f'<tr class="unverified"><td>{_ulink("/software/" + p["slug"] + "/", "noopener", E(p["name"]), target=None)}</td>'
