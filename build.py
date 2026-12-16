@@ -2015,6 +2015,10 @@ def other_pages():
     simple('/privacy/', 'Privacy information for this site', 'How MTD Software Compare handles your data: cookies and analytics, the optional email sign-up, and how to contact us about your privacy.', '''
 ''' + privacy_body(), [('Home', '/'), ('Privacy', '/privacy/')])
     out = head(f'Page not found | {NAME}', 'Page not found.', '/404.html', noindex=True)
+    # Google Alerts emails link to pages with "&" where "?" should start the query string
+    # (e.g. /software/<slug>/&source=alertsmail&...). Send those to the real URL before anything is counted.
+    out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script>(function(){var p=location.pathname,i=p.indexOf("/&");'
+                      'if(i>0)location.replace(p.slice(0,i+1)+"?"+p.slice(i+2)+location.search+location.hash)})()</script>', 1)
     out += '<div class="wrap"><h1>Page not found</h1><p><a href="/">Go to the MTD software comparison</a></p></div>' + foot()
     write('/404.html', out)
 
@@ -2177,7 +2181,9 @@ def _iso_date(d):
         return None
 
 # Old URL -> new URL. HMRC renamed "TaxBridge by Filr" to "filr" (product 3662), which changed its slug.
-REDIRECTS = {'/software/taxbridge-by-filr/': '/software/filr/'}
+REDIRECTS = {'/software/taxbridge-by-filr/': '/software/filr/',
+             # HMRC renamed "Absolute Excel Income Tax Filer" (product 3126) on 3 Dec 2026, which changed its slug.
+             '/software/absolute-excel-income-tax-filer/': '/software/absolute-excel-income-tax-filer-top-up-tax/'}
 
 def seo_files():
     # Sitemap <lastmod>: use each page's own real date (the date its facts
@@ -2230,7 +2236,7 @@ if __name__ == '__main__':
     for p in products: product_page(p)
     # Static redirect stubs for URLs that changed (meta refresh + canonical; not in the sitemap).
     for old, new in REDIRECTS.items():
-        t = 'This page has moved | ' + NAME
+        t = 'This page has moved to ' + new + ' | ' + NAME  # includes the target so each redirect stub has a unique title
         out = head(t, 'This page has moved to a new address on ' + NAME + '.', new)
         out = out.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><meta http-equiv="refresh" content="0; url={new}">', 1)
         out += f'<div class="wrap"><main id="main"><h1>This page has moved</h1><p>Go to <a href="{new}">{BASE}{new}</a>.</p></main></div>'
