@@ -92,6 +92,13 @@
     if (scroll) box.scrollIntoView({ behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
   }
 
+  document.querySelectorAll('[data-finder-who]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (form.elements.who) form.elements.who.value = link.getAttribute('data-finder-who') || '';
+      render(false);
+    });
+  });
+
   form.addEventListener('change', function () { render(false); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();

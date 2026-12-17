@@ -432,17 +432,16 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <meta property="og:type" content="{E(og_type)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{E(NAME)}"><meta property="og:locale" content="en_GB">
 <meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{E(NAME + ' — ' + SITE['tagline'])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{OG_IMAGE}"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
-<meta name="theme-color" content="#0b6e4f">
+<meta name="theme-color" content="#022c22">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">{ld}{analytics_tag()}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><a href="https://www.castilliai.com/">Castilliai.com</a></div></div>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
-<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/founders-blog/">Founders Blog</a><a href="/about/">About</a><a class="navtk" href="/toolkit/">MTD Toolkit</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
+<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a></nav></div></header>
 <script>{NAV_JS}</script>
 <main id="main">'''
 
@@ -456,12 +455,12 @@ def foot():
 
 # Daniel's rule (16 Dec 2026): no per-link "Ad" badges. Every page that carries an affiliate link
 # gets one affiliate disclaimer at the start of <main> and one at the end.
-AFF_PAGE_NOTE = ('<p class="disclose aff-page-note">Affiliate disclosure: some links on this page are affiliate links. '
-                 'If you sign up or buy through them, we may receive a commission, at no extra cost to you. '
+AFF_PAGE_NOTE = ('<p class="disclose aff-page-note"><strong>Affiliate and Featured disclosure:</strong> some links on this page are affiliate links, and Featured products are shown first. '
+                 'If you sign up or buy through an affiliate link, we may receive a commission, at no extra cost to you. Every HMRC-recognised product is listed. '
                  '<a href="/affiliate-disclosure/">How we make money</a>.</p>')
 AFF_LINK_RE = re.compile(r'<a\b[^>]*\brel="sponsored nofollow[^"]*"')
 
-def add_page_affiliate_notes(content):
+def add_page_affiliate_notes(content, path=None):
     m = re.search(r'<main\b[^>]*>', content)
     end = content.rfind('</main>')
     if not m or end < 0 or 'aff-page-note' in content:
@@ -469,11 +468,13 @@ def add_page_affiliate_notes(content):
     if not AFF_LINK_RE.search(content[m.end():end]):
         return content
     top = f'<div class="wrap aff-page-top">{AFF_PAGE_NOTE}</div>'
-    bottom = f'<div class="wrap aff-page-bottom">{AFF_PAGE_NOTE}</div>'
+    # Homepage rule: exactly two disclaimer placements — this top disclosure
+    # and the footer disclaimer. Other pages keep top and bottom notes.
+    bottom = '' if path == '/' else f'<div class="wrap aff-page-bottom">{AFF_PAGE_NOTE}</div>'
     return content[:m.end()] + top + content[m.end():end] + bottom + content[end:]
 
 def write(path, content):
-    content = add_page_affiliate_notes(content)
+    content = add_page_affiliate_notes(content, path)
     fp = os.path.join(DIST, path.lstrip('/'))
     if fp.endswith('/'): fp += 'index.html'
     os.makedirs(os.path.dirname(fp), exist_ok=True)
@@ -583,7 +584,7 @@ def signup_block(variant):
 <div class="sh-text"><p class="eyebrow">Free MTD Ready Kit</p><h2 id="{uid}-h">Never miss a Making Tax Digital deadline</h2>
 <p class="lead">{lead}</p>
 <ul class="ticks">{pts}</ul>{nd_line()}
-<p class="disclose">Every date is from GOV.UK. <a href="/free-mtd-kit/">See what's inside</a></p></div>
+<p><a href="/free-mtd-kit/">See what's inside the free kit</a></p></div>
 <div class="sh-form">{signup_form(uid, 'full')}</div>
 </div></div></section>{signup_script()}'''
 
@@ -672,13 +673,14 @@ def kit_pages():
     out += foot(); write('/free-mtd-kit/check-your-inbox/', out)
 
 def software_ld_item(p):
-    """SoftwareApplication for the homepage ItemList. Offers only when a price is verified in vendor-verified.json."""
-    it = {'@type': 'SoftwareApplication', 'name': p['name'], 'url': f'{BASE}/software/{p["slug"]}/',
-          'applicationCategory': 'FinanceApplication', 'operatingSystem': 'Web' if 'Web browser' in p['software_type'] else (p['compatible_with'] if p['compatible_with'] != 'unknown' else 'Web')}
-    price = p['price_from_gbp_month'] if p['price_from_gbp_month'] is not None else p['price_from_gbp_year']
-    if price is not None and p.get('price_source'):
-        it['offers'] = {'@type': 'Offer', 'price': f'{price:.2f}', 'priceCurrency': 'GBP', 'url': p['price_source'], 'description': p['price_text']}
-    return it
+    """SoftwareApplication for the homepage ItemList.
+
+    Deliberately no merchant-style Offer: MTD Software Compare lists and
+    compares third-party software; it does not sell, ship or accept returns
+    for those products. Visible checked prices remain in the page content.
+    """
+    return {'@type': 'SoftwareApplication', 'name': p['name'], 'url': f'{BASE}/software/{p["slug"]}/',
+            'applicationCategory': 'FinanceApplication', 'operatingSystem': 'Web' if 'Web browser' in p['software_type'] else (p['compatible_with'] if p['compatible_with'] != 'unknown' else 'Web')}
 
 # ---------- homepage ----------
 def home():
@@ -739,15 +741,20 @@ def home():
                f"MTD software comparison: all {n} HMRC-recognised Making Tax Digital products, {N_PRICE_CHECKED} price-checked. Find free, cheap, landlord and sole trader options.",
                "/", [web, il, faq_ld(qas)])
     out += f'''<section class="hero funnel"><div class="wrap">
+<p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. Answer three quick questions to find your matches in 30 seconds.</p>
-<p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a> <a class="hero-link" href="/mtd-deadlines/">Deadlines</a></p>
-{toolkit_cta('hero')}
-{ready_home_block()}
-<h2 class="picks-h">Popular picks</h2>
-<div class="pcards row" id="popular">{popular_html}</div>
+<p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Featured products clearly labelled</li></ul>
+<section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
+<a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="#finder" data-finder-who="landlord"><strong>I'm a landlord</strong><span>Software for UK property income</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/free-mtd-software/"><strong>Free software</strong><span>Free plans and their limits, checked</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/mtd-final-declaration/"><strong>Final declaration</strong><span>Software that files the tax return too</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/mtd-spreadsheets-bridging-software/"><strong>Keep my spreadsheet</strong><span>Bridging software and digital links</span><span class="start-arrow" aria-hidden="true">→</span></a>
+</div></section>
 <form class="finder" id="finder" action="/#directory" method="get">
-<p class="finder-label">Find matches</p>
+<h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
 <li class="step"><label for="f-who">I am a</label>
 <select id="f-who" name="who">
@@ -783,11 +790,11 @@ def home():
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
-<p class="date-strip"><strong>MTD start dates:</strong> <span>6 Apr 2026 · over £50,000</span> <span>6 Apr 2027 · over £30,000</span> <span>6 Apr 2028 · over £20,000</span> <a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">Deadlines</a></p>
+<section class="start-dates" aria-labelledby="start-dates-h"><h2 id="start-dates-h">MTD start dates</h2><div class="date-cards"><div><strong>6 April 2026</strong><span>Qualifying income over £50,000</span></div><div><strong>6 April 2027</strong><span>Qualifying income over £30,000</span></div><div><strong>6 April 2028</strong><span>Qualifying income over £20,000</span></div></div><p class="date-links"><a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">All MTD deadlines</a></p></section>
+<section class="popular-section" aria-labelledby="popular-h"><h2 class="picks-h" id="popular-h">Popular picks</h2><div class="pcards row" id="popular">{popular_html}</div></section>
 </div></section>
 <div class="wrap">
 <section id="directory"><h2>Compare all HMRC-recognised MTD software</h2>
-<p class="disclose commercial">Featured products are shown first. We may be paid a fee or earn a commission from some of them. Every HMRC-recognised product is listed, and every product's facts are checked the same way. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <section class="featured" aria-labelledby="featured-h"><h3 id="featured-h">Featured MTD software</h3>
 <p class="featured-note">{len(FEATURED)} HMRC-recognised products. Prices on these cards were checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
@@ -816,14 +823,25 @@ def home():
 </tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup">Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
 <tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup">Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup">Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
-<p class="disclose">Checked against HMRC's software list on {nice_date(HMRC_DATE)}. Free version, type, income sources, what it submits and CIS come from <a href="{FINDER}">HMRC's software finder</a>. "CIS on tax return" means HMRC lists the product as ready to report Construction Industry Scheme deductions on your tax return. Prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page). <a href="/methodology/">How we check</a>.</p>
+<p class="source-note">Checked against HMRC's software list on {nice_date(HMRC_DATE)}. Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page).</p>
 </section>
-<section>{toolkit_cta('directory')}</section>
-<section><h2>Free MTD software</h2>
-<p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits. <a href="/guides/free-mtd-software/">See what each free plan includes, and the catches</a>.</p>
+<section class="free-home card"><h2>Free MTD software</h2>
+<p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits.</p>
+<p><a class="btn ghost" href="/guides/free-mtd-software/">See free plans and their catches</a></p>
 </section>
-<section><h2>Common questions</h2>{faq_html(qas)}</section>
-<p class="below-fold-cta"><a href="/founders-blog/">Founders Blog</a>, by {E(OPERATOR)}. <a href="/methodology/">How we check</a>.</p>
+<section class="tools-section" aria-labelledby="tools-h"><h2 id="tools-h">Tools to get ready</h2><div class="tools-grid">{toolkit_cta('directory')}{ready_home_block()}</div></section>
+<section class="explore-section" aria-labelledby="explore-h"><h2 id="explore-h">Guides and answers</h2><div class="explore-grid">
+<a class="explore-card" href="/guides/best-mtd-software-for-landlords/"><strong>MTD software for landlords</strong><span>Free and paid landlord options, with limits.</span></a>
+<a class="explore-card" href="/guides/best-mtd-software-for-sole-traders/"><strong>MTD software for sole traders</strong><span>Free filing, banking routes and paid bookkeeping.</span></a>
+<a class="explore-card" href="/guides/mtd-final-declaration/"><strong>Final declaration</strong><span>Software that files the tax return too.</span></a>
+<a class="explore-card" href="/guides/mtd-spreadsheets-bridging-software/"><strong>Spreadsheets and bridging</strong><span>Keep your spreadsheet and connect it to HMRC.</span></a>
+<a class="explore-card" href="/mtd-deadlines/"><strong>MTD deadlines</strong><span>Quarterly update dates and start dates.</span></a>
+<a class="explore-card" href="/guides/"><strong>All MTD guides</strong><span>Plain-English answers, checked against GOV.UK.</span></a>
+<a class="explore-card blog-card" href="/founders-blog/"><strong>Founders Blog</strong><span>Notes from {E(OPERATOR)} on building {E(NAME)}.</span><span class="explore-arrow" aria-hidden="true">Read the blog →</span></a>
+<a class="explore-card" href="/methodology/"><strong>How we check</strong><span>Our sources, price checks and update dates.</span></a>
+<a class="explore-card" href="/free-mtd-kit/"><strong>Free MTD Ready Kit</strong><span>Deadline calendar, checklist and reminders.</span></a>
+</div></section>
+<section class="faq-home card"><h2>Common questions</h2>{faq_html(qas)}</section>
 </div>
 {signup_block('home')}
 <script src="/assets/directory.js" defer></script>
@@ -843,7 +861,7 @@ def ready_home_block():
            'Software decision planner, including spreadsheet and bridging options']
     return f"""<section class="rs-home" aria-labelledby="rs-home-h"><div class="rs-home-grid"><div class="rs-home-text">
 <p class="rs-eyebrow">Premium · MTD Ready System</p>
-<h2 id="rs-home-h">Everything you need to set up Making Tax Digital, in one place</h2>
+<h3 id="rs-home-h">Everything you need to set up Making Tax Digital, in one place</h3>
 <p>Records workbooks for sole traders and landlords, a setup planner, quarterly and year-end checklists, and a software decision planner. Plain-English and checked against GOV.UK.</p>
 <ul class="rs-ticks">{''.join(f'<li>{E(x)}</li>' for x in pts)}</ul>
 <p class="rs-buy"><span class="rs-price"><b>£69</b> one-off</span> {rs_button('rs-btn big')} <a class="rs-link" href="/mtd-ready-system/">See what's inside</a></p>
@@ -902,8 +920,13 @@ def ready_pages():
     ])
     prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'MTD Ready System',
             'description': 'A premium, plain-English system for Making Tax Digital for Income Tax: records workbooks, setup checklists, quarterly and year-end routines, a software decision planner and deadline calendar.',
-            'image': f'{BASE}{RS_IMG}/01-guide-cover.webp', 'brand': {'@type': 'Brand', 'name': NAME},
-            'offers': {'@type': 'Offer', 'price': '69.00', 'priceCurrency': 'GBP', 'url': RS_PAY if RS_SALES_ON else f'{BASE}/mtd-ready-system/', 'availability': 'https://schema.org/InStock' if RS_SALES_ON else 'https://schema.org/OutOfStock'}}
+            'image': f'{BASE}{RS_IMG}/01-guide-cover.webp', 'brand': {'@type': 'Brand', 'name': NAME}}
+    if RS_SALES_ON:
+        # Only advertise a merchant offer when buying is actually enabled.
+        # Shipping/returns are not invented here; Dan must approve truthful
+        # digital-delivery/returns wording before sales are switched back on.
+        prod['offers'] = {'@type': 'Offer', 'price': '69.00', 'priceCurrency': 'GBP', 'url': RS_PAY,
+                          'availability': 'https://schema.org/InStock'}
     out = head(title, RS_DESC, '/mtd-ready-system/', [prod, faq_ld(RS_FAQ), crumb_ld([('Home', '/'), ('MTD Ready System', '/mtd-ready-system/')])])
     btn = rs_button('rs-btn big')
     out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">
@@ -1124,14 +1147,6 @@ def product_page(p):
     app = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': p['name'], 'applicationCategory': 'FinanceApplication',
            'operatingSystem': p['compatible_with'] if p['compatible_with'] != 'unknown' else None, 'url': p['website'],
            'description': re.sub('<[^>]+>', '', summary)}
-    if p['price_from_gbp_month'] is not None or p['price_from_gbp_year'] is not None:
-        if p['price_from_gbp_month'] is not None:
-            price, unit = p['price_from_gbp_month'], 'MON'
-        else:
-            price, unit = p['price_from_gbp_year'], 'ANN'
-        app['offers'] = {'@type': 'Offer', 'price': f'{price:.2f}', 'priceCurrency': 'GBP', 'url': p['price_source'],
-                         'description': p['price_text'], 'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': f'{price:.2f}', 'priceCurrency': 'GBP', 'unitCode': unit} if price else None}
-        if not price: app['offers'].pop('priceSpecification')
     app = {k: v for k, v in app.items() if v is not None}
     crumbs = [('Home', '/'), ('MTD software', '/#directory'), (p['name'], f"/software/{p['slug']}/")]
     out = head(title, desc, f"/software/{p['slug']}/", [app, crumb_ld(crumbs)], noindex=p['slug'] not in INDEXABLE)
@@ -1596,9 +1611,62 @@ def ready_cta(line=None):
     return (f'<aside class="rs-cta" aria-label="The MTD Ready System, our own product"><p class="rs-cta-h">{E(h)}</p>'
             '<p>The MTD Ready System gives you the setup planner, records workbooks, quarterly and year-end checklists and a software decision planner, in one place. £69 one-off.</p>'
             f'<p class="rs-actions">{rs_button('rs-btn')} <a class="rs-link" href="/mtd-ready-system/">See what\'s inside</a></p>'
-            f'<p class="rs-small">Our own product. {RS_NOTE}</p></aside>')
+            f'<p class="rs-small">Our own product.</p></aside>')
 
 def _cnt(f): return str(sum(1 for p in FREE if f(p)))
+
+ANSWER_SHORTLISTS = {
+    'landlords': [
+        ('anna-self-assessment', 'Free MTD filing to start', 'Check which landlord features and add-ons are included on the free plan.'),
+        ('landlord-vision', 'Landlord-focused paid option', 'Introductory Starter price; check the renewal price and unit limits.'),
+        ('patma-property-manager', 'One rental unit on the free plan', 'Free plan is quarterly updates/reporting; final-declaration filing is not stated.'),
+        ('sage-sole-trader-and-landlord-free', 'Simple free app for one income source', 'One income source only; a landlord who is also a sole trader may need paid cover for the second source.'),
+        ('zoho', 'All-in-one software with a free plan', 'Free-plan MTD Income Tax detail was not fully verified; confirm quarterly and final-declaration filing.'),
+        ('tradekit', 'Free plan with final declaration stated', 'Free plan limits include one self-employment business, invoices and receipt reads; check landlord fit before choosing.'),
+    ],
+    'sole_traders': [
+        ('anna-self-assessment', 'Free MTD filing to start', 'Check free-plan limits and paid add-ons.'),
+        ('sage-sole-trader-and-landlord-free', 'Simple free app for one income source', 'One income source only, with invoice and transaction limits.'),
+        ('tide-accounting', 'Free sole-trader banking route', 'Tide says final declaration is included, but HMRC listing does not show tax return; confirm with Tide.'),
+        ('zoho', 'All-in-one software with a free plan', 'Free-plan MTD Income Tax detail was not fully verified.'),
+        ('xero', 'Established paid bookkeeping', 'Entry Simple plan has no VAT filing; check the plan you need.'),
+        ('quickbooks-intuit', 'Established paid bookkeeping', 'Introductory pricing changes after the offer period.'),
+    ],
+    'final_declaration': [
+        ('anna-self-assessment', 'Free filing route', 'Confirm your income types and other income are covered.'),
+        ('sage-sole-trader-and-landlord-free', 'Free, one income source', 'Explicit free final-declaration wording was not verified on Sage pages.'),
+        ('tradekit', 'Free plan states final declaration included', 'Check business, invoice and receipt limits.'),
+        ('activesoft-mtd', 'Free for one business plus one UK rental', 'Foreign property needs the paid Standard plan.'),
+        ('xero', 'Paid all-in-one bookkeeping', 'Check Simple-plan limits and VAT needs.'),
+        ('quickbooks-intuit', 'Paid all-in-one bookkeeping', 'Check plan and introductory-price end date.'),
+    ],
+    'bridging': [
+        ('anna-self-assessment', 'Free filing with bridging listed by HMRC', 'Confirm spreadsheet workflow and free-plan limits.'),
+        ('zoho', 'All-in-one with bridging listed by HMRC', 'Free-plan MTD Income Tax detail was not fully verified.'),
+        ('activesoft-mtd', 'Free for one business plus one UK rental', 'Foreign property needs paid Standard.'),
+        ('aligned-tax-mtd-for-spreadsheets', 'Free spreadsheet quarterly updates', 'Final declaration is paid, not included in Free.'),
+        ('my-tax-digital-free', 'Free bridging/accounting modes', 'Check spreadsheet import and support needs.'),
+        ('pandle', 'Free MTD submissions', 'Bank feeds and some features need Pro.'),
+        ('filr', 'Free for smaller turnover', 'Free plan is one business and turnover of £20,000/year or less.'),
+    ],
+}
+
+def tok_answer_table(kind):
+    rows = []
+    for slug, best_for, watch in ANSWER_SHORTLISTS[kind]:
+        p = BY[slug]
+        featured = ' <span class="tag f">Featured</span>' if p['featured'] else ''
+        rows.append(
+            f'<tr><td><a href="/software/{p["slug"]}/">{E(p["name"])}</a>{featured}</td>'
+            f'<td>{E(best_for)}</td><td>{E(p["price_text"])}</td>'
+            f'<td>{_tr(p)}</td><td>{E(watch)}</td>'
+            f'<td>{E(nice_date(p["price_checked"])) if p.get("price_checked") else "Not stated"}</td></tr>'
+        )
+    return ('<div class="tablewrap"><table><thead><tr><th>Software</th><th>Best for</th><th>Price checked on provider site</th>'
+            '<th>Tax return (HMRC listing)</th><th>Watch out</th><th>Price checked</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            '<p class="disclose">Shortlist order is editorial, based on the situation described. Featured products are labelled; we may be paid a fee or earn commission from some featured providers. Prices and plan limits change, so confirm on the provider\'s own website. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>')
+
 GUIDE_TOKENS = {
     'products_total': lambda: str(N_HMRC),  # HMRC-recognised products listed
     'free_total': lambda: str(len(FREE)),
@@ -1641,6 +1709,15 @@ GUIDE_TOKENS = {
     'cal_bridging': lambda: str(sum(1 for p in CAL if p['bridging'] == 'yes')),
     'period_table': tok_period_table,
     'joint_n': lambda: str(sum(1 for p in products if p['joint_property'] in ('yes', 'paid plans only'))),
+    'landlord_shortlist': lambda: tok_answer_table('landlords'),
+    'sole_trader_shortlist': lambda: tok_answer_table('sole_traders'),
+    'final_declaration_shortlist': lambda: tok_answer_table('final_declaration'),
+    'bridging_shortlist': lambda: tok_answer_table('bridging'),
+    'landlord_n': lambda: str(sum(1 for p in products if p['uk_property'] == 'yes')),
+    'landlord_tr_n': lambda: str(sum(1 for p in products if p['uk_property'] == 'yes' and p['tax_return'])),
+    'sole_n': lambda: str(sum(1 for p in products if p['sole_trader'] == 'yes')),
+    'sole_tr_n': lambda: str(sum(1 for p in products if p['sole_trader'] == 'yes' and p['tax_return'])),
+    'tax_return_n': lambda: str(sum(1 for p in products if p['tax_return'])),
 }
 
 def load_guides():
@@ -1686,7 +1763,7 @@ def guide_pages():
     for g in GUIDES:
         crumbs = [('Home', '/'), ('Guides', '/guides/'), (g['short'], g['path'])]
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': g['title'], 'description': g['description'],
-               'datePublished': g['published'], 'dateModified': g['checked'], 'inLanguage': 'en-GB', 'author': person_ld(),
+               'datePublished': g['published'], 'dateModified': g.get('modified') or g['checked'], 'inLanguage': 'en-GB', 'author': person_ld(),
                'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/'},
                'mainEntityOfPage': {'@type': 'WebPage', '@id': BASE + g['path']}, 'url': BASE + g['path']}
         ld = [art, crumb_ld(crumbs)] + ([faq_ld(g['qas'])] if g['qas'] else [])
@@ -2192,17 +2269,28 @@ def seo_files():
     # date is missing or invalid fall back to the latest of the vendor
     # price-check date and the HMRC list retrieval date.
     data_date = max(d for d in (_iso_date(CHECKED), _iso_date(HMRC_DATE)) if d)
+    # 17 Dec 2026 template/schema refresh materially changed every rendered
+    # page (clean header/nav; third-party merchant Offer data removed).
+    # Sitemap lastmod therefore matches that real page update date, while
+    # visible fact/price checked dates remain their older genuine dates.
+    template_updated = '2026-12-17'
     def lastmod(lm):
-        return _iso_date(lm) or data_date
-    urls = [('/', CHECKED), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
+        return max(d for d in (_iso_date(lm), template_updated) if d) or data_date
+    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
-    urls += [('/guides/', max([g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g['checked']) for g in GUIDES]
-    urls += [(f"/software/{p['slug']}/", p['price_checked'] or CHECKED) for p in products if p['slug'] in INDEXABLE]
+    urls += [('/guides/', max([g.get('modified') or g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g.get('modified') or g['checked']) for g in GUIDES]
+    urls += [(f"/software/{p['slug']}/", max(d for d in (_iso_date(p.get('price_checked')), _iso_date(HMRC_DATE)) if d)) for p in products if p['slug'] in INDEXABLE]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASE}{u}</loc><lastmod>{lastmod(lm)}</lastmod></url>\n' for u, lm in urls) + '</urlset>\n'
     write('/sitemap.xml', sm)
     write('/robots.txt', robots_txt())
     write('/llms.txt', llms_txt())
+    indexnow = json.load(open(f'{ROOT}/config/indexnow.json')) if os.path.exists(f'{ROOT}/config/indexnow.json') else {}
+    key = (indexnow.get('key') or '').strip()
+    if key:
+        # Public ownership key file for IndexNow. Building only writes the
+        # file; submitting URLs to IndexNow is a separate post-push step.
+        write(f'/{key}.txt', key + '\n')
     write('/CNAME', 'mtdsoftwarecompare.co.uk\n')
 
 if __name__ == '__main__':

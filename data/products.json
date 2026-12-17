@@ -5,9 +5,9 @@
  "count": 138,
  "counts": {
   "hmrc_recognised": 138,
-  "price_checked": 115,
+  "price_checked": 116,
   "price_unverifiable": 17,
-  "price_not_yet_checked": 6
+  "price_not_yet_checked": 5
  },
  "products": [
   {
@@ -8260,22 +8260,23 @@
    "software_type": "Web browser",
    "compatible_with": "Microsoft Windows, Mac OS, Linux",
    "language": "English",
-   "price_text": "unknown",
-   "price_note": null,
-   "price_from_gbp_month": null,
-   "price_from_gbp_year": null,
-   "price_source": null,
-   "price_checked": null,
+   "price_text": "£7.90+VAT/month; £79+VAT/year",
+   "price_note": "MTD for Income Tax £7.90+VAT/month, paid monthly, unlimited invoices. Annual plan £79+VAT/year (renews 6 April) also includes Premium, including the Self Assessment return. 4 quarterly updates and final declaration; self-employment, UK and foreign property. Software works in English and 9 other languages; submissions to HMRC are in English.",
+   "price_from_gbp_month": 7.9,
+   "price_from_gbp_year": 79,
+   "price_source": "https://www.taxeaseuk.com/making-tax-digital-income-tax-uk",
+   "price_checked": "2026-12-16",
    "price_unverifiable": false,
    "joint_property": "unknown",
    "joint_source": null,
    "affiliate_programme": {
-    "status": "unknown"
+    "status": "yes",
+    "note": "TaxEase UK Affiliate Programme, approved 16 Dec 2026. 10% commission on purchases through the referral link, paid Mondays via Stripe once £20 accumulated."
    },
-   "affiliate_url": "",
-   "vendor_checked": false,
+   "affiliate_url": "https://taxeaseuk.com/r/MTDSOFTWARECOMP",
+   "vendor_checked": true,
    "tax_return": true,
-   "sort_price": null,
+   "sort_price": 7.9,
    "featured": false,
    "paid_placement": false
   },

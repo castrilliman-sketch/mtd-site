@@ -4,7 +4,7 @@
 
 The site is run by Daniel Wyatt in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).
 
-It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 115 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
+It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 116 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
 
 This site gives general information only. It is not tax, legal or financial advice.
 
@@ -12,11 +12,13 @@ Contact: help@mtdsoftwarecompare.co.uk
 
 ## Key pages
 
-- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 115 are price-checked on the provider site. Pick who you are and what you need.
+- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 116 are price-checked on the provider site. Pick who you are and what you need.
 - [Do I need Making Tax Digital, and when?](https://mtdsoftwarecompare.co.uk/do-i-need-mtd/): A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.
 - [Making Tax Digital deadlines for 2026 to 2027](https://mtdsoftwarecompare.co.uk/mtd-deadlines/): Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.
 - [Making Tax Digital guides](https://mtdsoftwarecompare.co.uk/guides/): Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites.
 - [MTD Ready System](https://mtdsoftwarecompare.co.uk/mtd-ready-system/): Our own premium product (one-off £69): a plain-English MTD setup and records system for sole traders and landlords, with records workbooks, a setup planner, quarterly and year-end checklists and a software decision planner.
+- [Best MTD software for landlords: free and paid options compared](https://mtdsoftwarecompare.co.uk/guides/best-mtd-software-for-landlords/): Compare MTD software for UK landlords, including free filing, landlord-focused paid options, quarterly updates, final declaration limits and price checks.
+- [Best MTD software for sole traders: free and paid options compared](https://mtdsoftwarecompare.co.uk/guides/best-mtd-software-for-sole-traders/): Compare MTD software for sole traders, including free filing, banking-linked options, paid bookkeeping, final declaration limits and checked prices.
 - [Making Tax Digital for CIS subcontractors: what to record, what to send and what your software must do](https://mtdsoftwarecompare.co.uk/guides/mtd-cis-subcontractors/): How Making Tax Digital for Income Tax works for CIS subcontractors: record gross pay, leave CIS deductions out of quarterly updates, check them before your tax return, and choose software that handles CIS. From GOV.UK and HMRC's own guidance.
 - [The Making Tax Digital final declaration: what it is, when it's due and how to submit it](https://mtdsoftwarecompare.co.uk/guides/mtd-final-declaration/): What the MTD final declaration is (your tax return in MTD software), when it's due (31 January, so 31 January 2028 for the 2026 to 2027 year), what to do after your fourth quarterly update, which income HMRC adds for you, and what to check in your software. From GOV.UK.
 - [What counts towards the Making Tax Digital threshold? Salary, dividends, pensions and limited companies explained](https://mtdsoftwarecompare.co.uk/guides/what-counts-towards-mtd-threshold/): Does your salary count towards the Making Tax Digital threshold? What counts as qualifying income (self-employment and property income before expenses) and what doesn't (PAYE, dividends, pensions, partnership profit share), with GOV.UK examples and what it means for limited company owners.

@@ -70,6 +70,12 @@ for p in paths:
             for q in j['mainEntity']:
                 for t in (q['name'], q['acceptedAnswer']['text']):
                     if norm(t) not in vis: print('FAQ TEXT NOT VISIBLE', p, norm(t)[:90]); bad += 1
+        if j.get('@type') == 'SoftwareApplication' and 'offers' in j:
+            print('THIRD-PARTY OFFER IN SOFTWAREAPPLICATION', p, j.get('name')); bad += 1
+        if j.get('@type') == 'Product' and 'offers' in j:
+            offer = j.get('offers') or {}
+            if 'shippingDetails' in offer or 'hasMerchantReturnPolicy' in offer:
+                print('MERCHANT POLICY NEEDS MANUAL REVIEW', p, j.get('name')); bad += 1
         if j.get('@type') == 'ItemList':
             for it in j['itemListElement']:
                 s = it.get('item', {})
@@ -77,7 +83,7 @@ for p in paths:
                     for k in ('name', 'url', 'applicationCategory', 'operatingSystem'):
                         if not s.get(k): print('ITEM MISSING', k, s.get('name')); bad += 1
                     if s['name'] not in vis: print('ITEM NAME NOT VISIBLE', s['name']); bad += 1
-                    if 'offers' in s and s['offers']['description'] not in vis: print('OFFER TEXT NOT VISIBLE', s['name']); bad += 1
+                    if 'offers' in s: print('THIRD-PARTY OFFER IN ITEMLIST', s['name']); bad += 1
     m = personal.findall(h)
     if m: print('PERSONAL EMAIL', p, set(m)); bad += 1
     emails = {e.rstrip('.') for e in re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', h)} - {'help@mtdsoftwarecompare.co.uk'}

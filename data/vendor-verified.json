@@ -857,6 +857,19 @@
       "price_from_gbp_year": 270,
       "joint": "unknown"
     },
+    "TaxEase UK": {
+      "price_checked": "2026-12-16",
+      "price_text": "£7.90+VAT/month; £79+VAT/year",
+      "price_note": "MTD for Income Tax £7.90+VAT/month, paid monthly, unlimited invoices. Annual plan £79+VAT/year (renews 6 April) also includes Premium, including the Self Assessment return. 4 quarterly updates and final declaration; self-employment, UK and foreign property. Software works in English and 9 other languages; submissions to HMRC are in English.",
+      "price_source": "https://www.taxeaseuk.com/making-tax-digital-income-tax-uk",
+      "price_from_gbp_month": 7.9,
+      "price_from_gbp_year": 79,
+      "joint": "unknown",
+      "affiliate": {
+        "status": "yes",
+        "note": "TaxEase UK Affiliate Programme, approved 16 Dec 2026. 10% commission on purchases through the referral link, paid Mondays via Stripe once £20 accumulated."
+      }
+    },
     "TaxNav": {
       "price_checked": "2026-12-02",
       "price_text": "£6 +VAT/month or £60 +VAT/year",

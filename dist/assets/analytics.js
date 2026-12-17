@@ -25,6 +25,10 @@
  var page=location.pathname, q=[], send;
  if(P==='goatcounter'){
   window.goatcounter={no_onload:false};
+  // 404 page: its canonical is /404.html, which GoatCounter would otherwise record as the path of every missing page.
+  // Record the real requested path instead (only on the 404 page; other pages keep their canonical path).
+  var canon=document.querySelector('link[rel="canonical"][href]');
+  if(canon&&canon.getAttribute('href').slice(-9)==='/404.html')window.goatcounter.path=location.pathname+location.search;
   var g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';
   g.setAttribute('data-goatcounter','https://'+encodeURIComponent(ID)+'.goatcounter.com/count');document.head.appendChild(g);
   send=function(name,title){var gc=window.goatcounter;if(gc&&gc.count){gc.count({path:name,title:title||name,event:true})}else q.push([name,title])};
