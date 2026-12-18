@@ -446,10 +446,13 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <main id="main">'''
 
 def foot():
-    return f'''</main><footer class="site"><div class="wrap"><div class="cols3">
-<div><strong>{E(NAME)}</strong><br>{E(SITE['tagline'])}.<br>Checked against HMRC's software list on {nice_date(HMRC_DATE)}.<p class="project">{operator_org_link('A ' + OPERATOR_ORG + ' project')}</p></div>
-<nav class="fnav" aria-label="Footer"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav>
-<nav class="fnav" aria-label="About this site"><a href="/about/">About</a><a href="/founders-blog/">Founders Blog</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/privacy/">Privacy</a><span class="contact">{contact_html()}</span></nav></div>
+    return f'''</main><footer class="site"><div class="wrap">
+<div class="footer-brand"><strong>{E(NAME)}</strong><span>{E(SITE['tagline'])}. Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
+<div class="footer-groups">
+<section class="footer-group" aria-labelledby="footer-explore"><h2 id="footer-explore">Explore</h2><nav class="fnav" aria-label="Explore"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a></nav></section>
+<section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
+<section class="footer-group" aria-labelledby="footer-company"><h2 id="footer-company">Company &amp; Legal</h2><nav class="fnav" aria-label="Company and Legal"><a href="{E(OPERATOR_ORG_URL)}">castilliai.com</a><a href="https://studio.castilliai.com/">studio.castilliai.com</a><a href="/about/">About</a><a href="/affiliate-disclosure/">Disclosure</a><a href="/privacy/">Privacy</a><a href="mailto:{E(CONTACT_EMAIL)}">Contact</a></nav></section>
+</div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </div></footer></body></html>'''
 
@@ -732,6 +735,9 @@ def home():
     any_aff = any(link_for(p)[2] for p in products)
     popular = [BY[s] for s in POPULAR_SLUGS if s in BY]
     popular_html = "".join(product_card(p, kind="popular") for p in popular)
+    founders_posts = ''.join(
+        f'''<a class="founders-post" href="{p['path']}"><span class="founders-date">{E(nice_date(p['date']))}</span><strong>{E(p['title'])}</strong><span>{E(p['description'])}</span><span class="founders-read" aria-hidden="true">Read the post →</span></a>'''
+        for p in POSTS[:2])
     out = head(choose_title([
         f"MTD software comparison: all {n} HMRC-recognised products",
         f"Compare {n} HMRC-recognised Making Tax Digital products",
@@ -837,13 +843,13 @@ def home():
 <a class="explore-card" href="/guides/mtd-spreadsheets-bridging-software/"><strong>Spreadsheets and bridging</strong><span>Keep your spreadsheet and connect it to HMRC.</span></a>
 <a class="explore-card" href="/mtd-deadlines/"><strong>MTD deadlines</strong><span>Quarterly update dates and start dates.</span></a>
 <a class="explore-card" href="/guides/"><strong>All MTD guides</strong><span>Plain-English answers, checked against GOV.UK.</span></a>
-<a class="explore-card blog-card" href="/founders-blog/"><strong>Founders Blog</strong><span>Notes from {E(OPERATOR)} on building {E(NAME)}.</span><span class="explore-arrow" aria-hidden="true">Read the blog →</span></a>
 <a class="explore-card" href="/methodology/"><strong>How we check</strong><span>Our sources, price checks and update dates.</span></a>
 <a class="explore-card" href="/free-mtd-kit/"><strong>Free MTD Ready Kit</strong><span>Deadline calendar, checklist and reminders.</span></a>
 </div></section>
 <section class="faq-home card"><h2>Common questions</h2>{faq_html(qas)}</section>
 </div>
 {signup_block('home')}
+<div class="wrap"><section class="founders-home" aria-labelledby="founders-home-h"><div class="founders-home-head"><p class="eyebrow founders-eyebrow">From the founder</p><h2 id="founders-home-h">Founders Blog</h2><p>Notes from {E(OPERATOR)} on building {E(NAME)}, checking the facts and making Making Tax Digital easier to understand.</p></div><div class="founders-posts">{founders_posts}</div><p class="founders-cta"><a class="btn big founders-btn" href="/founders-blog/">Read the Founders Blog</a></p></section></div>
 <script src="/assets/directory.js" defer></script>
 <script src="/assets/funnel.js" defer></script>'''
     out += foot()
