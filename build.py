@@ -406,7 +406,7 @@ def verification_tags(path):
     if path != '/': return ''
     t = ''
     if VERIFY.get('google_site_verification'): t += f'\n<meta name="google-site-verification" content="{E(VERIFY["google_site_verification"])}" />'
-    if VERIFY.get('bing_msvalidate'): t += f'\n<meta name="msvalidate.01" content="{E(VERIFY["bing_msvalidate"])}">'
+    if VERIFY.get('bing_msvalidate'): t += f'\n<meta name="msvalidate.01" content="{E(VERIFY["bing_msvalidate"])}" />'
     return t
 
 NAV_JS = ("(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('site-nav');if(!b||!n)return;"

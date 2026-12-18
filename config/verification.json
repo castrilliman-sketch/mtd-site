@@ -1,5 +1,5 @@
 {
  "_how_to_use": "Search-engine ownership tags, added to the homepage <head> only when filled in. Paste ONLY the content value, e.g. for <meta name=\"google-site-verification\" content=\"AbC123...\"> put \"AbC123...\". Leave empty if the domain is verified by DNS TXT record instead (recommended for Google Search Console 'Domain' properties).",
  "google_site_verification": "ppTNd35ysJes_rvH_EhbEaJGqzQK5H0_f-T2nlQwT8M",
- "bing_msvalidate": ""
+ "bing_msvalidate": "B183427274D5537C65AAADC8A3F7005B"
 }
