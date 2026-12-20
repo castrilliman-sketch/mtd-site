@@ -9007,8 +9007,8 @@
    "price_source": "https://vitaltax.uk/",
    "price_checked": "2026-12-02",
    "price_unverifiable": true,
-   "joint_property": "yes",
-   "joint_source": "https://vitaltax.uk/",
+   "joint_property": "unknown",
+   "joint_source": null,
    "affiliate_programme": {
     "status": "unknown"
    },

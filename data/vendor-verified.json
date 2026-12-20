@@ -1289,8 +1289,7 @@
       "price_text": "unknown",
       "price_note": "Unable to verify price — price not stated on site.",
       "price_source": "https://vitaltax.uk/",
-      "joint": "yes",
-      "joint_source": "https://vitaltax.uk/",
+      "joint": "unknown",
       "affiliate": {
         "status": "unknown"
       },

@@ -352,7 +352,7 @@ footer.site{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
  .filters label.pcf{grid-column:1/-1}
  .filters input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin:0}
  /* the 140-row list: only lay out and paint rows near the screen */
- table.dir tbody tr[data-name]{content-visibility:auto;contain-intrinsic-size:auto 340px}
+ table.dir tbody tr[data-name]{content-visibility:auto;contain-intrinsic-size:auto 360px}
  /* single-column product pages: nothing sticky in the flow */
  aside .card{position:static}
  .facts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -558,3 +558,60 @@ footer.site .footer-group .fnav .project,footer.site .footer-group .fnav .contac
 .founders-cta{margin:0}.founders-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;background:linear-gradient(135deg,#f6d365,#d4af37);border:1px solid #f6d365;color:#022c22;font-weight:900;box-shadow:0 12px 30px rgba(212,175,55,.28)}
 .founders-btn:hover,.founders-btn:focus-visible{background:linear-gradient(135deg,#ffe08a,#f6d365);color:#022c22}
 @media(max-width:700px){.founders-home{padding:22px 18px;border-radius:18px}.founders-posts{grid-template-columns:1fr}.founders-post{min-height:0}.founders-btn{width:100%}}
+
+/* ===== CLS P0/P1/P2 (20 Dec 2026) — proposed, test before push =====
+   P0 ad reserves: ready but DISABLED. Base 0a0815a has no .ad-slot markup
+   or AdSense config, so these rules render nothing until the conservative
+   AdSense patch lands. Class names match that patch; being appended here,
+   these exact heights override its min-height-only rules if both land.
+   Exact heights are only safe with constrained ad formats (leaderboard =
+   horizontal 728x90 desktop / 320x100 mobile, rectangle = 300x250,
+   in-article = 300px reserve calibrated to p95 filled height). Do NOT
+   enable with data-ad-format="auto" fluid fill without a filled-height and
+   policy check: overflow:hidden would clip a taller creative. Label block
+   is fixed 14px + 8px margin; 48px margin keeps slots clear of CTAs.
+   No Auto Ads, anchor or vignette formats. */
+.ad-slot{margin:48px auto;max-width:728px;padding:0;text-align:center;clear:both}
+.ad-slot__label{display:block;height:14px;line-height:14px;margin:0 0 8px;color:#3f5a4d;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.ad-slot__inner{height:90px;min-height:90px;max-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad-slot--rectangle{max-width:300px}
+.ad-slot--rectangle .ad-slot__inner{height:250px;min-height:250px;max-height:250px}
+.ad-slot--inarticle{max-width:728px}
+.ad-slot--inarticle .ad-slot__inner{height:300px;min-height:300px;max-height:300px}
+.ad-slot .adsbygoogle{width:100%}
+@media(max-width:760px){
+ .ad-slot{max-width:320px}
+ .ad-slot__inner{height:100px;min-height:100px;max-height:100px}
+ .ad-slot--rectangle{max-width:300px}
+ .ad-slot--rectangle .ad-slot__inner{height:250px;min-height:250px;max-height:250px}
+ .ad-slot--inarticle{max-width:100%}
+ .ad-slot--inarticle .ad-slot__inner{height:300px;min-height:300px;max-height:300px}
+}
+/* P0 CMP: overlay only, never an in-flow banner or body margin/padding
+   reserve. This site-owned wrapper is unused in base; Google Privacy &
+   messaging must be configured as an overlay/dialog and pass hero-Y
+   delta 0px on first visit / accept / reject / second visit. Do not
+   override Google's injected CMP selectors here. */
+.cmp-overlay{position:fixed;left:0;right:0;bottom:0;z-index:1000}
+/* P1/P2 defensive: stable scrollbar gutter, images keep their box before
+   load (width/height attributes already present; aspect-ratio is a second
+   guard), privacy analytics status text is JS-filled so reserve its line. */
+html{scrollbar-gutter:stable}
+img{max-width:100%;height:auto}
+.rs-home-img img,.rs-cover img{aspect-ratio:600/849}
+.previews img{aspect-ratio:794/1123}
+#mtd-optout-status{display:block;min-height:1.5em;margin-top:6px}
+/* Directory rows are display:block at <=860px, which overrides the UA
+   [hidden] rule; without this, JS-filtered rows stay visible on mobile. */
+@media(max-width:860px){table.dir tr[hidden]{display:none}}
+@media(max-width:720px){
+ /* P1: count text is server-rendered identical to directory.js output;
+    reserve two lines so filter changes do not move the table. */
+ .count{min-height:3.2em}
+ /* P2: exact 56px mobile header, JS menu layout only (no-JS nav wraps
+    in flow and must not be clipped). Gate on 320px / 130% text screenshots:
+    if the logo ellipsis shows at 360px/100%, drop these three rules. */
+ .js header.site .wrap{height:56px;min-height:56px}
+ .js .logo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .js .navtoggle{flex:0 0 auto}
+}

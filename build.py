@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Build the static MTD software directory into ./dist. No dependencies beyond Python 3."""
-import json, re, html, shutil, os, datetime, sys
+import json, re, html, shutil, os, datetime, sys, hashlib
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+# CLS P1: version the stylesheet by content hash so new HTML never pairs
+# with a cached old stylesheet (and vice versa) during the ad rollout.
+STYLE_V = hashlib.sha256(open(f'{ROOT}/src/style.css', 'rb').read()).hexdigest()[:10]
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from seo_width import fit_title, fit_desc, title_ok, choose_title, repeated_words, title_words
 DIST = os.path.join(ROOT, 'dist')
@@ -437,7 +440,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/style.css">{ld}{analytics_tag()}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={STYLE_V}">{ld}{analytics_tag()}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
@@ -821,8 +824,8 @@ def home():
 <label class="pcf"><input type="checkbox" id="pcf" checked> Show price-checked first</label>
 <select id="aud" aria-label="Who will use it"><option value="">For anyone</option><option value="i">For individuals</option><option value="a">For agents/accountants</option></select>
 </form>
-<p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} HMRC-recognised products, of which {N_PRICE_CHECKED} are price-checked. Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out.</p>
-<p class="legend"><span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
+<p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} of {n} HMRC-recognised products shown. {N_PRICE_CHECKED} of {n} are price-checked</p>
+<p class="legend">Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out. <span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
 <div class="tablewrap"><table class="dir" id="dir"><thead><tr>
 <th data-k="name"><button>Software</button></th><th data-k="price"><button>Price (from)</button></th><th data-k="free"><button>Free version</button></th>
 <th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis"><button>CIS on tax return</button></th><th data-k="joint"><button>Joint property</button></th>
@@ -872,7 +875,7 @@ def ready_home_block():
 <ul class="rs-ticks">{''.join(f'<li>{E(x)}</li>' for x in pts)}</ul>
 <p class="rs-buy"><span class="rs-price"><b>£69</b> one-off</span> {rs_button('rs-btn big')} <a class="rs-link" href="/mtd-ready-system/">See what's inside</a></p>
 <p class="rs-small">{RS_NOTE}</p></div>
-<a class="rs-home-img" href="/mtd-ready-system/" tabindex="-1" aria-hidden="true">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide', eager=True)}</a></div></section>"""
+<a class="rs-home-img" href="/mtd-ready-system/" tabindex="-1" aria-hidden="true">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide')}</a></div></section>"""
 
 RS_WHY = [
     ('One clear plan instead of scattered rules', 'Your start date, sign-up, software choice and record-keeping set out in order, so you do each step once.'),
