@@ -392,6 +392,54 @@ def analytics_tag():
             f'data-mtd-site="{E(ANALYTICS["site_id"])}" data-mtd-opts="{E(json.dumps(opts))}" '
             f'data-mtd-aff="{E(json.dumps(affiliate_host_map(), separators=(",", ":")))}"></script>')
 
+# Conservative AdSense (Dan 21 Dec 2026): publisher script in <head> on slot-eligible
+# pages only; manual reserved slots render only when Dan supplies numeric slot IDs.
+# No Auto Ads code is added by the site; Auto Ads/anchor/vignette stay off in account.
+_ADCFG_PATH = f'{ROOT}/config/adsense.json'
+ADSENSE = json.load(open(_ADCFG_PATH)) if os.path.exists(_ADCFG_PATH) else {}
+ADSENSE_PUBLISHER = str(ADSENSE.get('publisher_id') or '').strip()
+ADSENSE_ON = bool(ADSENSE.get('enabled') and ADSENSE_PUBLISHER)
+
+def adsense_eligible(path, noindex=False):
+    if not ADSENSE_ON or noindex: return False
+    if path in ('/', '/do-i-need-mtd/'): return True
+    return bool(re.match(r'^/(guides|founders-blog|software)/[^/]+/$', path or ''))
+
+def adsense_head_tag(path, noindex=False):
+    if not adsense_eligible(path, noindex): return ''
+    return (f'\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+            f'?client={E(ADSENSE_PUBLISHER)}" crossorigin="anonymous"></script>')
+
+def ad_slot(name, variant='leaderboard'):
+    slot_id = str((ADSENSE.get('slots') or {}).get(name) or '').strip()
+    if not ADSENSE_ON or not slot_id:
+        return f'<!-- AdSense slot disabled (no slot ID yet): {E(name)} -->'
+    return (f'<aside class="ad-slot ad-slot--{E(variant)}" data-ad-placement="{E(name)}" aria-label="Advertisement">'
+            '<span class="ad-slot__label">Advertisement</span><div class="ad-slot__inner">'
+            f'<ins class="adsbygoogle" style="display:block" data-ad-client="{E(ADSENSE_PUBLISHER)}" '
+            f'data-ad-slot="{E(slot_id)}" data-ad-format="auto" data-full-width-responsive="true"></ins>'
+            '</div></aside>'
+            '<script>(window.adsbygoogle=window.adsbygoogle||[]).push({});</script>')
+
+def insert_article_ads(body, prefix, long_form=True):
+    parts = re.split(r'(?=<h2[\s>])', body)
+    if long_form and len(parts) >= 6:
+        parts.insert(5, ad_slot(f'{prefix}-inarticle-2', 'inarticle'))
+        parts.insert(3, ad_slot(f'{prefix}-inarticle-1', 'inarticle'))
+    elif len(parts) >= 3:
+        parts.insert(2, ad_slot(f'{prefix}-inarticle-1' if prefix == 'mtd-guide' else f'{prefix}-inarticle', 'inarticle'))
+    return ''.join(parts)
+
+def adsense_privacy():
+    if not ADSENSE_ON: return ''
+    return ('<h2>Advertising</h2><p>Some pages show adverts from Google AdSense, labelled '
+            '\u201cAdvertisement\u201d. Google and its partners may use cookies or similar '
+            'identifiers to serve and measure adverts, including personalised advertising '
+            'where you have consented through the consent message shown on this site. You '
+            'can change your choices in that consent message and in Google\u2019s ad settings. '
+            'Adverts are separate from Featured products and affiliate links, which are '
+            'explained in our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>')
+
 VERIFY = {k: (v or '').strip() for k, v in json.load(open(f'{ROOT}/config/verification.json')).items() if not k.startswith('_')}
 def affiliate_host_map():
     """host (no www.) -> programme slug, from the affiliate URLs in config/affiliates.json.
@@ -440,7 +488,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/style.css?v={STYLE_V}">{ld}{analytics_tag()}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={STYLE_V}">{ld}{analytics_tag()}{adsense_head_tag(path, noindex)}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
@@ -807,6 +855,7 @@ def home():
 <section class="featured" aria-labelledby="featured-h"><h3 id="featured-h">Featured MTD software</h3>
 <p class="featured-note">{len(FEATURED)} HMRC-recognised products. Prices on these cards were checked on each provider's own website.</p>
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
+{ad_slot('mtd-home-after-featured')}
 <h3 id="rest-h" class="rest-h">Best of the rest</h3>
 <p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. The remaining {N_NOT_YET_CHECKED} products have not had a price check yet. Filter, sort or search the whole list.</p>
 <form class="filters" role="search" onsubmit="return false">
@@ -851,6 +900,7 @@ def home():
 </div></section>
 <section class="faq-home card"><h2>Common questions</h2>{faq_html(qas)}</section>
 </div>
+<div class="wrap">{ad_slot('mtd-home-before-signup')}</div>
 {signup_block('home')}
 <div class="wrap"><section class="founders-home" aria-labelledby="founders-home-h"><div class="founders-home-head"><p class="eyebrow founders-eyebrow">From the founder</p><h2 id="founders-home-h">Founders Blog</h2><p>Notes from {E(OPERATOR)} on building {E(NAME)}, checking the facts and making Making Tax Digital easier to understand.</p></div><div class="founders-posts">{founders_posts}</div><p class="founders-cta"><a class="btn big founders-btn" href="/founders-blog/">Read the Founders Blog</a></p></section></div>
 <script src="/assets/directory.js" defer></script>
@@ -1231,6 +1281,7 @@ def product_page(p):
 <h2>Price</h2>{price_block}{('<p class="disclose">HMRC lists a free version of this product. See <a href="/guides/free-mtd-software/">free MTD software: what is really free, and the catches</a>.</p>') if p['free_version'] == 'yes' else ''}
 <h2>Who {E(p['name'])} suits</h2>
 <p>{E(p['name'])} is {tlist}, {E(who_bit)}. {' '.join(suits) or 'Check the provider site for who it is aimed at.'}</p>
+{ad_slot('mtd-product-below-summary', 'inarticle') if p['slug'] in INDEXABLE else ''}
 <h2>What {E(p['name'])} can put on your tax return</h2>
 <p>For {E(p['name'])}, HMRC lists {len(ready)} of {len(tr)} other income and tax-return items as ready now{f", {len(dev)} in development" if dev else ""}{f" and {len(no)} not included" if no else ""}.{' "In development" means the provider has told HMRC it will build it in time for the 2026 to 2027 tax return.' if dev else ''}</p>
 <div class="tablewrap"><table><thead><tr><th>Item</th><th>Status (HMRC)</th></tr></thead><tbody>{tr_rows}</tbody></table></div>
@@ -1241,6 +1292,7 @@ def product_page(p):
 <li><a href="https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax" rel="noopener">Sign up for Making Tax Digital for Income Tax</a> on GOV.UK, if you haven't already. You can sign up before or after you set up {E(p['name'])}.</li>
 <li>If {E(p['name'])} suits you, set it up on the provider's website, then <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/get-your-software-ready" rel="noopener">authorise it with HMRC</a>.</li>
 <li>Note the quarterly update dates you'll need to meet with {E(p['name'])} on our <a href="/mtd-deadlines/">MTD deadlines page</a>.</li></ol>
+{ad_slot('mtd-product-end', 'rectangle') if p['slug'] in INDEXABLE else ''}
 {signup_block('inline')}
 </div>
 <aside><div class="card"><p class="aside-name">{E(p['name'])}</p><p>{price_html(p)}</p>{cta}<p>{cta_note}</p>
@@ -1426,6 +1478,7 @@ def guide():
 <noscript><p class="note">This checker needs JavaScript. You can use the tables below, or <a href="https://www.tax.service.gov.uk/guidance/check-if-you-need-to-use-making-tax-digital-for-income-tax">HMRC's own checker</a>.</p></noscript>
 </section>
 <script src="/assets/mtd-checker.js" defer></script>
+{ad_slot('mtd-tool-below-result')}
 <h2>Who needs to use it</h2>
 <p>According to HMRC, you need to use Making Tax Digital for Income Tax if <strong>all</strong> of these apply:</p>
 <ul><li>you're a sole trader or a landlord registered for Self Assessment</li><li>you get income from self-employment or property, or both</li><li>your qualifying income is over the threshold for the relevant tax year</li></ul>
@@ -1804,7 +1857,8 @@ def guide_pages():
         out += f'''<article class="wrap" style="max-width:980px"><p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › {E(g["short"])}</p>
 <h1>{E(g["title"])}</h1>
 <p class="byline">By <a href="/about/">{E(OPERATOR)}</a> · Facts checked {E(nice_date(g["checked"]))}</p>
-{g["html"]}
+{insert_article_ads(g["html"], 'mtd-guide', long_form=True)}
+{ad_slot('mtd-guide-end', 'rectangle')}
 {faqs}
 <p class="note-footer">This page gives general information about the options available. It is not tax, legal or financial advice, and we don't tell you which option to choose. Prices and plans change, so check the provider's own website. See our <a href="/affiliate-disclosure/">affiliate disclosure</a> and <a href="/methodology/">how we check</a>.</p>
 </article>'''
@@ -1971,7 +2025,8 @@ def blog_pages():
 <p class="breadcrumb"><a href="/">Home</a> › <a href="/founders-blog/">Founders Blog</a> › {E(p["title"])}</p>
 <h1>{E(p["title"])}</h1>
 <p class="byline">{E(nice_date(p["date"]))} · {E(p["author"])}</p>
-<div class="post-body">{p["html"]}</div>
+<div class="post-body">{insert_article_ads(p["html"], 'mtd-blog', long_form=False)}</div>
+{ad_slot('mtd-blog-end', 'rectangle')}
 <p class="note-footer">This site gives general information, not personal tax advice. <a href="/about/">About {E(OPERATOR)}</a>.</p>
 </article>'''
         out += foot(); write(p['path'], out)
@@ -2115,6 +2170,7 @@ def other_pages():
 <p>Pages that contain affiliate links carry an affiliate disclosure at the top and at the bottom of the page. Affiliate links also use <code>rel="sponsored nofollow"</code> for search engines. Other buttons go straight to the provider's official website as listed by HMRC, and we earn nothing from them. Our <a href="/methodology/">methodology page</a> explains how every fact on the site is checked.</p>
 <h2>Accountants</h2>
 <p>We do not refer you to an accountant for a fee. If we ever do, we will label that on the page where it appears.</p>
+{('<h2>Advertising</h2><p>Some pages show adverts from Google AdSense, labelled \u201cAdvertisement\u201d. Adverts are not Featured products, affiliate links or recommendations, and advertisers do not change our prices, facts, ordering or whether a product is listed. See our <a href="/privacy/">privacy information</a> for cookies and consent choices.</p>') if ADSENSE_ON else ''}
 <h2>Questions</h2>
 <p>If anything on this page is unclear, or you think a link is not labelled properly, email {contact_html()} and we will look at it.</p>''', [('Home', '/'), ('Affiliate disclosure', '/affiliate-disclosure/')])
     simple('/privacy/', 'Privacy information for this site', 'How MTD Software Compare handles your data: cookies and analytics, the optional email sign-up, and how to contact us about your privacy.', '''
@@ -2151,7 +2207,7 @@ def privacy_body():
           + (f'<p>Please contact us by email. We reply to all privacy requests by email.</p>' if not SITE.get('postal_address') else f'<p>{E(SITE["postal_address"])}</p>'))
     if not ANALYTICS_ON:
         return ("<h2>Cookies and visitor statistics</h2><p>This site doesn't use cookies, analytics or tracking at the moment. "
-                "If that changes, we'll update this page first.</p>" + email_privacy() + "<h2>Other websites</h2><p>When you click through to a software provider, their own privacy policy applies.</p>"
+                "If that changes, we'll update this page first.</p>" + adsense_privacy() + email_privacy() + "<h2>Other websites</h2><p>When you click through to a software provider, their own privacy policy applies.</p>"
                 "<h2>Your rights and contact</h2><p>You can ask us for a copy of your data, or to correct or delete it, and you can complain to the <a href=\"https://ico.org.uk/make-a-complaint/\" rel=\"noopener\">Information Commissioner's Office</a>.</p>" + op)
     prov = {'goatcounter': ('GoatCounter', 'https://www.goatcounter.com/help/privacy')}.get(ANALYTICS['provider'], (ANALYTICS['provider'], ''))
     pl = f'<a href="{prov[1]}" rel="noopener">{prov[0]}</a>' if prov[1] else E(prov[0])
@@ -2173,7 +2229,7 @@ def privacy_body():
 <p>Our lawful basis is legitimate interests: understanding how the site is used so we can improve it. You can object at any time:</p>
 <p><button type="button" class="btn ghost" id="mtd-optout">Turn off analytics for this browser</button> <span id="mtd-optout-status" class="disclose"></span></p>
 <p class="disclose">We also don't count visits if your browser sends a "Do Not Track" or "Global Privacy Control" signal.</p>
-""" + email_privacy() + f"""<h2>Other websites</h2><p>When you click through to a software provider, their own privacy policy applies. If a link is an affiliate link, the provider may use its own cookies to record that you came from us. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
+""" + adsense_privacy() + email_privacy() + f"""<h2>Other websites</h2><p>When you click through to a software provider, their own privacy policy applies. If a link is an affiliate link, the provider may use its own cookies to record that you came from us. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
 <h2>Your rights and contact</h2><p>You can ask us for a copy of your data, or to correct or delete it, and you can complain to the <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">Information Commissioner's Office</a>.</p>""" + op
 
 # Named crawlers get their own group (robots.txt uses the most specific matching
@@ -2314,6 +2370,8 @@ def seo_files():
     write('/sitemap.xml', sm)
     write('/robots.txt', robots_txt())
     write('/llms.txt', llms_txt())
+    if ADSENSE_ON:
+        write('/ads.txt', f"google.com, {ADSENSE_PUBLISHER.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n")
     indexnow = json.load(open(f'{ROOT}/config/indexnow.json')) if os.path.exists(f'{ROOT}/config/indexnow.json') else {}
     key = (indexnow.get('key') or '').strip()
     if key:

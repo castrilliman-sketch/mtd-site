@@ -1,3 +1,11 @@
+/* Conservative AdSense reserved slots: labelled, >=48px from Featured/affiliate/Stripe/form CTAs. No sticky/anchor/hero/header/table/card ads. */
+.ad-slot{margin:48px auto;max-width:970px;padding:0;text-align:center;clear:both}
+.ad-slot__label{display:block;margin:0 0 8px;color:#3f5a4d;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.ad-slot__inner{min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad-slot--rectangle .ad-slot__inner,.ad-slot--inarticle .ad-slot__inner{min-height:250px}
+.ad-slot .adsbygoogle{width:100%}
+@media(max-width:760px){.ad-slot__inner{min-height:100px}.ad-slot--rectangle .ad-slot__inner,.ad-slot--inarticle .ad-slot__inner{min-height:250px}}
+
 :root{--ink:#12241d;--muted:#52635a;--line:#d9e2dc;--bg:#f7f7f2;--card:#fff;--brand:#065f46;--brand-d:#022c22;--forest:#022c22;--emerald:#065f46;--accent:#d4af37;--gold:#d4af37;--gold-light:#f6d365;--gold-dark:#8a6a22;--warn:#fff8e6;--info:#eef6f1;--no:#5f6f66;--dev:#8a5300;--radius:10px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
