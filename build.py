@@ -916,7 +916,8 @@ RS_FAQ = [
     ('Do I need it if I already use accounting software?', 'It can still help. The Setup Planner, quarterly and year-end checklists, software planner and special-situations sections work whichever software you use. The workbooks are most useful if you keep records in a spreadsheet.'),
     ('Does it work with Excel and Google Sheets?', 'Yes. Both workbooks come in .xlsx format and open in Excel and Google Sheets.'),
     ('Is this tax advice?', "No. The MTD Ready System gives general information and tools. It isn't tax, legal or financial advice, and it doesn't guarantee that HMRC will accept any submission. Check your own position on GOV.UK or with a qualified adviser."),
-    ('How do I get it?', "You'll be taken straight to your download page after payment."),
+    ('How do I get it?', "You'll be taken straight to your download page after payment. The download link works for 30 days and up to 5 downloads."),
+    ('What are the refund and licence terms?', 'Digital download for your own personal or business use. If it is faulty, not as described, or payment is taken but delivery fails, contact help@mtdsoftwarecompare.co.uk for repair, replacement or a refund as the law requires. Full terms are linked below.'),
     ('Who makes it?', 'MTD Software Compare, run by Daniel Wyatt. Every date and rule is checked against GOV.UK, and we show when it was last checked.'),
 ]
 RS_DESC = 'Plain-English MTD system for sole traders and landlords: records workbooks, setup planner, quarterly and year-end checklists. One-off £69.'
@@ -944,7 +945,7 @@ def ready_pages():
 <p class="rs-sub">The complete setup and records system for sole traders and landlords. Know exactly what to do before you start, keep clean digital records, and send every quarterly update and your year-end tax return with confidence.</p>
 <p class="rs-meta"><b>£69</b> one-off · Instant download · Includes the sole trader and landlord workbook editions</p>
 <p class="rs-actions">{btn}</p>
-<p class="rs-trust">Plain-English, GOV.UK-sourced and checked by Daniel Wyatt. {RS_NOTE}</p></div>
+<p class="rs-trust">Plain-English, GOV.UK-sourced and checked by Daniel Wyatt. {RS_NOTE} <a href="/mtd-ready-system/terms/">Ready System terms, delivery and refunds</a>.</p></div>
 <div class="rs-cover">{rs_img('01-guide-cover', 600, 849, 'Cover of the MTD Ready System guide, 38 pages', eager=True)}</div></div></div></section>
 <div class="wrap rs-page">
 <section><h2>Why people buy it</h2><div class="rs-cards">{''.join(f'<div class="rs-card"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in RS_WHY)}</div></section>
@@ -957,9 +958,24 @@ def ready_pages():
 <p><a class="btn ghost" href="/free-mtd-kit/">Get the free kit instead</a></p></section>
 <section><h2>Common questions</h2>{faq_html(RS_FAQ)}</section>
 <section class="rs-close"><p class="rs-eyebrow">Get the MTD Ready System</p><p class="rs-close-h"><b>£69</b> one-off. Every edition included.</p>
-<p class="rs-actions">{btn}</p><p class="rs-small">{RS_NOTE} HMRC does not endorse this product or any software.</p></section>
+<p class="rs-actions">{btn}</p><p class="rs-small">{RS_NOTE} HMRC does not endorse this product or any software. <a href="/mtd-ready-system/terms/">Terms, delivery and refunds</a>.</p></section>
 </div>"""
     out += foot(); write('/mtd-ready-system/', out)
+
+    # Terms page: Dan-approved draft structure; bracketed Dan-only defaults must be confirmed before push/sales.
+    terms_title = 'MTD Ready System terms, delivery, licence and refunds'
+    out = head(terms_title, 'MTD Ready System price, digital delivery, licence, cancellation and refund terms.', '/mtd-ready-system/terms/', [crumb_ld([('Home', '/'), ('MTD Ready System', '/mtd-ready-system/'), ('Terms', '/mtd-ready-system/terms/')])])
+    out += """<div class="wrap rs-page"><p class="rs-eyebrow">MTD Ready System</p><h1>Terms, delivery and refunds</h1>
+<p><b>Last updated: 21 December 2026.</b></p>
+<section><h2>Seller and contact</h2><p>The MTD Ready System is sold by Daniel Wyatt trading as MTD Software Compare, c/o 4 Beaulieu Close, London SE5 8BA. Contact: <a href="mailto:help@mtdsoftwarecompare.co.uk">help@mtdsoftwarecompare.co.uk</a>.</p></section>
+<section><h2>Price and what you get</h2><p>£69 one-off in pounds sterling. The seller is not VAT-registered, so no VAT is added. This is a digital download only; nothing is posted. It contains the guide PDF, sole-trader workbook (.xlsx), landlord workbook (.xlsx), deadline wall planner PDF, deadline calendar (.ics) and README.</p><p>It gives general information and record-keeping tools. It is not tax, legal or financial advice, is not HMRC-recognised software, cannot send anything to HMRC, and is not endorsed by HMRC.</p></section>
+<section><h2>Delivery</h2><p>After Stripe confirms payment, you are redirected to a download page. The ZIP download link works for 30 days and up to 5 downloads. Please save your own copy safely. If payment succeeds but the download fails, email help@mtdsoftwarecompare.co.uk with your Stripe receipt and we will restore access or refund you if we cannot supply the product.</p></section>
+<section><h2>Licence</h2><p>You may use the files for your own personal or business records. This licence is for one purchaser only; no resale, sharing, uploading or supplying copies to clients. Copyright remains with the seller.</p></section>
+<section><h2>Cancellation and refunds</h2><p>By buying and asking for immediate download, you acknowledge that digital content is supplied immediately and your cancellation right may be lost once downloading begins, subject to your legal rights.</p><p>If the product is faulty, not as described, not fit for its described purpose, charged twice, or payment is taken but delivery cannot be supplied, contact help@mtdsoftwarecompare.co.uk. We will repair, replace or refund as the law requires. There is no change-of-mind refund after download begins, apart from legal rights or any goodwill refund we agree in writing. Refunds go to the original payment method. After a refund, download access may be revoked and you must delete your copies.</p></section>
+<section><h2>Updates</h2><p>Corrections and updates are included until 6 April 2027. The version and checked date are shown in the product. Tax rules can change, so always check GOV.UK or your software provider before filing. We do not guarantee any HMRC outcome.</p></section>
+<section><h2>Liability</h2><p>Nothing in these terms limits liability that cannot legally be limited. You remain responsible for your software choice, records and tax filings.</p></section>
+<p><a href="/mtd-ready-system/">Back to the MTD Ready System</a></p></div>"""
+    out += foot(); write('/mtd-ready-system/terms/', out)
 
     # Thank-you page (Stripe redirects here after payment, with ?session_id=...). It asks the separate delivery endpoint for the zip.
     # noindex, not in the sitemap or llms.txt, not linked from the site. The zip itself is NOT in this repo or on this site.
@@ -2238,6 +2254,7 @@ def llms_txt():
         item('Making Tax Digital deadlines for 2026 to 2027', '/mtd-deadlines/', 'Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.'),
         item('Making Tax Digital guides', '/guides/', "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites."),
         item('MTD Ready System', '/mtd-ready-system/', 'Our own premium product (one-off £69): a plain-English MTD setup and records system for sole traders and landlords, with records workbooks, a setup planner, quarterly and year-end checklists and a software decision planner.'),
+        item('MTD Ready System terms', '/mtd-ready-system/terms/', 'Price, digital delivery, licence, cancellation and refund terms for the MTD Ready System.'),
     ]
     for g in GUIDES:
         lines.append(item(g['title'], g['path'], g['description']))
@@ -2288,7 +2305,7 @@ def seo_files():
     template_updated = '2026-12-17'
     def lastmod(lm):
         return max(d for d in (_iso_date(lm), template_updated) if d) or data_date
-    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
+    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-21'), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g.get('modified') or g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g.get('modified') or g['checked']) for g in GUIDES]
