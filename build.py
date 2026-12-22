@@ -475,9 +475,13 @@ NAV_JS = ("(function(){var b=document.querySelector('.navtoggle'),n=document.get
  "document.addEventListener('click',function(e){if(n.classList.contains('open')&&!n.contains(e.target)&&!b.contains(e.target))set(false)});"
  "window.addEventListener('resize',function(){if(window.innerWidth>720)set(false)})})();")
 
-def head(title, desc, path, jsonld=(), noindex=False, og_type='website'):
+def head(title, desc, path, jsonld=(), noindex=False, og_type='website', exact_meta=False):
     canon = BASE + path
-    title, desc = fit_title(title), fit_desc(desc)
+    # exact_meta is an owner-approved bypass for a page whose supplied meta
+    # title/description must render verbatim even if over SERP width caps.
+    # It is opt-in per guide (see guide_pages); every other page is fitted.
+    if not exact_meta:
+        title, desc = fit_title(title), fit_desc(desc)
     blocks = [organization_ld(), *jsonld]
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in blocks)
     impact_tag = "\n<meta name='impact-site-verification' value='006f442b-a3b0-4001-8b3f-94825c7eb359'>" if path == '/' else ''
@@ -1855,13 +1859,19 @@ def guide_pages():
                'mainEntityOfPage': {'@type': 'WebPage', '@id': BASE + g['path']}, 'url': BASE + g['path']}
         ld = [art, crumb_ld(crumbs)] + ([faq_ld(g['qas'])] if g['qas'] else [])
         raw_title = g.get('meta_title') or g['short']
-        unmtd = re.sub(r'\bMTD\b', 'Making Tax Digital', raw_title)
-        out = head(choose_title([
-            raw_title,
-            unmtd,
-            f"{unmtd} | {NAME}",
-            f"{raw_title} | {NAME}",
-        ]), g.get('meta_description') or g['description'], g['path'], ld, og_type='article')
+        if g.get('exact_meta'):
+            # Owner supplied this meta title/description verbatim; do not let
+            # choose_title/fit_* shorten or reword them.
+            out = head(raw_title, g.get('meta_description') or g['description'],
+                       g['path'], ld, og_type='article', exact_meta=True)
+        else:
+            unmtd = re.sub(r'\bMTD\b', 'Making Tax Digital', raw_title)
+            out = head(choose_title([
+                raw_title,
+                unmtd,
+                f"{unmtd} | {NAME}",
+                f"{raw_title} | {NAME}",
+            ]), g.get('meta_description') or g['description'], g['path'], ld, og_type='article')
         faqs = ('<h2>Quick answers</h2>' + faq_html(g['qas'])) if g['qas'] else ''
         out += f'''<article class="wrap" style="max-width:980px"><p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › {E(g["short"])}</p>
 <h1>{E(g["title"])}</h1>

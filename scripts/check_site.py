@@ -46,6 +46,15 @@ STOP = {
 
 bad = 0; faqs = 0
 title_map = {}
+# Owner-approved exact meta, rendered verbatim by build.py's exact_meta bypass.
+# Exempt only this exact path/title/description triple from SERP width/length
+# caps; any change to the wording is checked normally again.
+EXACT_META = {
+    '/guides/hmrc-mtd-letter-april-2027-what-to-do/': (
+        'HMRC Says I Need MTD Software From April 2027: What To Do Next',
+        'Just received an HMRC letter or Self Assessment banner about Making Tax Digital for April 2027? Here is the plain-English checklist of what to do—and what not to waste money on.',
+    ),
+}
 personal = re.compile(r'danwyatt398|dthomas838485|@gmail\.com|@icloud\.com', re.I)
 seen_favicon_files = False
 
@@ -95,10 +104,11 @@ for p in paths:
     if not desc:
         desc = attr(h, r'<meta\s+content="(.*?)"\s+name="description"')
     tw, dw = title_px(title), desc_px(desc)
-    if tw > TITLE_MAX_PX:
+    exact_meta = EXACT_META.get(p) == (title, desc)
+    if tw > TITLE_MAX_PX and not exact_meta:
         print(f'TITLE TOO WIDE {tw:.0f}px>{TITLE_MAX_PX} {p} {title}')
         bad += 1
-    if len(title) > TITLE_MAX_CHARS:
+    if len(title) > TITLE_MAX_CHARS and not exact_meta:
         print(f'TITLE TOO LONG {len(title)}>{TITLE_MAX_CHARS} {p} {title}')
         bad += 1
     reps = repeated_words(title)
@@ -108,10 +118,10 @@ for p in paths:
     if title and len(title) < TITLE_MIN_CHARS:
         print(f'TITLE SHORT {len(title)}<{TITLE_MIN_CHARS} {p} {title}')
     title_map.setdefault(title.lower(), []).append((p, title))
-    if dw > DESC_MAX_PX:
+    if dw > DESC_MAX_PX and not exact_meta:
         print(f'DESC TOO WIDE {dw:.0f}px>{DESC_MAX_PX} {p} {desc[:140]}')
         bad += 1
-    if len(desc) > DESC_MAX_CHARS:
+    if len(desc) > DESC_MAX_CHARS and not exact_meta:
         print(f'DESC TOO LONG {len(desc)}>{DESC_MAX_CHARS} {p} {desc[:140]}')
         bad += 1
     if 'og:image' not in h:
