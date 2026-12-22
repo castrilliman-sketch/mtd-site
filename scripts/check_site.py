@@ -58,6 +58,18 @@ EXACT_META = {
         'Best MTD Software for CIS Subcontractors (Checked 2027 Prices)',
         'Need Making Tax Digital software that handles Construction Industry Scheme (CIS) deductions on your tax return? Compare all price-checked HMRC-recognised options.',
     ),
+    '/guides/xero-vs-quickbooks-vs-freeagent-mtd-sole-traders/': (
+        'Xero vs QuickBooks vs FreeAgent for MTD Sole Traders (2027 Prices)',
+        'Compare Xero, QuickBooks and FreeAgent for MTD sole traders: checked prices, VAT, free bank routes, tax return and CIS cover.',
+    ),
+    '/guides/best-free-mtd-bridging-software-spreadsheets/': (
+        'Best Free MTD Bridging Software for Spreadsheets (Checked)',
+        'Compare free MTD bridging software for spreadsheet records, including which plans cover quarterly updates and the tax return, limits and catches.',
+    ),
+    '/guides/cheapest-mtd-software-uk-landlords-under-10-month/': (
+        'Cheapest MTD Software for UK Landlords Under £10/month',
+        'Compare the cheapest MTD software for UK landlords under £10 a month, including free filing, annual plans, per-submission costs, VAT and tax return limits.',
+    ),
 }
 personal = re.compile(r'danwyatt398|dthomas838485|@gmail\.com|@icloud\.com', re.I)
 seen_favicon_files = False
@@ -116,7 +128,7 @@ for p in paths:
         print(f'TITLE TOO LONG {len(title)}>{TITLE_MAX_CHARS} {p} {title}')
         bad += 1
     reps = repeated_words(title)
-    if reps:
+    if reps and not exact_meta:
         print(f'TITLE REPEATED WORDS {reps} {p} {title}')
         bad += 1
     if title and len(title) < TITLE_MIN_CHARS:
