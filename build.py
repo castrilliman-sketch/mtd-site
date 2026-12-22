@@ -340,7 +340,7 @@ def finder_payload():
             'creates_records': p['creates_records'], 'uk_property': p['uk_property'],
             'sole_trader': p['sole_trader'], 'href': href, 'rel': rel, 'aff': aff,
             'featured': p['featured'],
-            'paid': p['paid_placement'],
+            'paid': p['paid_placement'], 'tax_return': bool(p['tax_return']),
             'free_variant': is_free_variant(p),
         })
     return json.dumps({
@@ -852,10 +852,11 @@ def home():
 </ol>
 <noscript><p class="disclose">To shortlist products, use the filters in the full list below.</p></noscript>
 </form>
-<div id="matches" class="matches" hidden>
-<h2 class="matches-h">Matches what you picked</h2>
+<div id="matches" class="matches" hidden aria-live="polite">
+<h2 class="matches-h">Your top 3 matches</h2>
 <p class="matches-note"></p>
-<div class="pcards"></div>
+<div class="pcards matches-cards"></div>
+<p class="matches-disclose"><strong>Featured and affiliate disclosure:</strong> Featured products are labelled and shown first. Some buttons are affiliate links — if you sign up or buy through one, we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
