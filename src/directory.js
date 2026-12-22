@@ -36,7 +36,7 @@
   th.querySelector('button').addEventListener('click',function(){
    userSort=true;
    var k=th.getAttribute('data-k');sd=(sk===k&&th.getAttribute('aria-sort')==='ascending')?-1:1;sk=k;
-   [].slice.call(t.tHead.querySelectorAll('th')).forEach(function(h){h.removeAttribute('aria-sort')});
+   [].slice.call(t.tHead.querySelectorAll('th')).forEach(function(h){h.setAttribute('aria-sort','none')});
    th.setAttribute('aria-sort',sd===1?'ascending':'descending');
    resort();
   });

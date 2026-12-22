@@ -7,6 +7,8 @@
      start:<preset>:<page>                              Start-here button
      filter:<f1+f2|none>[:search]:<page>                filter state, debounced
      time:<seconds>:<page>                              engaged seconds since last report (sent when tab hidden/closed)
+     out:buy:mtd-ready-system:<page>                   Ready System £69 Buy click
+     buy-complete:mtd-ready-system                     Ready thank-you page reached (no session/personal data)
      signup:<role|none>:<page>                          email sign-up form sent (fired by signup.js via window.mtdTrack; never name/email) */
 (function(){
  var s=document.currentScript||document.querySelector('script[data-mtd-provider]');if(!s)return;
@@ -44,10 +46,11 @@
        rel=(a.getAttribute('rel')||'').toLowerCase().split(/\s+/),sponsored=rel.indexOf('sponsored')!==-1,
        // affiliate = data-aff=1, or rel sponsored unless it is a paid Featured link (sponsored, data-aff=0)
        isAff=da==='1'||(sponsored&&da!=='0'&&(rel.indexOf('nofollow')!==-1||da===null)),
-       kind=isAff?'aff':(slug?'site':'link');
+       kind=slug==='mtd-ready-system'?'buy':(isAff?'aff':(slug?'site':'link'));
    if(isAff&&!slug)slug=AFFMAP[host]||host;
    send('out:'+kind+':'+(slug||u.host.replace(/^www\./,''))+':'+page,(kind==='link'?'Outbound link to ':'Visit-site click: ')+(slug||u.host)+(kind==='aff'?' (affiliate)':''))}
-  document.addEventListener('click',onClick,true);document.addEventListener('auxclick',function(e){if(e.button===1)onClick(e)},true);
+  if(page==='/thank-you/mtd-ready-system/')send('buy-complete:mtd-ready-system','Ready System thank-you page reached');
+ document.addEventListener('click',onClick,true);document.addEventListener('auxclick',function(e){if(e.button===1)onClick(e)},true);
  }
  // Start-here buttons
  if(O.track_start_here!==false){[].slice.call(document.querySelectorAll('[data-preset]')).forEach(function(c){c.addEventListener('click',function(){

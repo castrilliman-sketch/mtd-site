@@ -652,3 +652,5 @@ img{max-width:100%;height:auto}
  .rs-sticky[hidden]{display:none}.rs-sticky b{font-family:Georgia,serif;font-size:1.7rem;color:#f6d365}.rs-sticky span{display:block;font-size:.82rem}.rs-sticky .rs-btn{flex:1;min-height:52px;text-align:center;box-sizing:border-box}
  body:has(.rs-sticky:not([hidden])){padding-bottom:86px}
 }
+
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

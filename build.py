@@ -262,6 +262,8 @@ def placement_tags(p, featured=True):
     bits = []
     if featured and p.get('featured'):
         bits.append('<span class="tag f">Featured</span>')
+    if is_free_variant(p):
+        bits.append(f'<span class="tag">Free plan of {E(BY[p["slug"][:-5]]["name"])}</span>')
     if p.get('paid_placement'):
         bits.append('')
     return (' ' + ' '.join(bits)) if bits else ''
@@ -349,6 +351,11 @@ def finder_payload():
     }, ensure_ascii=False)
 
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
+
+def update_note():
+    return (f'<p class="source-note update-note">How our dates work: HMRC list read {nice_date(HMRC_DATE)} · '
+            'Prices checked on provider sites (date on each product page) · Guides checked against GOV.UK '
+            '(date on each guide). We never change a date without rechecking.</p>')
 
 def aff_row_note():
     return '<p class="disclose aff-note">Some Visit buttons are affiliate links. Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">How we make money</a>.</p>'
@@ -800,9 +807,9 @@ def home():
     out += f'''<section class="hero funnel"><div class="wrap">
 <p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>
-<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. Answer three quick questions to find your matches in 30 seconds.</p>
+<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED} are not price-checked yet: {N_PRICE_UNVERIFIED} we couldn't verify and {N_NOT_YET_CHECKED} still to check — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>{N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED} not price-checked yet — never guessed</li><li>Featured products clearly labelled</li></ul>
 {ready_home_strip()}
 <section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
 <a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
@@ -814,11 +821,11 @@ def home():
 <form class="finder" id="finder" action="/#directory" method="get">
 <h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
-<li class="step"><label for="f-who">I am a</label>
+<li class="step"><label for="f-who">I am</label>
 <select id="f-who" name="who">
 <option value="">Anyone</option>
 <option value="landlord">Landlord</option>
-<option value="sole">Self-employed</option>
+<option value="sole">Sole trader</option>
 <option value="both">Both</option>
 </select></li>
 <li class="arrow" aria-hidden="true">→</li>
@@ -848,7 +855,7 @@ def home():
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
-<section class="start-dates" aria-labelledby="start-dates-h"><h2 id="start-dates-h">MTD start dates</h2><div class="date-cards"><div><strong>6 April 2026</strong><span>Qualifying income over £50,000</span></div><div><strong>6 April 2027</strong><span>Qualifying income over £30,000</span></div><div><strong>6 April 2028</strong><span>Qualifying income over £20,000</span></div></div><p class="date-links"><a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">All MTD deadlines</a></p></section>
+<section class="start-dates" aria-labelledby="start-dates-h"><h2 id="start-dates-h">MTD start dates</h2><div class="date-cards"><div><strong>6 April 2026</strong><span>Qualifying income over £50,000</span></div><div><strong>6 April 2027</strong><span>Qualifying income over £30,000 — around 1,077,000 more people (HMRC estimate based on 2024 to 2025 returns)</span></div><div><strong>6 April 2028</strong><span>Qualifying income over £20,000</span></div></div><p class="date-links"><a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">All MTD deadlines</a></p></section>
 <section class="popular-section" aria-labelledby="popular-h"><h2 class="picks-h" id="popular-h">Popular picks</h2><div class="pcards row" id="popular">{popular_html}</div></section>
 </div></section>
 <div class="wrap">
@@ -877,12 +884,13 @@ def home():
 <p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} of {n} HMRC-recognised products shown. {N_PRICE_CHECKED} of {n} are price-checked</p>
 <p class="legend">Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out. <span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
 <div class="tablewrap"><table class="dir" id="dir"><thead><tr>
-<th data-k="name"><button>Software</button></th><th data-k="price"><button>Price (from)</button></th><th data-k="free"><button>Free version</button></th>
-<th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis"><button>CIS on tax return</button></th><th data-k="joint"><button>Joint property</button></th>
-</tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup">Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
-<tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup">Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
-<tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup">Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
-<p class="source-note">Checked against HMRC's software list on {nice_date(HMRC_DATE)}. Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website (verified as of {nice_date(CHECKED)}, or the later date shown on a product's page).</p>
+<th data-k="name" aria-sort="none"><button aria-label="Sort by software name">Software <span aria-hidden="true">↕</span></button></th><th data-k="price" aria-sort="none"><button aria-label="Sort by price">Price (from) <span aria-hidden="true">↕</span></button></th><th data-k="free" aria-sort="none"><button aria-label="Sort by free version">Free version <span aria-hidden="true">↕</span></button></th>
+<th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis" aria-sort="none"><button aria-label="Sort by CIS on tax return">CIS on tax return <span aria-hidden="true">↕</span></button></th><th data-k="joint" aria-sort="none"><button aria-label="Sort by joint property">Joint property <span aria-hidden="true">↕</span></button></th>
+</tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
+<tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
+<tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
+{update_note()}
+<p class="source-note">Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website.</p>
 </section>
 <section class="free-home card"><h2>Free MTD software</h2>
 <p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits.</p>
@@ -1678,7 +1686,7 @@ RS_SOON = _RS_DELIVERY.get('sales_off_note') or 'Available again shortly'
 def rs_button(cls):
     """Buy button, or a neutral note while sales are switched off."""
     if RS_SALES_ON:
-        return f'<a class="{cls}" href="{RS_PAY}" rel="noopener">{RS_BTN}</a>'
+        return f'<a class="{cls}" href="{RS_PAY}" rel="noopener" data-product="mtd-ready-system" data-aff="0" data-cta="ready-buy">{RS_BTN}</a>'
     return f'<span class="rs-soon">{E(RS_SOON)}</span>'
 RS_IMG = '/assets/ready-system'
 RS_DATE = '2026-12-15'
@@ -2095,6 +2103,7 @@ def other_pages():
 <h2>Who checks</h2>
 <p>This site is run by {E(OPERATOR)} in the UK, for UK landlords and sole traders. AI helps gather and organise the details, and {E(OPERATOR)} checks the results before anything is published. <a href="/about/">About {E(OPERATOR)}</a>.</p>
 <h2>Keeping it up to date</h2>
+{update_note()}
 <p>We re-read HMRC's list and re-check prices regularly. If you spot something out of date, {('email ' + contact_html() + ' and we will correct it.') if CONTACT_EMAIL else 'a corrections email is coming soon.'}</p>''',
            [('Home', '/'), ('How we check', '/methodology/')])
     about_person = person_ld()
@@ -2217,6 +2226,7 @@ def privacy_body():
     if ANALYTICS.get('track_start_here', True): ev.append('which "Start here" button you press (for example "I\'m a landlord")')
     if ANALYTICS.get('track_filters', True): ev.append('which comparison filters you switch on. If you type in the search box we only record <em>that</em> a search was used, never what you typed')
     if ANALYTICS.get('track_time_on_page', True): ev.append('roughly how long a page was open and in use (in seconds)')
+    if ANALYTICS.get('track_outbound_clicks', True): ev.append('when you click our own MTD Ready System £69 Buy button, and when the download thank-you page is reached after payment. We record only that the click or arrival happened and which page it came from — never your name, email, payment details or download link')
     if EMAIL_ON and ANALYTICS.get('track_signups', True): ev.append('that the email sign-up form was sent, and which page it was on. Never your email address')
     return f"""<h2>Cookies</h2>
 <p>This site doesn't set cookies and doesn't store anything on your device to measure visits. The only exception is if you use the button below to turn analytics off: your browser then remembers that choice.</p>
