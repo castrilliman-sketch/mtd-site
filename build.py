@@ -807,9 +807,9 @@ def home():
     out += f'''<section class="hero funnel"><div class="wrap">
 <p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>
-<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED} are not price-checked yet: {N_PRICE_UNVERIFIED} we couldn't verify and {N_NOT_YET_CHECKED} still to check — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
+<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>{N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED} not price-checked yet — never guessed</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
 {ready_home_strip()}
 <section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
 <a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
@@ -865,7 +865,7 @@ def home():
 <div class="pcards fcards">{''.join(featured_card(p) for p in FEATURED)}</div></section>
 {ad_slot('mtd-home-after-featured')}
 <h3 id="rest-h" class="rest-h">Best of the rest</h3>
-<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. The remaining {N_NOT_YET_CHECKED} products have not had a price check yet. Filter, sort or search the whole list.</p>
+<p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. Filter, sort or search the whole list.</p>
 <form class="filters" role="search" onsubmit="return false">
 <input type="search" id="q" placeholder="Search by name, e.g. Xero" aria-label="Search software by name">
 <label><input type="checkbox" data-f="free"> Free version</label>
@@ -1674,7 +1674,7 @@ def tok_period_table():
             f'<tbody>{rows}</tbody></table></div>')
 
 # ---------- MTD Ready System (our own paid product) ----------
-RS_PAY = 'https://buy.stripe.com/eVq28s4OO9Us1xA6q90VO08'
+RS_PAY = 'https://buy.stripe.com/00w3cw1Jea6Y4lz5rha3u0v'
 RS_BTN = 'Get the MTD Ready System – £69'
 RS_THANKS = '/thank-you/mtd-ready-system/'
 _RS_DELIVERY = json.load(open(f'{ROOT}/config/delivery.json'))
@@ -2092,7 +2092,7 @@ def other_pages():
 <p class="lead">Our rule is simple: we only show a fact if we can point to where it came from. If we can't confirm something, we say "Unknown" rather than guess.</p>
 <h2>Where the data comes from</h2>
 <ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Checked against HMRC's software list on {nice_date(HMRC_DATE)}: {N_HMRC} HMRC-recognised products (after products removed in config/excluded.json). This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
-<li><strong>Prices:</strong> read by us on each provider's own pricing page. A price is checked, meaning verified on that page, for {N_PRICE_CHECKED} of the {N_HMRC} HMRC-recognised products. We opened the provider site for a further {N_PRICE_UNVERIFIED} and could not verify a price, so those are not counted as price-checked. The other {N_NOT_YET_CHECKED} have not had a price check yet. Each checked product page shows the date and links to the page. We note introductory offers separately from the regular price.</li>
+<li><strong>Prices:</strong> read by us on each provider's own pricing page. A price is checked, meaning verified on that page, for {N_PRICE_CHECKED} of the {N_HMRC} HMRC-recognised products. We opened the provider site for a further {N_PRICE_UNVERIFIED} and could not verify a price, so those are not counted as price-checked. Each checked product page shows the date and links to the page. We note introductory offers separately from the regular price.</li>
 <li><strong>Joint property support:</strong> shown as "Yes" only when the provider's own site says it splits income and expenses between joint owners. HMRC's finder doesn't record this. See <a href="/guides/jointly-owned-property-mtd/">our jointly owned property guide</a>.</li>
 <li><strong>CIS:</strong> "CIS on tax return" is HMRC's status for reporting Construction Industry Scheme deductions on your tax return. It doesn't mean the software files contractor CIS returns.</li>
 <li><strong>Thresholds and dates:</strong> taken directly from GOV.UK and linked wherever they appear.</li></ul>

@@ -1343,6 +1343,51 @@
       "price_from_gbp_year": 0,
       "price_checked": "2026-12-16",
       "joint": "unknown"
+    }    ,
+    "Harthing": {
+      "price_text": "£5.99/month inc VAT (up to 2 properties)",
+      "price_note": "£5.99/month inc VAT for up to 2 properties; £8.99/month for 3–5 properties; £10.99/month for 6 or more properties.",
+      "price_source": "https://harthing.co.uk/",
+      "price_from_gbp_month": 5.99,
+      "price_from_gbp_year": null,
+      "price_checked": "2026-12-22",
+      "joint": "unknown"
+    },
+    "Plot Tax": {
+      "price_text": "Free until first quarterly update; sole trader £69.99/year",
+      "price_note": "Free until the first quarterly update (about 4 months). Sole trader £69.99/year; Business £149.99/year.",
+      "price_source": "https://plottax.com/",
+      "price_from_gbp_month": null,
+      "price_from_gbp_year": 69.99,
+      "price_checked": "2026-12-22",
+      "joint": "unknown"
+    },
+    "SansDrama": {
+      "price_text": "£3.50/month or £35/year base, plus MTD add-on £20/year",
+      "price_note": "Base app £3.50/month or £35/year, plus the MTD add-on at +£20/year for 2026/27 (the site says save £15). The £3.50/month base price is not the full MTD price on its own.",
+      "price_source": "https://www.sansdrama.com/",
+      "price_from_gbp_month": null,
+      "price_from_gbp_year": 55,
+      "price_checked": "2026-12-22",
+      "joint": "unknown"
+    },
+    "Snaptax File": {
+      "price_text": "£6.99/business/month ex VAT",
+      "price_note": "Sole trader/landlord £6.99/business/month ex VAT; VAT plan £14.99/month ex VAT. 30 days free, card required.",
+      "price_source": "https://www.snaptaxfile.com/",
+      "price_from_gbp_month": 6.99,
+      "price_from_gbp_year": null,
+      "price_checked": "2026-12-22",
+      "joint": "unknown"
+    },
+    "Taxfix": {
+      "price_text": "From £4.99/month inc VAT (first 3 months free)",
+      "price_note": "Self-service £4.99/month inc VAT; Assistance £24.99/month; Full Support £39.99/month. First 3 months free on all plans.",
+      "price_source": "https://taxfix.com/en-uk/making-tax-digital/",
+      "price_from_gbp_month": 4.99,
+      "price_from_gbp_year": null,
+      "price_checked": "2026-12-22",
+      "joint": "unknown"
     }
   }
 }
