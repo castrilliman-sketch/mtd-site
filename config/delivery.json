@@ -2,6 +2,6 @@
   "_note": "Base URL of the separate mtd-delivery Vercel project (repo castrilliman-sketch/mtd-delivery). Live production URL, deployed 15 Dec 2026. Change it here only.",
   "base_url": "https://mtd-delivery.vercel.app",
   "_sales_note": "sales_enabled: false hides every Stripe Buy button (shows sales_off_note instead). Set it to true and push to switch buying back on.",
-  "sales_enabled": false,
+  "sales_enabled": true,
   "sales_off_note": "Available again shortly"
 }
