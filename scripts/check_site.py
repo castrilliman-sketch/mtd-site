@@ -54,6 +54,10 @@ EXACT_META = {
         'HMRC Says I Need MTD Software From April 2027: What To Do Next',
         'Just received an HMRC letter or Self Assessment banner about Making Tax Digital for April 2027? Here is the plain-English checklist of what to do—and what not to waste money on.',
     ),
+    '/guides/best-mtd-software-cis-subcontractors/': (
+        'Best MTD Software for CIS Subcontractors (Checked 2027 Prices)',
+        'Need Making Tax Digital software that handles Construction Industry Scheme (CIS) deductions on your tax return? Compare all price-checked HMRC-recognised options.',
+    ),
 }
 personal = re.compile(r'danwyatt398|dthomas838485|@gmail\.com|@icloud\.com', re.I)
 seen_favicon_files = False
