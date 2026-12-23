@@ -6715,22 +6715,22 @@
    "compatible_with": "Microsoft Windows, Mac OS, Linux",
    "language": "English",
    "price_text": "£39/year (Solo); £59/year (Landlord)",
-   "price_note": "First quarterly return free, no card needed. Solo covers one income source; Landlord covers up to three income sources. Annual billing only, no monthly option. The provider's homepage price chart is labelled as including VAT.",
+   "price_note": "First quarterly return free, no card needed. Solo covers one income source; Landlord covers up to three income sources. Annual billing only, no monthly option. The provider's homepage price chart is labelled as including VAT. Through our affiliate link or code MTDSOFTWARECOMPA, landlords get 20% off their first year (provider email 23 Dec 2026); everyone gets their first quarter free.",
    "price_from_gbp_month": null,
    "price_from_gbp_year": 39,
    "price_source": "https://www.quartax.co.uk/",
-   "price_checked": "2026-12-02",
+   "price_checked": "2026-12-23",
    "price_unverifiable": false,
    "joint_property": "unknown",
    "joint_source": null,
    "affiliate_programme": {
     "status": "unknown"
    },
-   "affiliate_url": "",
+   "affiliate_url": "https://www.quartax.co.uk/r/mvf8rxa",
    "vendor_checked": true,
    "tax_return": true,
    "sort_price": 3.25,
-   "featured": false,
+   "featured": true,
    "paid_placement": false
   },
   {
