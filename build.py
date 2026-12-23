@@ -2159,15 +2159,10 @@ def other_pages():
     ]), f'About {NAME}, founded in September 2026 by Daniel Wyatt. Plain English, with facts checked against GOV.UK and providers’ websites.', '/about/', [about_person, crumb_ld(about_crumbs)])
     out += f'<div class="wrap prose"><p class="breadcrumb"><a href="/">Home</a> › About MTD Software Compare</p><h1>About MTD Software Compare</h1>{about_body}</div>'
     out += foot(); write('/about/', out)
-    if EMAIL_ON:
-        aff_emails = "If you get our Free MTD Ready Kit, our emails may sometimes mention software we earn a commission from. When they do, we say so in the email, and the same rules apply: a commission never changes what we recommend."
-    else:
-        aff_emails = "We do not send a kit mailing list at the moment. The kit is a free download, and you do not need to give us an email address. If we later offer optional reminder emails, and those emails mention software we earn a commission from, we will say so in the email, and the same rules will apply: a commission never changes what we recommend."
     paid_now = [p for p in FEATURED if p['paid_placement']]
     paid_list = ', '.join(E(p['name']) for p in paid_now)
     # General wording only: the disclosure page never names which partners have live affiliate links.
-    aff_now = ('<p>Some of the products listed on this site may be affiliate links, which means we may receive a fee if you sign up or buy through them. This doesn\'t change the price you pay or how we rank products.</p>'
-               '<p>Each affiliate link uses <code>rel="sponsored nofollow noopener"</code>.</p>')
+    aff_now = '<p>Some of the products listed on this site may be affiliate links, which means we may receive a fee if you sign up or buy through them. This doesn\'t change the price you pay or how we rank products.</p>'
     simple('/affiliate-disclosure/', 'Affiliate disclosure: how this comparison may be funded', 'How MTD Software Compare makes money: featured products, affiliate links and how they are labelled, and why payment never changes our prices or facts.', f'''
 <p class="lead">This site is free to use. We may be paid a fee or earn a commission from some providers we feature.</p>
 <h2>Featured products</h2>
@@ -2176,8 +2171,6 @@ def other_pages():
 
 <h2>Affiliate links</h2>
 {aff_now}
-<h2>Our emails</h2>
-<p>{aff_emails}</p>
 <h2>Why we use affiliate links</h2>
 <p>Checking {N_HMRC} products against HMRC's list and each provider's own pricing page takes time, and we don't charge you to use the site or the free MTD Ready Kit. Affiliate commissions and fees from some featured providers help pay for that work. They are never a reason to list a product, leave one out, or describe it differently.</p>
 <h2>How the comparison is ordered</h2>
