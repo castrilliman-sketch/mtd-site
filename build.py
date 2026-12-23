@@ -205,8 +205,10 @@ FEATURED = [p for p in products if p['featured']]
 #
 #
 FEATURED.sort(key=lambda p: FEATURED_NAMES.index(p['name']))
+def featured_rank(p):
+    return FEATURED_NAMES.index(p['name']) if p['featured'] else 999
 CHECKEDP = [p for p in products if p['vendor_checked']]
-CHECKEDP.sort(key=lambda p: (not p['featured'], not p['affiliate_url'], is_free_variant(p), az_name(p)))
+CHECKEDP.sort(key=lambda p: (not p['featured'], not p['affiliate_url'], featured_rank(p), is_free_variant(p), az_name(p)))
 
 def price_verified(p):
     """True only when a price was actually verified on the provider's site.
@@ -217,7 +219,7 @@ def price_verified(p):
 # Catalogue counts. Every public total (pages, meta descriptions, JSON-LD,
 # llms.txt, data/products.json) reads these names. Do not hardcode them.
 PRICE_CHECKED = [p for p in products if price_verified(p)]
-PRICE_CHECKED.sort(key=lambda p: (not p['featured'], not p['affiliate_url'], is_free_variant(p), az_name(p)))
+PRICE_CHECKED.sort(key=lambda p: (not p['featured'], not p['affiliate_url'], featured_rank(p), is_free_variant(p), az_name(p)))
 N_HMRC = len(products)  # HMRC-recognised products listed, after config/excluded.json
 N_PRICE_CHECKED = len(PRICE_CHECKED)  # price verified on the provider's own site
 N_PRICE_UNVERIFIED = sum(1 for p in products if p.get('price_unverifiable'))
@@ -344,7 +346,7 @@ def finder_payload():
             'free_version': p['free_version'], 'bridging': p['bridging'],
             'creates_records': p['creates_records'], 'uk_property': p['uk_property'],
             'sole_trader': p['sole_trader'], 'href': href, 'rel': rel, 'aff': aff,
-            'featured': p['featured'],
+            'featured': p['featured'], 'featured_rank': featured_rank(p),
             'paid': p['paid_placement'], 'tax_return': bool(p['tax_return']),
             'free_variant': is_free_variant(p),
         })
@@ -1338,7 +1340,7 @@ def product_page(p):
         price_block = f'<p>We haven\'t checked this price yet. HMRC says: {"free version available" if p["free_version"] == "yes" else "paid version"}. See the provider\'s website for current pricing.</p>'
     joint = yn(p['joint_property']) + (f' <a class="disclose" href="{E(p["joint_source"])}" rel="noopener" target="_blank">(source)</a>' if p.get('joint_source') else '')
     alts = [a for a in PRICE_CHECKED if a['slug'] != p['slug'] and set(incomes(a)) & set(inc)]
-    alts.sort(key=lambda a: (not a['featured'], not a['affiliate_url'], is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
+    alts.sort(key=lambda a: (not a['featured'], not a['affiliate_url'], featured_rank(a), is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
     alt_html = ''.join(f'<li><a href="/software/{a["slug"]}/">{E(a["name"])}</a>{placement_tags(a)}: {card_price(a)}</li>' for a in alts[:5])
     tr_rows = ''.join(f'<tr><td>{E(k)}</td><td>{yn(v)}</td></tr>' for k, v in tr.items())
     acc = ', '.join(k for k, v in p['accessibility'].items() if v == 'yes') or 'None listed'
@@ -1808,37 +1810,37 @@ def _cnt(f): return str(sum(1 for p in FREE if f(p)))
 
 ANSWER_SHORTLISTS = {
     'landlords': [
-        ('anna-self-assessment', 'Free MTD filing to start', 'Check which landlord features and add-ons are included on the free plan.'),
         ('landlord-vision', 'Landlord-focused paid option', 'Introductory Starter price; check the renewal price and unit limits.'),
         ('patma-property-manager', 'One rental unit on the free plan', 'Free plan is quarterly updates/reporting; final-declaration filing is not stated.'),
         ('sage-sole-trader-and-landlord-free', 'Simple free app for one income source', 'One income source only; a landlord who is also a sole trader may need paid cover for the second source.'),
         ('zoho', 'All-in-one software with a free plan', 'Free-plan MTD Income Tax detail was not fully verified; confirm quarterly and final-declaration filing.'),
         ('tradekit', 'Free plan with final declaration stated', 'Free plan limits include one self-employment business, invoices and receipt reads; check landlord fit before choosing.'),
+        ('anna-self-assessment', 'Free MTD filing to start', 'Check which landlord features and add-ons are included on the free plan.'),
     ],
     'sole_traders': [
-        ('anna-self-assessment', 'Free MTD filing to start', 'Check free-plan limits and paid add-ons.'),
         ('sage-sole-trader-and-landlord-free', 'Simple free app for one income source', 'One income source only, with invoice and transaction limits.'),
         ('tide-accounting', 'Free sole-trader banking route', 'Tide says final declaration is included, but HMRC listing does not show tax return; confirm with Tide.'),
         ('zoho', 'All-in-one software with a free plan', 'Free-plan MTD Income Tax detail was not fully verified.'),
         ('xero', 'Established paid bookkeeping', 'Entry Simple plan has no VAT filing; check the plan you need.'),
         ('quickbooks-intuit', 'Established paid bookkeeping', 'Introductory pricing changes after the offer period.'),
+        ('anna-self-assessment', 'Free MTD filing to start', 'Check free-plan limits and paid add-ons.'),
     ],
     'final_declaration': [
-        ('anna-self-assessment', 'Free filing route', 'Confirm your income types and other income are covered.'),
         ('sage-sole-trader-and-landlord-free', 'Free, one income source', 'Explicit free final-declaration wording was not verified on Sage pages.'),
         ('tradekit', 'Free plan states final declaration included', 'Check business, invoice and receipt limits.'),
         ('activesoft-mtd', 'Free for one business plus one UK rental', 'Foreign property needs the paid Standard plan.'),
         ('xero', 'Paid all-in-one bookkeeping', 'Check Simple-plan limits and VAT needs.'),
         ('quickbooks-intuit', 'Paid all-in-one bookkeeping', 'Check plan and introductory-price end date.'),
+        ('anna-self-assessment', 'Free filing route', 'Confirm your income types and other income are covered.'),
     ],
     'bridging': [
-        ('anna-self-assessment', 'Free filing with bridging listed by HMRC', 'Confirm spreadsheet workflow and free-plan limits.'),
         ('zoho', 'All-in-one with bridging listed by HMRC', 'Free-plan MTD Income Tax detail was not fully verified.'),
         ('activesoft-mtd', 'Free for one business plus one UK rental', 'Foreign property needs paid Standard.'),
         ('aligned-tax-mtd-for-spreadsheets', 'Free spreadsheet quarterly updates', 'Final declaration is paid, not included in Free.'),
         ('my-tax-digital-free', 'Free bridging/accounting modes', 'Check spreadsheet import and support needs.'),
         ('pandle', 'Free MTD submissions', 'Bank feeds and some features need Pro.'),
         ('filr', 'Free for smaller turnover', 'Free plan is one business and turnover of £20,000/year or less.'),
+        ('anna-self-assessment', 'Free filing with bridging listed by HMRC', 'Confirm spreadsheet workflow and free-plan limits.'),
     ],
 }
 

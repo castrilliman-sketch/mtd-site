@@ -37,6 +37,8 @@
     return function (a, b) {
     if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
     if (!!a.aff !== !!b.aff) return a.aff ? -1 : 1;
+    var ar = (a.featured_rank == null ? 999 : a.featured_rank), br = (b.featured_rank == null ? 999 : b.featured_rank);
+    if (ar !== br) return ar - br;
     if (!!a.free_variant !== !!b.free_variant) {
       var freeFirst = s.want === 'free' || s.want === 'low';
       return (a.free_variant === freeFirst) ? -1 : 1;
