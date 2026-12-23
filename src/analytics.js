@@ -7,7 +7,7 @@
      start:<preset>:<page>                              Start-here button
      filter:<f1+f2|none>[:search]:<page>                filter state, debounced
      time:<seconds>:<page>                              engaged seconds since last report (sent when tab hidden/closed)
-     out:buy:mtd-ready-system:<page>                   Ready System £69 Buy click
+     out:buy:mtd-ready-system:<page>                   Ready System £50 Buy click
      buy-complete:mtd-ready-system                     Ready thank-you page reached (no session/personal data)
      signup:<role|none>:<page>                          email sign-up form sent (fired by signup.js via window.mtdTrack; never name/email) */
 (function(){
