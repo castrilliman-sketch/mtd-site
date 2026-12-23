@@ -36,6 +36,7 @@
   function sortMatches(s) {
     return function (a, b) {
     if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+    if (!!a.aff !== !!b.aff) return a.aff ? -1 : 1;
     if (!!a.free_variant !== !!b.free_variant) {
       var freeFirst = s.want === 'free' || s.want === 'low';
       return (a.free_variant === freeFirst) ? -1 : 1;
