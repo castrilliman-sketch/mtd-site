@@ -134,7 +134,10 @@ for r in HM['products']:
         'creates_records': st('Software that creates digital records'),
         'bridging': st('Bridging software that connects to records'),
         'sole_trader': st('Sole trader'), 'uk_property': st('UK property'), 'foreign_property': st('Foreign property'),
-        'submits': summ.get('Submission type', 'unknown'),
+        # A vendor-verified submits_override corrects a stale HMRC summary
+        # "Submission type" where the HMRC detail page and provider site
+        # both show tax-return filing (checked date/note kept alongside).
+        'submits': v.get('submits_override') or summ.get('Submission type', 'unknown'),
         'cis': st('Construction Industry Scheme'),
         'vat': st('Making Tax Digital for VAT'),
         'hmrc_assist': st('HMRC Assist (Submission Feedback)'),
@@ -155,6 +158,8 @@ for r in HM['products']:
         'affiliate_url': AFF.get(slug, ''),
         'vendor_checked': bool(v),
     }
+    if v.get('submits_override_note'):
+        p['submits_override_note'] = v['submits_override_note']
     p['tax_return'] = 'Tax return' in p['submits']
     if p['price_from_gbp_month'] is not None: p['sort_price'] = p['price_from_gbp_month']
     elif p['price_from_gbp_year'] is not None: p['sort_price'] = round(p['price_from_gbp_year'] / 12, 2)
@@ -1287,7 +1292,7 @@ def product_page(p):
 <div class="fact"><small>Foreign property</small><span class="fv">{yn(p['foreign_property'])}</span> <a class="disclose" href="/guides/mtd-foreign-property/">(foreign property guide)</a></div>
 <div class="fact"><small>CIS on tax return</small><span class="fv">{yn(p['cis'])}</span></div>
 <div class="fact"><small>Joint property splits</small><span class="fv">{joint}</span> <a class="disclose" href="/guides/jointly-owned-property-mtd/">(joint property guide)</a></div>
-<div class="fact"><small>Submits</small><span class="fv">{E(p['submits'])}</span></div>
+<div class="fact"><small>Submits</small><span class="fv">{E(p['submits'])}</span>{f'<br><span class="disclose">{E(p["submits_override_note"])}</span>' if p.get('submits_override_note') else ''}</div>
 <div class="fact"><small>MTD for VAT too</small><span class="fv">{yn(p['vat'])}</span></div>
 <div class="fact"><small>HMRC Assist built in</small><span class="fv">{yn(p['hmrc_assist'])}</span></div>
 <div class="fact"><small>Runs on</small><span class="fv">{E(p['software_type'])}</span><br><small>{E(p['compatible_with'])}</small></div>

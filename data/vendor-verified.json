@@ -185,13 +185,16 @@
       "joint": "unknown"
     },
     "Avona": {
-      "price_checked": "2026-12-02",
-      "price_text": "From £15/month + VAT",
-      "price_note": "Lite £15/month + VAT covers MTD quarterly updates and the year-end Final Declaration for sole traders and landlords; Pro £20/month + VAT adds invoicing, VAT returns and advanced reports. 7-day free trial, no card required; no free plan.",
+      "price_checked": "2026-12-23",
+      "price_text": "From £15/month (no VAT charged)",
+      "price_note": "Lite £15/month (£180/year) covers MTD quarterly updates and the year-end Final Declaration for sole traders and landlords; Pro £20/month adds invoicing, VAT returns and advanced reports. Avona confirmed on 23 December 2026 that no VAT is charged on these prices. 7-day full-access free trial, no card required; no free plan.",
       "price_source": "https://avona.app/pricing",
       "price_from_gbp_month": 15,
       "price_from_gbp_year": null,
-      "joint": "unknown"
+      "joint": "unknown",
+      "submits_override": "Quarterly updates, Tax return",
+      "submits_override_checked": "2026-12-23",
+      "submits_override_note": "HMRC entry rechecked 23 December 2026: all 16 tax-return items Ready now; Avona pricing page includes Final Declaration in both plans."
     },
     "BizHub365": {
       "price_checked": "2026-12-02",
