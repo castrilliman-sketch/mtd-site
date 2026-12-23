@@ -27,14 +27,14 @@
     if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(id)) return fail('invalid');
     btn.disabled = true;
     show('Checking your payment…', 'wait');
-    fetch(endpoint + '?session_id=' + encodeURIComponent(id), { cache: 'no-store' }).then(function (r) {
+    fetch(endpoint + '?session_id=' + encodeURIComponent(id) + '&product=' + encodeURIComponent(box.getAttribute('data-product') || 'mtd-ready-system'), { cache: 'no-store' }).then(function (r) {
       var type = r.headers.get('content-type') || '';
       if (r.ok && type.indexOf('application/zip') === 0) {
         var left = r.headers.get('X-Downloads-Remaining');
         return r.blob().then(function (b) {
           var a = document.createElement('a');
           a.href = URL.createObjectURL(b);
-          a.download = 'MTD-Ready-System-v1.zip';
+          a.download = box.getAttribute('data-filename') || 'MTD-Ready-System-v1.zip';
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
           show('Payment confirmed. Your download has started.' + (left !== null ? ' Downloads left on this link: ' + left + '.' : ''), 'ok');

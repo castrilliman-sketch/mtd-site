@@ -517,7 +517,7 @@ def foot():
 <div class="footer-brand"><strong>{E(NAME)}</strong><span>{E(SITE['tagline'])}. Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
 <div class="footer-groups">
 <section class="footer-group" aria-labelledby="footer-explore"><h2 id="footer-explore">Explore</h2><nav class="fnav" aria-label="Explore"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a></nav></section>
-<section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
+<section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/cis-mtd-spreadsheet/">CIS MTD Spreadsheet</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
 <section class="footer-group" aria-labelledby="footer-company"><h2 id="footer-company">Company &amp; Legal</h2><nav class="fnav" aria-label="Company and Legal"><a href="{E(OPERATOR_ORG_URL)}">castilliai.com</a><a href="https://studio.castilliai.com/">studio.castilliai.com</a><a href="/about/">About</a><a href="/affiliate-disclosure/">Disclosure</a><a href="/privacy/">Privacy</a><a href="mailto:{E(CONTACT_EMAIL)}">Contact</a></nav></section>
 </div>
 <p class="disclaimer"><strong>Not tax advice.</strong> This site gives general information only. It is not tax, legal or financial advice. Check your own position on <a href="{ELIGIBILITY_URL}">GOV.UK</a> or with a qualified adviser before you act. HMRC does not recommend any software product and is not connected with this site. Prices change, so always confirm on the provider's own website. We may be paid a fee by some providers we feature. That does not change the prices or features we show. <a href="/affiliate-disclosure/">How we make money</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
@@ -1068,6 +1068,89 @@ def ready_pages():
 <p>Problem with your download? Email <a href="mailto:help@mtdsoftwarecompare.co.uk">help@mtdsoftwarecompare.co.uk</a>.</p></section>
 <p class="rs-small">{RS_NOTE} HMRC does not endorse this product.</p></div><script src="/assets/ready-thanks.js" defer></script>"""
     out += foot(); write(RS_THANKS, out)
+
+
+CIS_FAQ = [
+    ('Is this software that sends my updates to HMRC?', "No. It is a record-keeping spreadsheet. It is not HMRC-recognised software, it cannot send anything to HMRC, and HMRC does not endorse it. You still need HMRC-recognised software, or bridging software that reads spreadsheet totals, to file quarterly updates and your tax return (final declaration)."),
+    ('How is the CIS deduction worked out?', "On labour and other services only, at 20% if you are registered for CIS, 30% if you are not, and 0% if you have gross payment status. Materials and VAT are excluded, which is how CIS deductions are calculated. Always check the figure against your CIS payment and deduction statement — the statement is the official record."),
+    ('Does it work with Excel and Google Sheets?', "Yes. It is an .xlsx file. In Google Sheets, upload it to Drive, open it, then File > Save as Google Sheets. Formulas and dropdowns carry over."),
+    ('What does the tax set-aside figure mean?', "An estimate of income tax plus Class 4 NIC on your profit so far, less CIS tax already deducted, using editable assumptions on the Settings sheet. It ignores other income, pension, student loan, payments on account and reliefs. It is not tax advice and HMRC will work out the real figure from your tax return."),
+    ('I already bought the MTD Ready System. Do I need this?', "No. The Ready System already includes sole-trader and landlord workbooks and a CIS section. This spreadsheet is a lower-cost, CIS-only starting point. If you buy this first, you can upgrade to the Ready System within 30 days and pay only the difference."),
+    ('How do I get it?', "Instant download after payment. The download link works for 30 days and up to 5 downloads."),
+    ('What are the refund and licence terms?', "Digital download for your own business records, one purchaser. If it is faulty, not as described, or payment is taken but delivery fails, contact help@mtdsoftwarecompare.co.uk for repair, replacement or a refund as the law requires. Full terms are linked below."),
+]
+CIS_DESC = 'CIS subcontractor MTD spreadsheet for Excel and Google Sheets: gross pay, 20%/30% CIS deductions, materials and labour split, quarterly totals ready for bridging software. One-off £19.'
+
+def cis_pages():
+    title = 'CIS MTD Spreadsheet for subcontractors (Excel & Google Sheets)'
+    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'CIS MTD Spreadsheet',
+            'description': 'Record-keeping spreadsheet for CIS subcontractors under Making Tax Digital for Income Tax: gross pay, CIS deductions, materials/labour split, expenses, quarterly and bridging summaries.',
+            'brand': {'@type': 'Brand', 'name': NAME}}
+    if CIS_SALES_ON and CIS_PAY:
+        prod['offers'] = {'@type': 'Offer', 'price': '19.00', 'priceCurrency': 'GBP', 'url': CIS_PAY,
+                          'availability': 'https://schema.org/InStock'}
+    out = head(title, CIS_DESC, '/cis-mtd-spreadsheet/', [prod, faq_ld(CIS_FAQ), crumb_ld([('Home', '/'), ('CIS MTD Spreadsheet', '/cis-mtd-spreadsheet/')])])
+    btn = cis_button('rs-btn big')
+    out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">
+<p class="rs-eyebrow">For CIS subcontractors · from {E(NAME)}</p>
+<h1>Keep your CIS records MTD-ready, without new software to learn</h1>
+<p class="rs-sub">One spreadsheet for every payment: gross labour and materials, 20% or 30% CIS deductions worked out for you, expenses by category, and quarterly totals ready to copy into bridging software.</p>
+<ul class="rs-ticks rs-hero-ticks"><li>Labour, materials and other services split on every payment</li><li>Quarterly summary and cumulative bridging totals, automatic</li><li>Rough tax set-aside after CIS deductions, so there are no surprises</li></ul>
+<p class="rs-trust">Plain English · Excel and Google Sheets · Checked {nice_date(CIS_DATE)} · By Daniel Wyatt, {E(NAME)}</p></div>
+<div class="rs-buy-card">
+<p class="rs-buy-price"><b>£19</b> <span>one-off · no subscription</span></p>
+<p class="rs-actions" id="cis-hero-buy">{btn}</p>
+<ul class="rs-buy-list"><li>Instant download after payment (30 days, up to 5 downloads)</li><li>200 payment rows and 300 expense rows, formulas ready</li><li>Upgrade to the MTD Ready System within 30 days, pay only the difference</li><li>Not tax advice; not HMRC software — bridging software still needed to file</li></ul>
+<p class="rs-buy-links"><a href="/cis-mtd-spreadsheet/terms/">Terms, delivery and refunds</a> · <a href="/guides/best-mtd-software-cis-subcontractors/">Compare CIS-ready MTD software</a></p></div></div></div></section>
+<div class="wrap rs-page">
+<section><h2>What's inside</h2><ol class="rs-incl">
+<li><b>Start Here.</b> Plain-English setup, quarter dates and what to check before each update.</li>
+<li><b>Income (CIS).</b> Date, contractor, labour, materials, other services, VAT charged, CIS rate (0%, 20% or 30%), deduction and amount due worked out, CIS statement tick-box.</li>
+<li><b>Expenses.</b> 13 trade categories, VAT included, business-use percentage for mixed-use costs like a van or phone.</li>
+<li><b>Quarterly Summary.</b> Gross, deductions, expenses and profit per quarter, cumulative profit, and an estimated tax + Class 4 NIC set-aside after CIS deductions.</li>
+<li><b>Bridging Summary.</b> Quarter-only and cumulative year-to-date totals by category, ready to copy into bridging or MTD software.</li>
+<li><b>Checks.</b> Missing CIS statements, dates outside the tax year and reconciliation flags before you file.</li>
+<li><b>Example sheet.</b> Sample payments showing the 20% and 30% maths, materials paid in full.</li></ol></section>
+<section><h2>Who it's for</h2><div class="rs-box"><ul class="rs-ticks">
+<li>CIS subcontractors joining Making Tax Digital for Income Tax (qualifying income over £30,000 from 6 April 2027) who want to keep a spreadsheet and file with bridging software.</li>
+<li>Subcontractors who want to see, each quarter, how much tax has already been deducted and roughly what is still to set aside.</li></ul>
+<p>It is not HMRC-recognised software and can't send anything to HMRC. You'll use it alongside HMRC-recognised software, or bridging software if you keep a spreadsheet. Compare your options in our <a href="/guides/best-mtd-software-cis-subcontractors/">CIS subcontractors guide</a>.</p></div></section>
+<section><h2>Common questions</h2>{faq_html(CIS_FAQ)}</section>
+<section class="rs-close"><p class="rs-eyebrow">Get the CIS MTD Spreadsheet</p><p class="rs-close-h"><b>£19</b> one-off. Excel and Google Sheets.</p>
+<p class="rs-actions">{btn}</p><p class="rs-small">{RS_NOTE} HMRC does not endorse this product or any software. <a href="/cis-mtd-spreadsheet/terms/">Terms, delivery and refunds</a>.</p></section>
+</div>"""
+    out += foot(); write('/cis-mtd-spreadsheet/', out)
+
+    terms_title = 'CIS MTD Spreadsheet terms, delivery, licence and refunds'
+    out = head(terms_title, 'CIS MTD Spreadsheet price, digital delivery, licence, cancellation and refund terms.', '/cis-mtd-spreadsheet/terms/', [crumb_ld([('Home', '/'), ('CIS MTD Spreadsheet', '/cis-mtd-spreadsheet/'), ('Terms', '/cis-mtd-spreadsheet/terms/')])])
+    out += """<div class="wrap rs-page"><p class="rs-eyebrow">CIS MTD Spreadsheet</p><h1>Terms, delivery and refunds</h1>
+<p><b>Last updated: 23 December 2026.</b></p>
+<section><h2>Seller and contact</h2><p>The CIS MTD Spreadsheet is sold by Daniel Wyatt trading as MTD Software Compare, c/o 4 Beaulieu Close, London SE5 8BA. Contact: <a href="mailto:help@mtdsoftwarecompare.co.uk">help@mtdsoftwarecompare.co.uk</a>.</p></section>
+<section><h2>Price and what you get</h2><p>£19 one-off in pounds sterling. The seller is not VAT-registered, so no VAT is added. This is a digital download only; nothing is posted. It contains the CIS MTD Spreadsheet (.xlsx, for Excel and Google Sheets) and a README.</p><p>It gives general information and record-keeping tools. It is not tax, legal or financial advice, is not HMRC-recognised software, cannot send anything to HMRC, and is not endorsed by HMRC. You still need HMRC-recognised or bridging software to file.</p></section>
+<section><h2>Delivery</h2><p>After Stripe confirms payment, you are redirected to a download page. The ZIP download link works for 30 days and up to 5 downloads. Please save your own copy safely. If payment succeeds but the download fails, email help@mtdsoftwarecompare.co.uk with your Stripe receipt and we will restore access or refund you if we cannot supply the product.</p></section>
+<section><h2>Upgrade credit</h2><p>If you buy the CIS MTD Spreadsheet and then buy the MTD Ready System within 30 days, email help@mtdsoftwarecompare.co.uk with both Stripe receipts and we will refund the £19 CIS spreadsheet price, so you pay only the difference overall. One upgrade credit per purchaser.</p></section>
+<section><h2>Licence</h2><p>You may use the files for your own business records. This licence is for one purchaser only; no resale, sharing, uploading or supplying copies to clients. Copyright remains with the seller.</p></section>
+<section><h2>Cancellation and refunds</h2><p>By buying and asking for immediate download, you acknowledge that digital content is supplied immediately and your cancellation right may be lost once downloading begins, subject to your legal rights.</p><p>If the product is faulty, not as described, not fit for its described purpose, charged twice, or payment is taken but delivery cannot be supplied, contact help@mtdsoftwarecompare.co.uk. We will repair, replace or refund as the law requires. There is no change-of-mind refund after download begins, apart from legal rights or any goodwill refund we agree in writing. Refunds go to the original payment method. After a refund, download access may be revoked and you must delete your copies.</p></section>
+<section><h2>Updates</h2><p>Corrections and updates are included until 6 April 2027. The version and checked date are shown in the product. Tax rules can change, so always check GOV.UK or your software provider before filing. We do not guarantee any HMRC outcome.</p></section>
+<section><h2>Liability</h2><p>Nothing in these terms limits liability that cannot legally be limited. You remain responsible for your software choice, records and tax filings.</p></section>
+<p><a href="/cis-mtd-spreadsheet/">Back to the CIS MTD Spreadsheet</a></p></div>"""
+    out += foot(); write('/cis-mtd-spreadsheet/terms/', out)
+
+    # Thank-you page (Stripe redirects here after payment, with ?session_id=...). noindex, not in sitemap/llms.
+    # The ZIP itself is NOT in this repo or on this site; the delivery endpoint verifies the Stripe session.
+    t2 = 'Download your CIS MTD Spreadsheet | ' + NAME
+    out = head(t2, 'Download your CIS MTD Spreadsheet.', CIS_THANKS, noindex=True)
+    out += f"""<div class="wrap rs-page rs-dl"><div class="rs-dl-box" id="rs-thanks" data-endpoint="{E(RS_DELIVERY_BASE)}/api/download" data-product="cis-mtd-spreadsheet" data-filename="CIS-MTD-Spreadsheet-v1.zip"><p class="rs-eyebrow">CIS MTD Spreadsheet</p>
+<h1>Thank you. Your CIS MTD Spreadsheet is ready.</h1>
+<p class="rs-status wait" id="rs-status" role="status" aria-live="polite">Checking your payment…</p>
+<noscript><p class="rs-status bad">Your download needs JavaScript. Please turn it on and refresh this page, or email help@mtdsoftwarecompare.co.uk.</p></noscript>
+<p class="rs-actions"><button type="button" class="rs-btn big" id="rs-again">Download the CIS MTD Spreadsheet (ZIP)</button></p>
+<p class="rs-small">One ZIP file with the spreadsheet (.xlsx) and README. This link works for 30 days and up to 5 downloads.</p></div>
+<section class="rs-box"><p>Open it in Excel, or upload to Google Drive and File &gt; Save as Google Sheets. Start on the Start Here sheet, then check Settings.</p>
+<p>The spreadsheet helps you keep records. It is not HMRC-recognised software and can't send anything to HMRC — you still need HMRC-recognised or bridging software to file.</p>
+<p>Problem with your download? Email <a href="mailto:help@mtdsoftwarecompare.co.uk">help@mtdsoftwarecompare.co.uk</a>.</p></section>
+<p class="rs-small">{RS_NOTE} HMRC does not endorse this product.</p></div><script src="/assets/ready-thanks.js" defer></script>"""
+    out += foot(); write(CIS_THANKS, out)
 
 # ---------- product pages ----------
 # Products with near-identical names that HMRC lists separately. Each page says
@@ -1702,6 +1785,17 @@ RS_IMG = '/assets/ready-system'
 RS_DATE = '2026-12-15'
 RS_NOTE = 'General information and tools, not tax advice.'
 
+# ---------- CIS MTD Spreadsheet (our own paid product, sales gated until Stripe + delivery are live) ----------
+CIS_PAY = 'https://buy.stripe.com/cNicN6afK7YQdW9aLBa3u0x'
+CIS_SALES_ON = True
+CIS_THANKS = '/thank-you/cis-mtd-spreadsheet/'
+CIS_DATE = '2026-12-23'
+
+def cis_button(cls):
+    if CIS_SALES_ON and CIS_PAY:
+        return f'<a class="{cls}" href="{CIS_PAY}" rel="noopener" data-product="cis-mtd-spreadsheet" data-aff="0" data-cta="cis-buy">Get the CIS MTD Spreadsheet – £19</a>'
+    return '<span class="rs-soon">Available shortly</span>'
+
 def ready_cta(line=None):
     """Boxed Ready System promo used inside guides ({{ready_cta}}); the text lives here, only the opening line can vary per guide (meta 'ready_line')."""
     h = line or 'Want the whole thing laid out for you?'
@@ -2331,6 +2425,7 @@ def llms_txt():
         item('Making Tax Digital guides', '/guides/', "Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites."),
         item('MTD Ready System', '/mtd-ready-system/', 'Our own premium product (one-off £50): a plain-English MTD setup and records system for sole traders and landlords, with records workbooks, a setup planner, quarterly and year-end checklists and a software decision planner.'),
         item('MTD Ready System terms', '/mtd-ready-system/terms/', 'Price, digital delivery, licence, cancellation and refund terms for the MTD Ready System.'),
+        item('CIS MTD Spreadsheet', '/cis-mtd-spreadsheet/', 'Our own product (one-off £19): record-keeping spreadsheet for CIS subcontractors, Excel and Google Sheets, with gross pay, 20%/30% CIS deductions, materials/labour split, quarterly and bridging summaries. Not HMRC-recognised software; bridging software still needed to file.'),
     ]
     for g in GUIDES:
         lines.append(item(g['title'], g['path'], g['description']))
@@ -2381,7 +2476,7 @@ def seo_files():
     template_updated = '2026-12-17'
     def lastmod(lm):
         return max(d for d in (_iso_date(lm), template_updated) if d) or data_date
-    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
+    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/cis-mtd-spreadsheet/', CIS_DATE), ('/cis-mtd-spreadsheet/terms/', CIS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
             ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g.get('modified') or g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g.get('modified') or g['checked']) for g in GUIDES]
@@ -2427,7 +2522,7 @@ if __name__ == '__main__':
                'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
-    home(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); seo_files()
+    home(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); cis_pages(); seo_files()
     for p in products: product_page(p)
     # Static redirect stubs for URLs that changed (meta refresh + canonical; not in the sitemap).
     for old, new in REDIRECTS.items():
