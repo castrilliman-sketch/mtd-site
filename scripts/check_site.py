@@ -85,6 +85,23 @@ if not src.startswith('http'):
         print('MISSING FILE', svg); bad += 1
     seen_favicon_files = True
 
+
+# Semantic contradiction check (Dan rule 24 Dec 2026): genuinely-free list
+# must not contain no-standalone-free / pay-per-filing products; Coconut row
+# must not show genuinely free.
+if not src.startswith('http'):
+    import json as _json
+    _gf = set(_json.load(open(os.path.join(ROOT, 'config/genuinely-free.json')))['genuinely_free'])
+    _prods = _json.load(open(os.path.join(ROOT, 'dist/data/products.json')))['products']
+    for _p in _prods:
+        _pt = (_p.get('price_text') or '').lower(); _pn = (_p.get('price_note') or '').lower()
+        if _p['slug'] in _gf and ('no standalone free' in _pt or 'no standalone free' in _pn):
+            print('SEMANTIC FREE CONTRADICTION', _p['slug']); bad += 1
+        if _p.get('genuinely_free') != (_p['slug'] in _gf):
+            print('GENUINELY FREE MISMATCH', _p['slug']); bad += 1
+    if 'coconut-free' in _gf or 'filethat' in _gf:
+        print('SEMANTIC FREE CONTRADICTION coconut/filethat in free list'); bad += 1
+
 for p in paths:
     h = get(p); vis = visible(h)
     for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):

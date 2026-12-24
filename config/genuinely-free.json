@@ -1,0 +1,28 @@
+{
+ "_note": "Dan rule 24 Dec 2026: genuinely-free list only where provider proof of ongoing free MTD submission was read in full recheck. No free/no proof = normal directory only. HMRC free_version remains separate. Provisional held out pending fresh proof: tide-accounting (snippet only), keepr (stale copy), smartpropertymanager-com (inference).",
+ "checked": "2026-12-24",
+ "genuinely_free": [
+  "aligned-tax-mtd-for-spreadsheets",
+  "clear-books-free",
+  "diy-tax",
+  "easytax",
+  "filr",
+  "finantr",
+  "flonancial",
+  "iq-books",
+  "ledgerlypro",
+  "pandle",
+  "patma-property-manager",
+  "sage-sole-trader-and-landlord-free",
+  "self-assessment-direct",
+  "taxupdates",
+  "tradekit",
+  "tradekit-free",
+  "zoho"
+ ],
+ "provisional_held_out": [
+  "tide-accounting",
+  "keepr",
+  "smartpropertymanager-com"
+ ]
+}

@@ -171,6 +171,16 @@ for r in HM['products']:
 assert _EXCLUDED_SEEN == EXCLUDED_SLUGS, f'config/excluded.json slugs not found in HMRC raw list: {sorted(EXCLUDED_SLUGS - _EXCLUDED_SEEN)}'
 products.sort(key=lambda p: p['name'].lower().strip('"#@'))
 BY = {p['slug']: p for p in products}
+# Dan rule 24 Dec 2026: genuinely-free list only where provider proof of
+# ongoing free MTD submission was read. HMRC free_version is separate.
+_GF = json.load(open(f'{ROOT}/config/genuinely-free.json'))
+GENUINELY_FREE = set(_GF['genuinely_free'])
+assert GENUINELY_FREE <= set(BY), sorted(GENUINELY_FREE - set(BY))
+for p in products:
+    p['genuinely_free'] = p['slug'] in GENUINELY_FREE
+    _pt = (p.get('price_text') or '').lower(); _pn = (p.get('price_note') or '').lower()
+    assert not (p['genuinely_free'] and ('no standalone free' in _pt or 'no standalone free' in _pn)), p['slug']
+    assert not (p['genuinely_free'] and 'per filing' in _pt and 'free' not in _pt), p['slug']
 
 def az_name(p):
     return p['name'].lower().strip('"#@')
@@ -304,7 +314,7 @@ def product_card(p, kind='visit'):
     if p['sole_trader'] == 'yes': tags.append('Self-employed')
     if p['bridging'] == 'yes': tags.append('Spreadsheet')
     if p['creates_records'] == 'yes': tags.append('App')
-    if p['free_version'] == 'yes': tags.append('Free version')
+    if p['genuinely_free']: tags.append('Genuinely free')
     tag_html = ''.join(f'<span class="tag">{E(t)}</span>' for t in tags[:4])
     return (
         f'<article class="pcard">'
@@ -323,7 +333,8 @@ def featured_card(p):
     if inc: facts.append(', '.join(inc))
     facts.append('Updates + tax return' if p['tax_return'] else 'Quarterly updates only')
     if p['bridging'] == 'yes': facts.append('Works with spreadsheets')
-    if p['free_version'] == 'yes': facts.append('Free version (HMRC)')
+    if p['genuinely_free']: facts.append('Genuinely free MTD plan')
+    elif p['free_version'] == 'yes': facts.append('HMRC lists free version — check provider')
     if p['cis'] == 'yes': facts.append('CIS on tax return')
     if p['joint_property'] == 'yes': facts.append('Joint property splits')
     fl = ''.join(f'<li>{E(x)}</li>' for x in facts[:5])
@@ -343,7 +354,7 @@ def finder_payload():
             'slug': p['slug'], 'name': p['name'],
             'price_text': p['price_text'] if p['price_text'] != 'unknown' else '',
             'sort_price': p['sort_price'],
-            'free_version': p['free_version'], 'bridging': p['bridging'],
+            'free_version': 'yes' if p['genuinely_free'] else 'no', 'hmrc_free_version': p['free_version'], 'genuinely_free': p['genuinely_free'], 'bridging': p['bridging'],
             'creates_records': p['creates_records'], 'uk_property': p['uk_property'],
             'sole_trader': p['sole_trader'], 'href': href, 'rel': rel, 'aff': aff,
             'featured': p['featured'], 'featured_rank': featured_rank(p),
@@ -757,7 +768,7 @@ def software_ld_item(p):
 # ---------- homepage ----------
 def home():
     n = N_HMRC
-    free_checked = [p for p in PRICE_CHECKED if p['sort_price'] == 0 or p['free_version'] == 'yes']
+    free_checked = [p for p in PRICE_CHECKED if p['genuinely_free']]
     rows = {True: [], False: []}
     unverified_rows = []
     # Default order: featured group first, then 'Best of the rest'; price-checked first, paid before free variants, then A-Z (matches directory.js).
@@ -770,19 +781,19 @@ def home():
         sp = p['sort_price'] if p['sort_price'] is not None else 99999
         is_unverif = bool(p.get('price_unverifiable'))
         data = {
-            'name': E(p['name'].lower()), 'free': int(p['free_version'] == 'yes'), 'bridging': int(p['bridging'] == 'yes'),
+            'name': E(p['name'].lower()), 'free': int(p['genuinely_free']), 'bridging': int(p['bridging'] == 'yes'),
             'uk_property': int(p['uk_property'] == 'yes'), 'sole_trader': int(p['sole_trader'] == 'yes'),
             'foreign_property': int(p['foreign_property'] == 'yes'), 'cis': int(p['cis'] == 'yes'), 'tax_return': int(p['tax_return']),
             'joint': int(p['joint_property'] == 'yes'), 'calendar': int(p['calendar_period'] == 'yes'), 'checked': int(p['vendor_checked'] and not is_unverif), 'aud': aud, 'group': 'unverified' if is_unverif else ('featured' if p['featured'] else 'rest'),
             'free-variant': int(is_free_variant(p)),
-            's-name': E(p['name'].lower().strip('"#@')), 's-price': sp, 's-free': int(p['free_version'] != 'yes'),
+            's-name': E(p['name'].lower().strip('"#@')), 's-price': sp, 's-free': int(not p['genuinely_free']),
             's-cis': {'yes': 0, 'in development': 1}.get(p['cis'], 2), 's-joint': {'yes': 0, 'paid plans only': 1}.get(p['joint_property'], 2),
             'unverified': int(is_unverif),
             'ord': _ord,
         }
         attrs = ' '.join(f'data-{k}="{v}"' for k, v in data.items())
         _row = f'''<tr {attrs}{' class="unverified-row rest"' if is_unverif else (' class="rest"' if not p['featured'] else '')}><td class="name" data-label="Software"><a href="/software/{p['slug']}/">{E(p['name'])}</a>{placement_tags(p)}{' <span class="tag v" title="Price checked on the provider site">price-checked</span>' if price_verified(p) else ''}</td>
-<td data-label="Price (from)">{price_html(p)}</td><td data-label="Free version">{cell_yn(p['free_version'], 'Not listed by HMRC')}</td>
+<td data-label="Price (from)">{price_html(p)}</td><td data-label="Genuinely free">{cell_yn('yes' if p['genuinely_free'] else 'no', 'Not proven free')}</td>
 <td data-label="Type">{' '.join(f'<span class="tag">{t}</span>' for t in types(p)) or dash('Not listed by HMRC')}</td>
 <td data-label="Income sources">{', '.join(inc) or dash('Not listed by HMRC')}</td>
 <td data-label="Submits">{'Updates + tax return' if p['tax_return'] else 'Quarterly updates only'}</td>
@@ -880,7 +891,7 @@ def home():
 <p class="rest-note">The other {n - len(FEATURED)} HMRC-recognised products are in the full table below, with the featured products at the top. The {N_PRICE_UNVERIFIED} products whose price we could not verify are greyed out at the very bottom, under “Unable to verify price” — you can still click into them. They are not part of the {N_PRICE_CHECKED} price-checked products. Filter, sort or search the whole list.</p>
 <form class="filters" role="search" onsubmit="return false">
 <input type="search" id="q" placeholder="Search by name, e.g. Xero" aria-label="Search software by name">
-<label><input type="checkbox" data-f="free"> Free version</label>
+<label><input type="checkbox" data-f="free"> Genuinely free</label>
 <label><input type="checkbox" data-f="bridging"> Bridging (spreadsheets)</label>
 <label><input type="checkbox" data-f="uk_property"> Landlord (UK property)</label>
 <label><input type="checkbox" data-f="sole_trader"> Sole trader</label>
@@ -896,7 +907,7 @@ def home():
 <p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} of {n} HMRC-recognised products shown. {N_PRICE_CHECKED} of {n} are price-checked</p>
 <p class="legend">Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out. <span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
 <div class="tablewrap"><table class="dir" id="dir"><thead><tr>
-<th data-k="name" aria-sort="none"><button aria-label="Sort by software name">Software <span aria-hidden="true">↕</span></button></th><th data-k="price" aria-sort="none"><button aria-label="Sort by price">Price (from) <span aria-hidden="true">↕</span></button></th><th data-k="free" aria-sort="none"><button aria-label="Sort by free version">Free version <span aria-hidden="true">↕</span></button></th>
+<th data-k="name" aria-sort="none"><button aria-label="Sort by software name">Software <span aria-hidden="true">↕</span></button></th><th data-k="price" aria-sort="none"><button aria-label="Sort by price">Price (from) <span aria-hidden="true">↕</span></button></th><th data-k="free" aria-sort="none"><button aria-label="Sort by genuinely free">Genuinely free <span aria-hidden="true">↕</span></button></th>
 <th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis" aria-sort="none"><button aria-label="Sort by CIS on tax return">CIS on tax return <span aria-hidden="true">↕</span></button></th><th data-k="joint" aria-sort="none"><button aria-label="Sort by joint property">Joint property <span aria-hidden="true">↕</span></button></th>
 </tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
 <tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
@@ -905,7 +916,7 @@ def home():
 <p class="source-note">Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website.</p>
 </section>
 <section class="free-home card"><h2>Free MTD software</h2>
-<p>{len(free_checked)} of the price-checked products are free or have a free plan, according to the provider's own website. Free plans usually have limits.</p>
+<p>{len(free_checked)} products have a genuinely free MTD plan proven on the provider's own website (checked 24 December 2026). Products with no free plan, or no proof of one, are in the normal list only. Free plans usually have limits.</p>
 <p><a class="btn ghost" href="/guides/free-mtd-software/">See free plans and their catches</a></p>
 </section>
 <section class="tools-section" aria-labelledby="tools-h"><h2 id="tools-h">Tools to get ready</h2><div class="tools-grid">{toolkit_cta('directory')}</div></section>
@@ -1668,9 +1679,10 @@ FREE_TR_OVERRIDE = {
 def _free_tr(p):
     return E(FREE_TR_OVERRIDE[p['slug']]) if p['slug'] in FREE_TR_OVERRIDE else _tr(p)
 
-FREE = [p for p in products if p['free_version'] == 'yes']
-FREE_CHECKED = [p for p in FREE if p['vendor_checked'] and p['price_text'] != 'unknown' and 'per HMRC' not in p['price_text']]
-FREE_UNCHECKED = [p for p in FREE if p not in FREE_CHECKED]
+HMRC_FREE = [p for p in products if p['free_version'] == 'yes']
+FREE = [p for p in products if p['genuinely_free']]
+FREE_CHECKED = FREE
+FREE_UNCHECKED = []
 
 def _ulink(href, rel, text, target='_blank'):
     tgt = ' target="_blank"' if target == '_blank' else ''
@@ -1806,7 +1818,7 @@ def ready_cta(line=None):
             f'<p class="rs-actions">{rs_button('rs-btn')} <a class="rs-link" href="/mtd-ready-system/">See what\'s inside</a></p>'
             f'<p class="rs-small">Our own product.</p></aside>')
 
-def _cnt(f): return str(sum(1 for p in FREE if f(p)))
+def _cnt(f): return str(sum(1 for p in HMRC_FREE if f(p)))
 
 ANSWER_SHORTLISTS = {
     'landlords': [
@@ -1862,7 +1874,8 @@ def tok_answer_table(kind):
 
 GUIDE_TOKENS = {
     'products_total': lambda: str(N_HMRC),  # HMRC-recognised products listed
-    'free_total': lambda: str(len(FREE)),
+    'free_total': lambda: str(len(HMRC_FREE)),
+    'genuine_free_total': lambda: str(len(FREE)),
     'free_checked_n': lambda: str(len(FREE_CHECKED)),
     'free_unchecked_n': lambda: str(len(FREE_UNCHECKED)),
     'free_tr': lambda: _cnt(lambda p: p['tax_return']),
