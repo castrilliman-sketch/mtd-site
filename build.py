@@ -417,6 +417,14 @@ def analytics_tag():
             f'data-mtd-site="{E(ANALYTICS["site_id"])}" data-mtd-opts="{E(json.dumps(opts))}" '
             f'data-mtd-aff="{E(json.dumps(affiliate_host_map(), separators=(",", ":")))}"></script>')
 
+# Google tag supplied by Dan 24 Dec 2026; exact snippet, once per page.
+GOOGLE_TAG = '''<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K4B3GR9J"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>'''
+
 # Conservative AdSense (Dan 21 Dec 2026): publisher script in <head> on slot-eligible
 # pages only; manual reserved slots render only when Dan supplies numeric slot IDs.
 # No Auto Ads code is added by the site; Auto Ads/anchor/vignette stay off in account.
@@ -504,7 +512,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website', exact_m
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in blocks)
     impact_tag = "\n<meta name='impact-site-verification' value='006f442b-a3b0-4001-8b3f-94825c7eb359'>" if path == '/' else ''
     robots = '<meta name="robots" content="noindex,follow">' if noindex else '<meta name="robots" content="index,follow,max-snippet:-1">'
-    return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+    return f'''<!doctype html><html lang="en-GB"><head>{GOOGLE_TAG}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{impact_tag}
 <script>document.documentElement.classList.add("js")</script>
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
@@ -2348,7 +2356,7 @@ def privacy_body():
     if ANALYTICS.get('track_outbound_clicks', True): ev.append('when you click our own MTD Ready System £50 Buy button, and when the download thank-you page is reached after payment. We record only that the click or arrival happened and which page it came from — never your name, email, payment details or download link')
     if EMAIL_ON and ANALYTICS.get('track_signups', True): ev.append('that the email sign-up form was sent, and which page it was on. Never your email address')
     return f"""<h2>Cookies</h2>
-<p>This site doesn't set cookies and doesn't store anything on your device to measure visits. The only exception is if you use the button below to turn analytics off: your browser then remembers that choice.</p>
+<p>Our own visitor statistics (below) don't use cookies. This site also loads Google Tag Manager, which can run Google measurement and advertising tags; those tags may store or read cookies or similar identifiers, subject to the consent message shown on this site where one applies. Google AdSense adverts, where shown, are explained under Advertising below. If you use the button below to turn our visitor statistics off, your browser remembers that choice.</p>
 <h2>Visitor statistics</h2>
 <p>We use {pl}, a privacy-friendly analytics service, to count visits so we can see which pages help people and improve the site. It doesn't use cookies and doesn't build a profile of you. For each page view it records:</p>
 <ul><li>the page address and title, and the website that sent you here (for example a search engine)</li>

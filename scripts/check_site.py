@@ -104,6 +104,9 @@ if not src.startswith('http'):
 
 for p in paths:
     h = get(p); vis = visible(h)
+    # Google tag duplicate guard (24 Dec 2026): exact snippet once, after <head>.
+    if h.count('GTM-K4B3GR9J') != 1 or h.count('googletagmanager.com/gtm.js?id=GTM-K4B3GR9J') != 1 or h.count("gtag('js', new Date())") != 1 or '<head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K4B3GR9J"></script>' not in h:
+        print('GOOGLE TAG COUNT/POSITION FAIL', p, h.count('GTM-K4B3GR9J')); bad += 1
     for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
         try: j = json.loads(raw)
         except Exception as e: print('JSON-LD PARSE FAIL', p, e); bad += 1; continue
