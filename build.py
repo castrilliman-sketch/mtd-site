@@ -66,7 +66,7 @@ def operator_org_link(label=None):
     return f'<a href="{E(OPERATOR_ORG_URL)}">{E(label or OPERATOR_ORG)}</a>'
 
 def parent_org_ld():
-    return {'@type': 'Organization', 'name': OPERATOR_ORG, 'url': OPERATOR_ORG_URL}
+    return {'@type': 'Organization', 'name': OPERATOR_ORG, 'url': OPERATOR_ORG_URL, 'logo': 'https://www.castilliai.com/logo.webp'}
 
 def person_ld():
     return {
@@ -1096,8 +1096,7 @@ CIS_DESC = 'CIS subcontractor MTD spreadsheet for Excel and Google Sheets: gross
 
 def cis_pages():
     title = 'CIS MTD Spreadsheet for subcontractors (Excel & Google Sheets)'
-    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'CIS MTD Spreadsheet',
-            'image': OG_IMAGE,
+    prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'CIS MTD Spreadsheet', 'image': OG_IMAGE,
             'description': 'Record-keeping spreadsheet for CIS subcontractors under Making Tax Digital for Income Tax: gross pay, CIS deductions, materials/labour split, expenses, quarterly and bridging summaries.',
             'brand': {'@type': 'Brand', 'name': NAME}}
     if CIS_SALES_ON and CIS_PAY:
@@ -1952,7 +1951,7 @@ GUIDES = load_guides()
 
 def guide_pages():
     il = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': f'Making Tax Digital guides · {NAME}', 'url': BASE + '/guides/',
-          'inLanguage': 'en-GB', 'hasPart': [{'@type': 'Article', 'headline': g['title'], 'url': BASE + g['path']} for g in GUIDES]}
+          'inLanguage': 'en-GB', 'hasPart': [{'@type': 'WebPage', 'name': g['title'], 'url': BASE + g['path']} for g in GUIDES]}
     items = '<li><p class="byline">Facts checked ' + E(nice_date(DL.get('checked') or CHECKED)) + '</p><h2><a href="/do-i-need-mtd/">Do I need Making Tax Digital, and when?</a></h2><p>A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.</p></li>'
     items += '<li><p class="byline">Facts checked ' + E(nice_date(DL.get('checked') or CHECKED)) + '</p><h2><a href="/mtd-deadlines/">Making Tax Digital deadlines for 2026 to 2027</a></h2><p>Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.</p></li>'
     items += ''.join(f'''<li><p class="byline">Facts checked {E(nice_date(g["checked"]))}</p>
@@ -1971,7 +1970,7 @@ def guide_pages():
         crumbs = [('Home', '/'), ('Guides', '/guides/'), (g['short'], g['path'])]
         art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': g['title'], 'description': g['description'],
                'datePublished': g['published'], 'dateModified': g.get('modified') or g['checked'], 'inLanguage': 'en-GB', 'author': person_ld(),
-               'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/'},
+               'image': OG_IMAGE, 'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/', 'logo': LOGO_URL},
                'mainEntityOfPage': {'@type': 'WebPage', '@id': BASE + g['path']}, 'url': BASE + g['path']}
         ld = [art, crumb_ld(crumbs)] + ([faq_ld(g['qas'])] if g['qas'] else [])
         raw_title = g.get('meta_title') or g['short']
@@ -2105,8 +2104,9 @@ BLOG_LATEST_GUIDES = ['mtd-final-declaration', 'what-counts-towards-mtd-threshol
 def blog_pages():
     il = {'@context': 'https://schema.org', '@type': 'Blog', 'name': f'Founders Blog · {NAME}',
           'url': BASE + '/founders-blog/', 'inLanguage': 'en-GB', 'author': person_ld(),
-          'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': BASE + p['path'],
-                        'datePublished': p['date'], 'author': person_ld()} for p in POSTS]}
+          'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': BASE + p['path'], 'image': OG_IMAGE,
+                        'datePublished': p['date'], 'author': person_ld(),
+                        'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/', 'logo': LOGO_URL}} for p in POSTS]}
     items = ''.join(
         f'''<li><p class="byline">{E(nice_date(p["date"]))} · {E(p["author"])}</p>
 <h2><a href="{p["path"]}">{E(p["title"])}</a></h2>
@@ -2144,7 +2144,7 @@ def blog_pages():
             'headline': p['title'], 'description': p['description'] or p['title'],
             'datePublished': p['date'], 'dateModified': p['date'], 'inLanguage': 'en-GB',
             'author': person_ld(),
-            'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/'},
+            'image': OG_IMAGE, 'publisher': {'@type': 'Organization', 'name': NAME, 'url': BASE + '/', 'logo': LOGO_URL},
             'mainEntityOfPage': {'@type': 'WebPage', '@id': BASE + p['path']},
             'url': BASE + p['path'],
         }

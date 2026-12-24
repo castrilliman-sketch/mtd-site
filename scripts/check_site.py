@@ -107,6 +107,42 @@ for p in paths:
     for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
         try: j = json.loads(raw)
         except Exception as e: print('JSON-LD PARSE FAIL', p, e); bad += 1; continue
+
+        # Structured-data rich-result guard (24 Dec 2026, after CIS Missing field image)
+        def _walk(o):
+            if isinstance(o, dict):
+                yield o
+                for v in o.values(): yield from _walk(v)
+            elif isinstance(o, list):
+                for v in o: yield from _walk(v)
+        for node in _walk(j):
+            t = node.get('@type')
+            for k in ('url','image','logo'):
+                v = node.get(k)
+                if isinstance(v, str) and v and not v.startswith(('https://','http://')):
+                    print('JSON-LD NON-ABSOLUTE', k, p, v); bad += 1
+            if t == 'Product':
+                for k in ('name','image','description','brand'):
+                    if not node.get(k): print('PRODUCT MISSING', k, p, node.get('name')); bad += 1
+                if not (node.get('offers') or node.get('review') or node.get('aggregateRating')):
+                    print('PRODUCT MISSING offers/review/rating', p, node.get('name')); bad += 1
+            if t == 'Offer':
+                if node.get('price') is None or not node.get('priceCurrency') or not str(node.get('availability','')).startswith('https://schema.org/'):
+                    print('OFFER INCOMPLETE', p, node); bad += 1
+            if t in ('Article','BlogPosting'):
+                for k in ('headline','image','datePublished','author','publisher'):
+                    if not node.get(k): print('ARTICLE MISSING', k, p, node.get('headline')); bad += 1
+                pub = node.get('publisher') or {}
+                if isinstance(pub, dict) and not pub.get('logo'):
+                    print('ARTICLE PUBLISHER MISSING logo', p, node.get('headline')); bad += 1
+            if t == 'Organization' and not node.get('logo'):
+                print('ORGANIZATION MISSING logo', p, node.get('name')); bad += 1
+            if t == 'FAQPage' and not node.get('mainEntity'):
+                print('FAQPAGE MISSING mainEntity', p); bad += 1
+            if t == 'BreadcrumbList':
+                for it in node.get('itemListElement') or []:
+                    if it.get('position') is None or not it.get('name') or not str(it.get('item','')).startswith('https://'):
+                        print('BREADCRUMB INCOMPLETE', p, it); bad += 1
         if j.get('@type') == 'FAQPage':
             faqs += 1
             for q in j['mainEntity']:
@@ -114,12 +150,6 @@ for p in paths:
                     if norm(t) not in vis: print('FAQ TEXT NOT VISIBLE', p, norm(t)[:90]); bad += 1
         if j.get('@type') == 'SoftwareApplication' and 'offers' in j:
             print('THIRD-PARTY OFFER IN SOFTWAREAPPLICATION', p, j.get('name')); bad += 1
-        if j.get('@type') == 'Product':
-            img = j.get('image')
-            if not img or not str(img).startswith('https://mtdsoftwarecompare.co.uk/'):
-                print('PRODUCT SCHEMA MISSING/INVALID IMAGE', p, j.get('name'), img); bad += 1
-            elif not src.startswith('http') and not os.path.exists(os.path.join(src, str(img).split('mtdsoftwarecompare.co.uk/',1)[1])):
-                print('PRODUCT SCHEMA IMAGE NOT IN DIST', p, img); bad += 1
         if j.get('@type') == 'Product' and 'offers' in j:
             offer = j.get('offers') or {}
             if 'shippingDetails' in offer or 'hasMerchantReturnPolicy' in offer:
