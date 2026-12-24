@@ -1097,6 +1097,7 @@ CIS_DESC = 'CIS subcontractor MTD spreadsheet for Excel and Google Sheets: gross
 def cis_pages():
     title = 'CIS MTD Spreadsheet for subcontractors (Excel & Google Sheets)'
     prod = {'@context': 'https://schema.org', '@type': 'Product', 'name': 'CIS MTD Spreadsheet',
+            'image': OG_IMAGE,
             'description': 'Record-keeping spreadsheet for CIS subcontractors under Making Tax Digital for Income Tax: gross pay, CIS deductions, materials/labour split, expenses, quarterly and bridging summaries.',
             'brand': {'@type': 'Brand', 'name': NAME}}
     if CIS_SALES_ON and CIS_PAY:

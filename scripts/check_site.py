@@ -114,6 +114,12 @@ for p in paths:
                     if norm(t) not in vis: print('FAQ TEXT NOT VISIBLE', p, norm(t)[:90]); bad += 1
         if j.get('@type') == 'SoftwareApplication' and 'offers' in j:
             print('THIRD-PARTY OFFER IN SOFTWAREAPPLICATION', p, j.get('name')); bad += 1
+        if j.get('@type') == 'Product':
+            img = j.get('image')
+            if not img or not str(img).startswith('https://mtdsoftwarecompare.co.uk/'):
+                print('PRODUCT SCHEMA MISSING/INVALID IMAGE', p, j.get('name'), img); bad += 1
+            elif not src.startswith('http') and not os.path.exists(os.path.join(src, str(img).split('mtdsoftwarecompare.co.uk/',1)[1])):
+                print('PRODUCT SCHEMA IMAGE NOT IN DIST', p, img); bad += 1
         if j.get('@type') == 'Product' and 'offers' in j:
             offer = j.get('offers') or {}
             if 'shippingDetails' in offer or 'hasMerchantReturnPolicy' in offer:
