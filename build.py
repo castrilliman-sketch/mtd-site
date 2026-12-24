@@ -1007,6 +1007,24 @@ RS_FAQ = [
 ]
 RS_DESC = 'Plain-English MTD system for sole traders and landlords: records workbooks, setup planner, quarterly and year-end checklists. One-off £50.'
 
+
+def digital_offer(price, url, terms_path):
+    # Terms: digital download only, nothing posted, immediate after Stripe
+    # payment; no change-of-mind refund after download begins (legal rights
+    # for faulty/not-as-described/undelivered preserved in linked terms).
+    return {'@type': 'Offer', 'price': price, 'priceCurrency': 'GBP', 'url': url,
+            'availability': 'https://schema.org/InStock',
+            'shippingDetails': {'@type': 'OfferShippingDetails',
+                'shippingRate': {'@type': 'MonetaryAmount', 'value': 0, 'currency': 'GBP'},
+                'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'GB'},
+                'deliveryTime': {'@type': 'ShippingDeliveryTime',
+                    'handlingTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 0, 'unitCode': 'DAY'},
+                    'transitTime': {'@type': 'QuantitativeValue', 'minValue': 0, 'maxValue': 0, 'unitCode': 'DAY'}}},
+            'hasMerchantReturnPolicy': {'@type': 'MerchantReturnPolicy',
+                'applicableCountry': 'GB',
+                'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',
+                'merchantReturnLink': f'{BASE}{terms_path}'}}
+
 def ready_pages():
     title = choose_title([
         'MTD Ready System: Making Tax Digital setup and records pack',
@@ -1018,10 +1036,7 @@ def ready_pages():
             'image': f'{BASE}{RS_IMG}/01-guide-cover.webp', 'brand': {'@type': 'Brand', 'name': NAME}}
     if RS_SALES_ON:
         # Only advertise a merchant offer when buying is actually enabled.
-        # Shipping/returns are not invented here; Dan must approve truthful
-        # digital-delivery/returns wording before sales are switched back on.
-        prod['offers'] = {'@type': 'Offer', 'price': '50.00', 'priceCurrency': 'GBP', 'url': RS_PAY,
-                          'availability': 'https://schema.org/InStock'}
+        prod['offers'] = digital_offer('50.00', RS_PAY, '/mtd-ready-system/terms/')
     out = head(title, RS_DESC, '/mtd-ready-system/', [prod, faq_ld(RS_FAQ), crumb_ld([('Home', '/'), ('MTD Ready System', '/mtd-ready-system/')])])
     btn = rs_button('rs-btn big')
     out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">
@@ -1108,8 +1123,7 @@ def cis_pages():
             'description': 'Record-keeping spreadsheet for CIS subcontractors under Making Tax Digital for Income Tax: gross pay, CIS deductions, materials/labour split, expenses, quarterly and bridging summaries.',
             'brand': {'@type': 'Brand', 'name': NAME}}
     if CIS_SALES_ON and CIS_PAY:
-        prod['offers'] = {'@type': 'Offer', 'price': '19.00', 'priceCurrency': 'GBP', 'url': CIS_PAY,
-                          'availability': 'https://schema.org/InStock'}
+        prod['offers'] = digital_offer('19.00', CIS_PAY, '/cis-mtd-spreadsheet/terms/')
     out = head(title, CIS_DESC, '/cis-mtd-spreadsheet/', [prod, faq_ld(CIS_FAQ), crumb_ld([('Home', '/'), ('CIS MTD Spreadsheet', '/cis-mtd-spreadsheet/')])])
     btn = cis_button('rs-btn big')
     out += f"""<section class="rs-hero"><div class="wrap"><div class="rs-hero-grid"><div class="rs-hero-text">

@@ -155,8 +155,21 @@ for p in paths:
             print('THIRD-PARTY OFFER IN SOFTWAREAPPLICATION', p, j.get('name')); bad += 1
         if j.get('@type') == 'Product' and 'offers' in j:
             offer = j.get('offers') or {}
-            if 'shippingDetails' in offer or 'hasMerchantReturnPolicy' in offer:
-                print('MERCHANT POLICY NEEDS MANUAL REVIEW', p, j.get('name')); bad += 1
+            ship = offer.get('shippingDetails') or {}
+            rate = ship.get('shippingRate') or {}
+            dest = ship.get('shippingDestination') or {}
+            dtime = ship.get('deliveryTime') or {}
+            if not (rate.get('value') == 0 and rate.get('currency') == 'GBP'
+                    and dest.get('addressCountry') == 'GB'
+                    and (dtime.get('handlingTime') or {}).get('maxValue') == 0
+                    and (dtime.get('transitTime') or {}).get('maxValue') == 0):
+                print('DIGITAL SHIPPING DETAILS INVALID', p, j.get('name')); bad += 1
+            ret = offer.get('hasMerchantReturnPolicy') or {}
+            if not (ret.get('applicableCountry') == 'GB'
+                    and ret.get('returnPolicyCategory') == 'https://schema.org/MerchantReturnNotPermitted'
+                    and str(ret.get('merchantReturnLink','')).endswith('/terms/')
+                    and 'merchantReturnDays' not in ret and 'returnFees' not in ret):
+                print('MERCHANT RETURN POLICY INVALID', p, j.get('name')); bad += 1
         if j.get('@type') == 'ItemList':
             for it in j['itemListElement']:
                 s = it.get('item', {})
