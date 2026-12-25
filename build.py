@@ -234,6 +234,11 @@ N_HMRC = len(products)  # HMRC-recognised products listed, after config/excluded
 N_PRICE_CHECKED = len(PRICE_CHECKED)  # price verified on the provider's own site
 N_PRICE_UNVERIFIED = sum(1 for p in products if p.get('price_unverifiable'))
 N_NOT_YET_CHECKED = N_HMRC - N_PRICE_CHECKED - N_PRICE_UNVERIFIED
+# Latest genuine provider-page recheck, derived from the data — never hardcode
+# or bump this date without reading provider pages again. Products not read
+# that day keep their own earlier price_checked date on their product page.
+LATEST_PRICE_CHECK = max(p['price_checked'] for p in products)
+N_LATEST_PRICE_CHECK = sum(1 for p in products if p['price_checked'] == LATEST_PRICE_CHECK)
 assert N_PRICE_CHECKED + N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED == N_HMRC, (
     N_HMRC, N_PRICE_CHECKED, N_PRICE_UNVERIFIED, N_NOT_YET_CHECKED)
 _price_gap = [p['name'] for p in PRICE_CHECKED if not p.get('price_text') or p['price_text'] == 'unknown']
@@ -371,7 +376,9 @@ def finder_payload():
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
 
 def update_note():
-    return (f'<p class="source-note update-note">How our dates work: HMRC list read {nice_date(HMRC_DATE)} · '
+    return (f'<p class="source-note update-note"><strong>Latest provider recheck: {nice_date(LATEST_PRICE_CHECK)}</strong> '
+            f'({N_LATEST_PRICE_CHECK} provider pages read that day; products not read that day keep their own earlier checked date). '
+            f'How our dates work: HMRC list read {nice_date(HMRC_DATE)} · '
             'Prices checked on provider sites (date on each product page) · Guides checked against GOV.UK '
             '(date on each guide). We never change a date without rechecking.</p>')
 
@@ -839,7 +846,7 @@ def home():
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Latest provider recheck {nice_date(LATEST_PRICE_CHECK)} — {N_LATEST_PRICE_CHECK} provider pages read that day; each product page shows its own checked date</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
 {ready_home_strip()}
 <section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
 <a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
