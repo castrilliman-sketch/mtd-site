@@ -812,7 +812,7 @@ def home():
 <td data-label="Type">{' '.join(f'<span class="tag">{t}</span>' for t in types(p)) or dash('Not listed by HMRC')}</td>
 <td data-label="Income sources">{', '.join(inc) or dash('Not listed by HMRC')}</td>
 <td data-label="Submits">{'Updates + tax return' if p['tax_return'] else 'Quarterly updates only'}</td>
-<td data-label="CIS on tax return">{cell_yn(p['cis'], 'Not listed by HMRC')}</td><td data-label="Joint property">{cell_yn(p['joint_property'], 'Joint property not yet checked')}</td></tr>'''
+<td data-label="CIS on tax return">{cell_yn(p['cis'], 'Not listed by HMRC')}</td><td class="joint-col" data-label="Joint property">{cell_yn(p['joint_property'], 'Joint property not yet checked')}</td></tr>'''
         (unverified_rows if is_unverif else rows[p['featured']]).append(_row)
     assert len(unverified_rows) == N_PRICE_UNVERIFIED, (len(unverified_rows), N_PRICE_UNVERIFIED)
     free_list = ''.join(f'<li><a href="/software/{p["slug"]}/">{E(p["name"])}</a>: {E(p["price_text"])}{" – " + E(p["price_note"]) if p.get("price_note") else ""}</li>' for p in free_checked)
@@ -847,14 +847,6 @@ def home():
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
 <ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Latest provider recheck {nice_date(LATEST_PRICE_CHECK)} — {N_LATEST_PRICE_CHECK} provider pages read that day; each product page shows its own checked date</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
-{ready_home_strip()}
-<section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
-<a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
-<a class="start-card" href="#finder" data-finder-who="landlord"><strong>I'm a landlord</strong><span>Software for UK property income</span><span class="start-arrow" aria-hidden="true">→</span></a>
-<a class="start-card" href="/guides/free-mtd-software/"><strong>Free software</strong><span>Free plans and their limits, checked</span><span class="start-arrow" aria-hidden="true">→</span></a>
-<a class="start-card" href="/guides/mtd-final-declaration/"><strong>Final declaration</strong><span>Software that files the tax return too</span><span class="start-arrow" aria-hidden="true">→</span></a>
-<a class="start-card" href="/guides/mtd-spreadsheets-bridging-software/"><strong>Keep my spreadsheet</strong><span>Bridging software and digital links</span><span class="start-arrow" aria-hidden="true">→</span></a>
-</div></section>
 <form class="finder" id="finder" action="/#directory" method="get">
 <h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
@@ -893,6 +885,14 @@ def home():
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
+{ready_home_strip()}
+<section class="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2><div class="start-grid">
+<a class="start-card" href="#finder" data-finder-who="sole"><strong>I'm a sole trader</strong><span>Software for self-employment income</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="#finder" data-finder-who="landlord"><strong>I'm a landlord</strong><span>Software for UK property income</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/free-mtd-software/"><strong>Free software</strong><span>Free plans and their limits, checked</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/mtd-final-declaration/"><strong>Final declaration</strong><span>Software that files the tax return too</span><span class="start-arrow" aria-hidden="true">→</span></a>
+<a class="start-card" href="/guides/mtd-spreadsheets-bridging-software/"><strong>Keep my spreadsheet</strong><span>Bridging software and digital links</span><span class="start-arrow" aria-hidden="true">→</span></a>
+</div></section>
 <section class="start-dates" aria-labelledby="start-dates-h"><h2 id="start-dates-h">MTD start dates</h2><div class="date-cards"><div><strong>6 April 2026</strong><span>Qualifying income over £50,000</span></div><div><strong>6 April 2027</strong><span>Qualifying income over £30,000 — around 1,077,000 more people (HMRC estimate based on 2024 to 2025 returns)</span></div><div><strong>6 April 2028</strong><span>Qualifying income over £20,000</span></div></div><p class="date-links"><a href="/do-i-need-mtd/">See the start dates explained</a> · <a href="/mtd-deadlines/">All MTD deadlines</a></p></section>
 <section class="popular-section" aria-labelledby="popular-h"><h2 class="picks-h" id="popular-h">Popular picks</h2><div class="pcards row" id="popular">{popular_html}</div></section>
 </div></section>
@@ -914,6 +914,7 @@ def home():
 <label><input type="checkbox" data-f="cis"> CIS ready</label>
 <label><input type="checkbox" data-f="tax_return"> Files tax return too</label>
 <label><input type="checkbox" data-f="joint"> Joint property (confirmed)</label>
+<label><input type="checkbox" id="joint-col-toggle"> Show joint property column</label>
 <label><input type="checkbox" data-f="calendar"> Calendar update periods</label>
 <label><input type="checkbox" data-f="checked"> Price-checked only</label>
 <label class="pcf"><input type="checkbox" id="pcf" checked> Show price-checked first</label>
@@ -921,9 +922,10 @@ def home():
 </form>
 <p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} of {n} HMRC-recognised products shown. {N_PRICE_CHECKED} of {n} are price-checked</p>
 <p class="legend">Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out. <span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
-<div class="tablewrap"><table class="dir" id="dir"><thead><tr>
+<noscript><style>table.dir.hide-joint .joint-col{display:table-cell}</style></noscript>
+<div class="tablewrap"><table class="dir hide-joint" id="dir"><thead><tr>
 <th data-k="name" aria-sort="none"><button aria-label="Sort by software name">Software <span aria-hidden="true">↕</span></button></th><th data-k="price" aria-sort="none"><button aria-label="Sort by price">Price (from) <span aria-hidden="true">↕</span></button></th><th data-k="free" aria-sort="none"><button aria-label="Sort by genuinely free">Genuinely free <span aria-hidden="true">↕</span></button></th>
-<th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis" aria-sort="none"><button aria-label="Sort by CIS on tax return">CIS on tax return <span aria-hidden="true">↕</span></button></th><th data-k="joint" aria-sort="none"><button aria-label="Sort by joint property">Joint property <span aria-hidden="true">↕</span></button></th>
+<th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis" aria-sort="none"><button aria-label="Sort by CIS on tax return">CIS on tax return <span aria-hidden="true">↕</span></button></th><th class="joint-col" data-k="joint" aria-sort="none"><button aria-label="Sort by joint property">Joint property <span aria-hidden="true">↕</span></button></th>
 </tr></thead><tbody class="g-featured"><tr class="grp" data-grp="featured"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Featured ({len(rows[True])})</th></tr>{''.join(rows[True])}</tbody>
 <tbody class="g-rest"><tr class="grp" data-grp="rest"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Best of the rest ({len(rows[False])})</th></tr>{''.join(rows[False])}</tbody>
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>

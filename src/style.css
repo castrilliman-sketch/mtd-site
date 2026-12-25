@@ -670,3 +670,4 @@ img{max-width:100%;height:auto}
 .matches-more a{color:#f6d365;font-weight:800}
 @media(max-width:900px){.matches-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.matches{padding:14px}.matches-cards{grid-template-columns:1fr}.matches-cards .pcard{padding:15px}.matches-cards .pcard-cta .btn{min-height:52px;display:flex;align-items:center;justify-content:center}}
+table.dir.hide-joint .joint-col{display:none}
