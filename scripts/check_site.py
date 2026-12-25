@@ -102,6 +102,22 @@ if not src.startswith('http'):
     if 'coconut-free' in _gf or 'filethat' in _gf:
         print('SEMANTIC FREE CONTRADICTION coconut/filethat in free list'); bad += 1
 
+# Count/years drift guard (25 Dec 2026): every rendered price-checked count
+# must equal dist/data/products.json counts.price_checked (single build
+# variable N_PRICE_CHECKED); experience is 25+ years everywhere.
+if not src.startswith('http'):
+    _counts = _json.load(open(os.path.join(ROOT, 'dist/data/products.json')))['counts']
+    _n = _counts['price_checked']
+    for _root, _dirs, _files in os.walk(os.path.join(ROOT, 'dist')):
+        for _f in _files:
+            if not _f.endswith(('.html', '.txt')): continue
+            _t = open(os.path.join(_root, _f)).read()
+            for _m in re.finditer(r'(\d+) (?:price-checked|prices were checked|product listings in our directory whose prices)', _t):
+                if int(_m.group(1)) != _n:
+                    print('PRICE-CHECKED COUNT DRIFT', os.path.join(_root, _f), _m.group(0), 'expected', _n); bad += 1
+            if re.search(r'\b(?:20|25) years\b', _t):
+                print('EXPERIENCE YEARS DRIFT (must be 25+ years)', os.path.join(_root, _f)); bad += 1
+
 for p in paths:
     h = get(p); vis = visible(h)
     # Google tag duplicate guard (24 Dec 2026): exact snippet once, after <head>.

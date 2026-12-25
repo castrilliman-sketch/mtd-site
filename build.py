@@ -1896,6 +1896,8 @@ def tok_answer_table(kind):
 
 GUIDE_TOKENS = {
     'products_total': lambda: str(N_HMRC),  # HMRC-recognised products listed
+    'price_checked_total': lambda: str(N_PRICE_CHECKED),
+    'price_unverified_total': lambda: str(N_PRICE_UNVERIFIED),
     'free_total': lambda: str(len(HMRC_FREE)),
     'genuine_free_total': lambda: str(len(FREE)),
     'free_checked_n': lambda: str(len(FREE_CHECKED)),
@@ -2256,7 +2258,7 @@ def other_pages():
            [('Home', '/'), ('How we check', '/methodology/')])
     about_person = person_ld()
     about_person['description'] = (
-        "Daniel Wyatt founded MTD Software Compare in September 2026. He has spent the past 25 years "
+        "Daniel Wyatt founded MTD Software Compare in September 2026. He has spent the past 25+ years "
         "working in London’s financial district, including complaints handling and credit control, "
         "and training and managing teams of new starters."
     )
@@ -2264,7 +2266,7 @@ def other_pages():
     about_crumbs = [('Home', '/'), ('About MTD Software Compare', '/about/')]
     about_body = f'''
 <p class="lead">MTD Software Compare was founded in September 2026 by London-based entrepreneur Daniel Wyatt.</p>
-<p>Daniel has spent the past 25 years working in London’s financial district. He worked for Aktiv Kapital, now known as PRA Group, the UK’s leading debt purchasing company, gaining hands-on experience in complaints handling and credit control. He later worked in credit control for a consumer loan company, where he also took a lead role in training and managing teams of new starters.</p>
+<p>Daniel has spent the past 25+ years working in London’s financial district. He worked for Aktiv Kapital, now known as PRA Group, the UK’s leading debt purchasing company, gaining hands-on experience in complaints handling and credit control. He later worked in credit control for a consumer loan company, where he also took a lead role in training and managing teams of new starters.</p>
 <p>That experience has shown Daniel money matters from both sides: how businesses and regulators communicate, and how difficult that language can be for the consumers on the receiving end.</p>
 <p>Daniel built this site to close that gap. Making Tax Digital is a major change for landlords and sole traders, yet much of the information available is either full of jargon or written as a sales pitch. MTD Software Compare provides plain English, facts regularly checked against GOV.UK and software providers’ own websites, and a clear way to compare the available options.</p>
 <p>We use AI to gather and organise information quickly, but a human always checks the results before anything is published on this site. We may receive a fee or earn commission from some featured providers, but the facts about every product are checked in the same way.</p>
@@ -2471,7 +2473,7 @@ def llms_txt():
         item('Free MTD Ready Kit', '/free-mtd-kit/', ('Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, a calendar file and email reminders 7 days before each HMRC deadline. Sourced from GOV.UK.' if EMAIL_ON else 'Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, and a calendar file with an alert 7 days before each HMRC deadline. Download from the page; no email address needed. Sourced from GOV.UK.')),
         item('The MTD Toolkit', '/toolkit/', 'Business banking, saving for your tax bill, insurance, landlord essentials and bookkeeping add-ons for sole traders and landlords going digital.'),
         item('How we check', '/methodology/', 'Where the software data comes from, how prices are checked, what "unknown" means, and how the directory is ordered.'),
-        item('About MTD Software Compare', '/about/', f'Founded in September 2026 by Daniel Wyatt, who has spent the past 25 years working in London’s financial district. Plain English and facts regularly checked against GOV.UK and software providers’ own websites.'),
+        item('About MTD Software Compare', '/about/', f'Founded in September 2026 by Daniel Wyatt, who has spent the past 25+ years working in London’s financial district. Plain English and facts regularly checked against GOV.UK and software providers’ own websites.'),
         item('Affiliate disclosure', '/affiliate-disclosure/', 'How this site makes money.'),
         item('Privacy', '/privacy/', 'Privacy information for this site.'),
         '',

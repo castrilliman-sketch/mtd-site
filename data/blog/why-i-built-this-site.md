@@ -2,10 +2,10 @@
 title: Why I built this site
 date: 2026-11-18
 author: Daniel Wyatt
-description: Daniel Wyatt on 20 years in London finance, and why Making Tax Digital needs a plain-English comparison of HMRC-recognised software.
+description: Daniel Wyatt on 25+ years in London finance, and why Making Tax Digital needs a plain-English comparison of HMRC-recognised software.
 ---
 
-I've spent 20 years working in finance in London. That time has been in debt purchasing, complaints handling and credit control for a consumer loan company, and I've also trained and managed teams of new starters.
+I've spent 25+ years working in finance in London. That time has been in debt purchasing, complaints handling and credit control for a consumer loan company, and I've also trained and managed teams of new starters.
 
 What that gave me was a view from both sides. I've seen how businesses and regulators talk, and I've seen how hard that language can be for the people on the receiving end. Technical wording that makes sense inside an office can leave someone unsure what they actually have to do.
 
