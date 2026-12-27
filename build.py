@@ -922,7 +922,7 @@ def home():
 </form>
 <p class="count" id="count" data-hmrc="{n}" data-price-checked="{N_PRICE_CHECKED}" aria-live="polite">{n} of {n} HMRC-recognised products shown. {N_PRICE_CHECKED} of {n} are price-checked</p>
 <p class="legend">Featured products first, then Best of the rest. Products whose price we could not verify are listed last, greyed out. <span class="u" aria-hidden="true">–</span> means we haven't checked it yet, or HMRC doesn't list it. Hover or tap a dash for details.</p>
-<noscript><style>table.dir.hide-joint .joint-col{display:table-cell}</style></noscript>
+<noscript><style>table.dir.hide-joint .joint-col{{display:table-cell}}</style></noscript>
 <div class="tablewrap"><table class="dir hide-joint" id="dir"><thead><tr>
 <th data-k="name" aria-sort="none"><button aria-label="Sort by software name">Software <span aria-hidden="true">↕</span></button></th><th data-k="price" aria-sort="none"><button aria-label="Sort by price">Price (from) <span aria-hidden="true">↕</span></button></th><th data-k="free" aria-sort="none"><button aria-label="Sort by genuinely free">Genuinely free <span aria-hidden="true">↕</span></button></th>
 <th>Type</th><th>Income sources</th><th>Submits</th><th data-k="cis" aria-sort="none"><button aria-label="Sort by CIS on tax return">CIS on tax return <span aria-hidden="true">↕</span></button></th><th class="joint-col" data-k="joint" aria-sort="none"><button aria-label="Sort by joint property">Joint property <span aria-hidden="true">↕</span></button></th>
