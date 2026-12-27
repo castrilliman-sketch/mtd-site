@@ -1,8 +1,9 @@
 {
- "_note": "Dan rule 24 Dec 2026: genuinely-free list only where provider proof of ongoing free MTD submission was read in full recheck. No free/no proof = normal directory only. HMRC free_version remains separate. Provisional held out pending fresh proof: tide-accounting (snippet only), keepr (stale copy), smartpropertymanager-com (inference).",
- "checked": "2026-12-24",
+ "_note": "Dan rule 24 Dec 2026: genuinely-free list only where provider proof of ongoing free MTD submission was read in full recheck. No free/no proof = normal directory only. HMRC free_version remains separate. Provisional held out pending fresh proof: tide-accounting (snippet only), keepr (stale copy), smartpropertymanager-com (inference). ActiveSoft-MTD added 27 Dec 2026: provider pricing proof free forever quarterly+final, no card.",
+ "checked": "2026-12-27",
  "genuinely_free": [
   "aligned-tax-mtd-for-spreadsheets",
+  "activesoft-mtd",
   "clear-books-free",
   "diy-tax",
   "easytax",
