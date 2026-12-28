@@ -1318,7 +1318,7 @@
   "Zoho": {
    "price_text": "Free plan; paid from £10/month billed annually",
    "price_from_gbp_month": 0,
-   "price_note": "Free plan £0; Standard £12/month or £10/month billed annually; Professional £24/£20, Premium £30/£25. Prices exclusive of local taxes. Free-plan MTD Income Tax quarterly/final-declaration detail not verified on 16 December 2026 (pricing page lists MTD VAT on Free).",
+   "price_note": "Free plan £0; Standard £12/month or £10/month billed annually; Professional £24/£20, Premium £30/£25. Prices exclusive of local taxes. Zoho says its free plan covers sole traders and landlords from digital records to quarterly updates and the final declaration for £0 (checked 27 December 2026); Zoho also offers a bridging version using a spreadsheet template.",
    "price_source": "https://www.zoho.com/uk/books/making-tax-digital-accounting-software/",
    "joint": "unknown",
    "affiliate": {

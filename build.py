@@ -41,7 +41,7 @@ ELIGIBILITY_URL = 'https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-
 OG_IMAGE = BASE + '/assets/og-image.png'
 LOGO_URL = BASE + '/assets/apple-touch-icon.png'
 OPERATOR = (SITE.get('operator_name') or '').strip() or 'Daniel Wyatt'
-OPERATOR_ORG = (SITE.get('operator_org') or '').strip() or 'CastilliAI'
+OPERATOR_ORG = (SITE.get('operator_org') or '').strip() or 'Castilliai'
 OPERATOR_ORG_URL = (SITE.get('operator_org_url') or '').strip() or 'https://www.castilliai.com/'
 CONTACT_EMAIL = (SITE.get('contact_email') or '').strip()
 FINDER = 'https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/'
@@ -239,6 +239,10 @@ N_NOT_YET_CHECKED = N_HMRC - N_PRICE_CHECKED - N_PRICE_UNVERIFIED
 # that day keep their own earlier price_checked date on their product page.
 LATEST_PRICE_CHECK = max(p['price_checked'] for p in products)
 N_LATEST_PRICE_CHECK = sum(1 for p in products if p['price_checked'] == LATEST_PRICE_CHECK)
+# Full recheck = the day the most provider pages were read (24 Dec 2026, 108).
+# A later single-product check must not replace it as the headline date.
+from collections import Counter as _Counter
+FULL_RECHECK, N_FULL_RECHECK = _Counter(p['price_checked'] for p in products if p['price_checked']).most_common(1)[0]
 assert N_PRICE_CHECKED + N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED == N_HMRC, (
     N_HMRC, N_PRICE_CHECKED, N_PRICE_UNVERIFIED, N_NOT_YET_CHECKED)
 _price_gap = [p['name'] for p in PRICE_CHECKED if not p.get('price_text') or p['price_text'] == 'unknown']
@@ -376,8 +380,8 @@ def finder_payload():
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
 
 def update_note():
-    return (f'<p class="source-note update-note"><strong>Latest provider recheck: {nice_date(LATEST_PRICE_CHECK)}</strong> '
-            f'({N_LATEST_PRICE_CHECK} provider pages read that day; products not read that day keep their own earlier checked date). '
+    return (f'<p class="source-note update-note"><strong>Latest full provider recheck: {nice_date(FULL_RECHECK)}</strong> '
+            f'({N_FULL_RECHECK} provider pages read that day; latest single-product checks {nice_date(LATEST_PRICE_CHECK)}; every product page shows its own checked date). '
             f'How our dates work: HMRC list read {nice_date(HMRC_DATE)} · '
             'Prices checked on provider sites (date on each product page) · Guides checked against GOV.UK '
             '(date on each guide). We never change a date without rechecking.</p>')
@@ -566,7 +570,8 @@ def add_page_affiliate_notes(content, path=None):
         return content
     if not AFF_LINK_RE.search(content[m.end():end]):
         return content
-    top = f'<div class="wrap aff-page-top">{AFF_PAGE_NOTE}</div>'
+    # Dan: positives lead; disclosure once, small (footer), not a headline.
+    top = '' if path == '/' else f'<div class="wrap aff-page-top">{AFF_PAGE_NOTE}</div>'
     # Homepage rule: exactly two disclaimer placements — this top disclosure
     # and the footer disclaimer. Other pages keep top and bottom notes.
     bottom = '' if path == '/' else f'<div class="wrap aff-page-bottom">{AFF_PAGE_NOTE}</div>'
@@ -840,14 +845,14 @@ def home():
         f"Compare {n} HMRC-recognised Making Tax Digital apps today",
         f"Compare {n} HMRC-recognised Making Tax Digital apps",
     ]),
-               f"MTD software comparison: all {n} HMRC-recognised Making Tax Digital products, {N_PRICE_CHECKED} price-checked. Find free, cheap, landlord and sole trader options.",
+               f"Compare all {n} HMRC-recognised MTD products: {N_PRICE_CHECKED} price-checked, {len([p for p in products if p['genuinely_free']])} genuinely free, for landlords and sole traders.",
                "/", [web, il, faq_ld(qas)])
     out += f'''<section class="hero funnel"><div class="wrap">
 <p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Latest provider recheck {nice_date(LATEST_PRICE_CHECK)} — {N_LATEST_PRICE_CHECK} provider pages read that day; each product page shows its own checked date</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Full provider recheck {nice_date(FULL_RECHECK)} — {N_FULL_RECHECK} provider pages read</li><li>{len([p for p in products if p['genuinely_free']])} genuinely free plans proven</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
 <form class="finder" id="finder" action="/#directory" method="get">
 <h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
@@ -934,7 +939,7 @@ def home():
 <p class="source-note">Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website.</p>
 </section>
 <section class="free-home card"><h2>Free MTD software</h2>
-<p>{len(free_checked)} products have a genuinely free MTD plan proven on the provider's own website (checked 24 December 2026). Products with no free plan, or no proof of one, are in the normal list only. Free plans usually have limits.</p>
+<p>{len(free_checked)} products have a genuinely free MTD plan proven on the provider's own website (full recheck 24 December 2026, latest checks 27 December 2026). Products with no free plan, or no proof of one, are in the normal list only. Free plans usually have limits.</p>
 <p><a class="btn ghost" href="/guides/free-mtd-software/">See free plans and their catches</a></p>
 </section>
 <section class="tools-section" aria-labelledby="tools-h"><h2 id="tools-h">Tools to get ready</h2><div class="tools-grid">{toolkit_cta('directory')}</div></section>
@@ -2461,6 +2466,8 @@ def llms_txt():
         '',
         f'The site is run by {OPERATOR} in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).',
         '',
+        f"{len(FREE)} products have a genuinely free MTD plan proven on the provider's own website. HMRC list read {nice_date(HMRC_DATE)}; latest full provider recheck {nice_date(FULL_RECHECK)} ({N_FULL_RECHECK} provider pages read that day).",
+        '',
         f"It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists {N_HMRC} HMRC-recognised products. A price has been checked on the provider's own website for {N_PRICE_CHECKED} of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.",
         '',
         'This site gives general information only. It is not tax, legal or financial advice.',
@@ -2526,8 +2533,8 @@ def seo_files():
     template_updated = '2026-12-17'
     def lastmod(lm):
         return max(d for d in (_iso_date(lm), template_updated) if d) or data_date
-    urls = [('/', '2026-12-17'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/cis-mtd-spreadsheet/', CIS_DATE), ('/cis-mtd-spreadsheet/terms/', CIS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', CHECKED),
-            ('/about/', CHECKED), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
+    urls = [('/', '2026-12-27'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/cis-mtd-spreadsheet/', CIS_DATE), ('/cis-mtd-spreadsheet/terms/', CIS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', '2026-12-24'),
+            ('/about/', '2026-12-27'), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g.get('modified') or g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g.get('modified') or g['checked']) for g in GUIDES]
     urls += [(f"/software/{p['slug']}/", max(d for d in (_iso_date(p.get('price_checked')), _iso_date(HMRC_DATE)) if d)) for p in products if p['slug'] in INDEXABLE]
