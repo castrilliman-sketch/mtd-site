@@ -9000,6 +9000,8 @@
    "price_unverifiable": false,
    "website_claims": {
     "checked": "2026-12-29",
+    "claim_start": "2026-12-29",
+    "claim_until": "2027-01-28",
     "source": "https://tradekitapp.co.uk/",
     "operating_system": "Web, iOS, Android",
     "rows": [
