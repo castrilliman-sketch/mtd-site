@@ -52,6 +52,7 @@ thead th{background:#f0f2f5;position:sticky;top:0;white-space:nowrap}
 th button{all:unset;cursor:pointer;font-weight:700}th button::after{content:" ↕";color:#9aa3b2;font-weight:400}
 th[aria-sort=ascending] button::after{content:" ↑";color:var(--brand)}th[aria-sort=descending] button::after{content:" ↓";color:var(--brand)}
 td.name a{font-weight:700;text-decoration:none}
+.company-claims tfoot td{color:#b00020}
 .y{color:#065f46;font-weight:700}.n{color:var(--no)}.d{color:var(--dev)}.u{color:var(--no);font-style:italic}
 .tag{display:inline-block;font-size:.75rem;background:#eef1f5;border-radius:4px;padding:1px 6px;margin:1px 2px 1px 0;white-space:nowrap}
 .tag.v{background:#e3f3ea;color:#065f46}

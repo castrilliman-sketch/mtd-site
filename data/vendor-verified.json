@@ -911,13 +911,32 @@
    "joint": "unknown"
   },
   "TradeKit": {
-   "price_checked": "2026-12-24",
-   "price_text": "Free plan £0; Pro £10.99/month or £99.99/year",
-   "price_note": "Everything free for 30 days with no card. After that, Pro is £10.99/month or £99.99/year, or stay on the free plan and keep filing. Free plan covers one self-employment business, 3 invoices/month and 20 receipt reads/month, with MTD quarterly updates and the Final Declaration included, no time limit. VAT status not stated on tradekitapp.co.uk.",
+   "price_checked": "2026-12-29",
+   "price_text": "Free plan £0; Pro £10.99/month or £99.99/year, no VAT added",
+   "price_note": "Everything free for 30 days with no card. After that, Pro is £10.99/month or £99.99/year, no VAT added — that is the total paid — or stay on the free plan and keep filing. Free plan covers one self-employment business, 3 invoices/month and 20 receipt reads/month, with MTD quarterly updates and the Final Declaration included, no time limit.",
    "price_source": "https://tradekitapp.co.uk/",
    "price_from_gbp_month": 0,
    "price_from_gbp_year": null,
-   "joint": "unknown"
+   "joint": "unknown",
+   "website_claims": {
+    "checked": "2026-12-29",
+    "source": "https://tradekitapp.co.uk/",
+    "operating_system": "Web, iOS, Android",
+    "rows": [
+     [
+      "Platforms",
+      "Available on web, iOS and Android. On iPhone and iPad, connecting to HMRC and filing are done on the TradeKit website using the same account, not inside the app."
+     ],
+     [
+      "Final Declaration covers",
+      "Self-employment, UK property and foreign property, plus UK and foreign dividends, PAYE, pension contributions, Gift Aid and the High Income Child Benefit Charge."
+     ],
+     [
+      "Final Declaration does not cover",
+      "Savings interest, capital gains and partnership income are not included."
+     ]
+    ]
+   }
   },
   "TradeKit Free": {
    "price_checked": "2026-12-24",
