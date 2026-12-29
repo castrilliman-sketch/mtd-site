@@ -153,6 +153,7 @@ for r in HM['products']:
         'price_from_gbp_month': v.get('price_from_gbp_month'), 'price_from_gbp_year': v.get('price_from_gbp_year'),
         'price_source': v.get('price_source'), 'price_checked': (v.get('price_checked') or CHECKED) if v else None,
         'price_unverifiable': v.get('price_unverifiable', False),
+        'website_claims': v.get('website_claims'),
         'joint_property': v.get('joint', 'unknown'), 'joint_source': v.get('joint_source'),
         'affiliate_programme': v.get('affiliate', {'status': 'unknown'}),
         'affiliate_url': AFF.get(slug, ''),
@@ -784,7 +785,7 @@ def software_ld_item(p):
     for those products. Visible checked prices remain in the page content.
     """
     return {'@type': 'SoftwareApplication', 'name': p['name'], 'url': f'{BASE}/software/{p["slug"]}/',
-            'applicationCategory': 'FinanceApplication', 'operatingSystem': 'Web' if 'Web browser' in p['software_type'] else (p['compatible_with'] if p['compatible_with'] != 'unknown' else 'Web')}
+            'applicationCategory': 'FinanceApplication', 'operatingSystem': (p.get('website_claims') or {}).get('operating_system') or ('Web' if 'Web browser' in p['software_type'] else (p['compatible_with'] if p['compatible_with'] != 'unknown' else 'Web'))}
 
 # ---------- homepage ----------
 def home():
@@ -1372,7 +1373,7 @@ def product_page(p):
     desc = next((c for c in cands if fit_desc(c) == c), cands[-1])
     desc = fit_desc(desc)
     app = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': p['name'], 'applicationCategory': 'FinanceApplication',
-           'operatingSystem': p['compatible_with'] if p['compatible_with'] != 'unknown' else None, 'url': p['website'],
+           'operatingSystem': (p.get('website_claims') or {}).get('operating_system') or (p['compatible_with'] if p['compatible_with'] != 'unknown' else None), 'url': p['website'],
            'description': re.sub('<[^>]+>', '', summary)}
     app = {k: v for k, v in app.items() if v is not None}
     crumbs = [('Home', '/'), ('MTD software', '/#directory'), (p['name'], f"/software/{p['slug']}/")]
@@ -1391,6 +1392,14 @@ def product_page(p):
     alts.sort(key=lambda a: (not a['featured'], not a['affiliate_url'], featured_rank(a), is_free_variant(a), a['sort_price'] if a['sort_price'] is not None else 999, a['name']))
     alt_html = ''.join(f'<li><a href="/software/{a["slug"]}/">{E(a["name"])}</a>{placement_tags(a)}: {card_price(a)}</li>' for a in alts[:5])
     tr_rows = ''.join(f'<tr><td>{E(k)}</td><td>{yn(v)}</td></tr>' for k, v in tr.items())
+    wc = p.get('website_claims') or {}
+    wc_rows = ''.join(f'<tr><td>{E(a)}</td><td>{E(b)}</td></tr>' for a, b in wc.get('rows', []))
+    website_claims_block = ''
+    if wc_rows:
+        website_claims_block = f'''<h2>Additional company claims — not HMRC claims</h2>
+<p>{E(p['name'])}'s own website makes the following claims. They are shown separately because HMRC's table above does not say the same thing. Checked {nice_date(wc['checked'])} on <a href="{E(wc['source'])}" rel="noopener" target="_blank">{E(p['name'])}'s website</a>.</p>
+<div class="tablewrap company-claims"><table><thead><tr><th>Company claim</th><th>What {E(p['name'])}'s website says</th></tr></thead><tbody>{wc_rows}</tbody><tfoot><tr><td colspan="2">Additional company claims not yet verified on HMRC website. Once verified, we remove them from this holding table and confirm them on the main table. If any business wishes for us to update information, please email us. We are happy to add information on this page, but for a feature to be claimed on the main table, it needs to state the claim on HMRC.</td></tr></tfoot></table></div>
+'''
     acc = ', '.join(k for k, v in p['accessibility'].items() if v == 'yes') or 'None listed'
     filing = " It can send quarterly updates and submit your tax return." if p['tax_return'] else " HMRC lists it for quarterly updates only."
     if is_free_variant(p) and other:
@@ -1437,6 +1446,7 @@ def product_page(p):
 <h2>What {E(p['name'])} can put on your tax return</h2>
 <p>For {E(p['name'])}, HMRC lists {len(ready)} of {len(tr)} other income and tax-return items as ready now{f", {len(dev)} in development" if dev else ""}{f" and {len(no)} not included" if no else ""}.{' "In development" means the provider has told HMRC it will build it in time for the 2026 to 2027 tax return.' if dev else ''}</p>
 <div class="tablewrap"><table><thead><tr><th>Item</th><th>Status (HMRC)</th></tr></thead><tbody>{tr_rows}</tbody></table></div>
+{website_claims_block}
 <h2>Other {E(p['name'])} details</h2>
 <p>{E(p['name'])} update periods: standard (6 April to 5 April) {yn(p['standard_period'])}; calendar (1 April to 31 March) {yn(p['calendar_period'])} (<a href="/guides/mtd-standard-vs-calendar-update-periods/">what's the difference?</a>). For individuals: {yn(p['individual'])}. For agents: {yn(p['agent'])}. Accessibility features listed: {E(acc)}. Language: {E(p['language'])}.</p>
 <h2>Getting started with {E(p['name'])}</h2>
