@@ -1395,8 +1395,12 @@ def product_page(p):
     wc = p.get('website_claims') or {}
     wc_rows = ''.join(f'<tr><td>{E(a)}</td><td>{E(b)}</td></tr>' for a, b in wc.get('rows', []))
     website_claims_block = ''
+    wc_dates = ''
+    if wc.get('claim_start') and wc.get('claim_until'):
+        wc_dates = f" This claim was added on {nice_date(wc['claim_start'])} and will be shown for 30 days, until {nice_date(wc['claim_until'])}."
     if wc_rows:
         website_claims_block = f'''<h2>Additional company claims — not HMRC claims</h2>
+<p class="official-hmrc-box">We only publish official HMRC updated information. If you wish for us to make changes to your listing, we are happy to add your claim for 30 days under an Other info tab at the bottom of your listing, but it won't go on your official listing until HMRC update the information on their page too. This is just for consistency purposes and to be fair to everyone.{wc_dates}</p>
 <p>{E(p['name'])}'s own website makes the following claims. They are shown separately because HMRC's table above does not say the same thing. Checked {nice_date(wc['checked'])} on <a href="{E(wc['source'])}" rel="noopener" target="_blank">{E(p['name'])}'s website</a>.</p>
 <div class="tablewrap company-claims"><table><thead><tr><th>Company claim</th><th>What {E(p['name'])}'s website says</th></tr></thead><tbody>{wc_rows}</tbody><tfoot><tr><td colspan="2">Additional company claims not yet verified on HMRC website. Once verified, we remove them from this holding table and confirm them on the main table. If any business wishes for us to update information, please email us. We are happy to add information on this page, but for a feature to be claimed on the main table, it needs to state the claim on HMRC.</td></tr></tfoot></table></div>
 '''
