@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the static MTD software directory into ./dist. No dependencies beyond Python 3."""
-import json, re, html, shutil, os, datetime, sys, hashlib
+import json, re, html, shutil, os, datetime, sys, hashlib, csv
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -541,7 +541,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website', exact_m
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="logo" href="/">{logo_html()}</a>
 <button class="navtoggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
-<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/methodology/">How we check</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System · £50</a></nav></div></header>
+<nav class="main" id="site-nav" aria-label="Main"><a href="/#directory">Compare software</a><a href="/do-i-need-mtd/">Do I need MTD?</a><a href="/mtd-deadlines/">Deadlines</a><a href="/guides/">Guides</a><a href="/price-history/">Price history</a><a href="/methodology/">How we check</a><a href="/about/">About</a><a class="navkit" href="/free-mtd-kit/">Free MTD kit</a><a class="navrs" href="/mtd-ready-system/">MTD Ready System · £50</a></nav></div></header>
 <script>{NAV_JS}</script>
 <main id="main">'''
 
@@ -550,7 +550,7 @@ def foot():
 <div class="footer-brand"><strong>{E(NAME)}</strong><span>{E(SITE['tagline'])}. Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
 <div class="footer-groups">
 <section class="footer-group" aria-labelledby="footer-explore"><h2 id="footer-explore">Explore</h2><nav class="fnav" aria-label="Explore"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a></nav></section>
-<section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/cis-mtd-spreadsheet/">CIS MTD Spreadsheet</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
+<section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/price-history/">Price history</a><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/cis-mtd-spreadsheet/">CIS MTD Spreadsheet</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
 <section class="footer-group" aria-labelledby="footer-company"><h2 id="footer-company">Company &amp; Legal</h2><nav class="fnav" aria-label="Company and Legal"><a href="{E(OPERATOR_ORG_URL)}">castilliai.com</a><a href="/about/">About</a><a href="/affiliate-disclosure/">Disclosure</a><a href="/privacy/">Privacy</a><a href="mailto:{E(CONTACT_EMAIL)}">Contact</a></nav></section>
 </div>
 <p class="footer-legal">© 2026 Daniel Wyatt trading as MTDSoftwareCompare · 4 Beaulieu Close, London, SE5 8BA</p>
@@ -940,6 +940,7 @@ def home():
 <tbody class="g-unverified"><tr class="grp" data-grp="unverified"><th colspan="8" scope="colgroup"><span class="visually-hidden">Group: </span>Unable to verify price ({len(unverified_rows)})</th></tr>{''.join(unverified_rows)}</tbody></table></div>
 {update_note()}
 <p class="source-note">Product coverage comes from <a href="{FINDER}">HMRC's software finder</a>; prices and joint-property support come from each provider's own website.</p>
+<a href="/price-history/" style="display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#022c22,#065f46);color:#fff;border-radius:14px;padding:22px;margin:22px 0;text-decoration:none"><span><strong style="display:block;font-size:1.35rem">New: MTD software price history</strong><span style="color:#d1fae5">See prices recorded from 30 December 2026, and spot what increases, decreases or stays the same.</span></span><span style="background:linear-gradient(135deg,#f6d365,#d4af37);color:#022c22;font-weight:900;padding:13px 18px;border-radius:9px">View price history →</span></a>
 </section>
 <section class="free-home card"><h2>Free MTD software</h2>
 <p>{len(free_checked)} products have a genuinely free MTD plan proven on the provider's own website (full recheck 24 December 2026, latest checks 27 December 2026). Products with no free plan, or no proof of one, are in the normal list only. Free plans usually have limits.</p>
@@ -2505,6 +2506,7 @@ def llms_txt():
     lines += [
         item('Free MTD Ready Kit', '/free-mtd-kit/', ('Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, a calendar file and email reminders 7 days before each HMRC deadline. Sourced from GOV.UK.' if EMAIL_ON else 'Free Making Tax Digital for Income Tax kit: every deadline for 2026 to 2028, a getting-ready checklist, and a calendar file with an alert 7 days before each HMRC deadline. Download from the page; no email address needed. Sourced from GOV.UK.')),
         item('The MTD Toolkit', '/toolkit/', 'Business banking, saving for your tax bill, insurance, landlord essentials and bookkeeping add-ons for sole traders and landlords going digital.'),
+        item('MTD software price history', '/price-history/', 'Price history tool recording MTD software prices from 30 December 2026, showing increases, decreases and prices that stayed the same as monthly snapshots build up.'),
         item('How we check', '/methodology/', 'Where the software data comes from, how prices are checked, what "unknown" means, and how the directory is ordered.'),
         item('About MTD Software Compare', '/about/', f'Founded in September 2026 by Daniel Wyatt, who has spent the past 25+ years working in London’s financial district. Plain English and facts regularly checked against GOV.UK and software providers’ own websites.'),
         item('Affiliate disclosure', '/affiliate-disclosure/', 'How this site makes money.'),
@@ -2522,6 +2524,41 @@ def llms_txt():
         lines.append('No featured product pages are currently released for indexing.')
     lines.append('')
     return '\n'.join(lines) + '\n'
+
+
+def price_history_page():
+    rows=list(csv.DictReader(open(f'{ROOT}/data/price-history-2026-12-30.csv')))
+    assert len(rows)==139, len(rows)
+    unver=sum(1 for r in rows if r['price_unverifiable']=='True')
+    trs=''
+    for r in rows:
+        unv=r['price_unverifiable']=='True'
+        price=E(r['price_text']) if r['price_text'] else 'Price not verified'
+        tag=' <span class="tag">price not verified</span>' if unv else ''
+        src=f'<a href="{E(r["price_source"])}" rel="nofollow noopener" target="_blank">Provider page</a>' if r['price_source'] else '—'
+        trs+=f'<tr data-status="baseline" data-name="{E(r["name"].lower())}"><td class="name" data-label="Software"><a href="/software/{E(r["slug"])}/">{E(r["name"])}</a></td><td data-label="Price on 30 Dec 2026">{price}{tag}</td><td data-label="Change">● Baseline — first recording</td><td data-label="Price checked">{E(nice_date(r["price_checked"])) if r["price_checked"] else "Not verified"}</td><td data-label="Source">{src}</td></tr>'
+    body=f'''<div class="wrap"><p class="breadcrumb"><a href="/">Home</a> › Price history</p>
+<p class="eyebrow">New tool · Recording from December 2026</p><h1>MTD software price history</h1>
+<p class="lead">Welcome to MTD Software Compare’s new Price History tool, where you can get an instant snapshot of MTD software prices and see what has increased, decreased or stayed the same. We commenced recording in December 2026, so as time goes on you will be able to spot price changes clearly.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0">
+<div class="card"><strong style="display:block;font-size:1.6rem">{len(rows)}</strong>products recorded</div>
+<div class="card"><strong style="display:block;font-size:1.6rem">30 Dec 2026</strong>baseline snapshot</div>
+<div class="card"><strong style="display:block;font-size:1.6rem">{len(rows)-unver}</strong>price-checked</div>
+<div class="card"><strong style="display:block;font-size:1.6rem">{unver}</strong>price not verified</div></div>
+<p>This is our first recording, so every product below is shown as a baseline. Increased, decreased and stayed-the-same results will appear from the next monthly snapshot. Prices are taken from each provider’s own website; where we could not verify a price, we say so and never guess.</p>
+<form class="filters" role="search" onsubmit="return false"><label>Show<select id="ph-status" aria-label="Filter by price change">
+<option value="all">All products ({len(rows)})</option><option value="increased">▲ Increased (0 yet)</option><option value="decreased">▼ Decreased (0 yet)</option><option value="same">● Stayed the same (from next snapshot)</option><option value="baseline">● Baseline — 30 Dec 2026 ({len(rows)})</option></select></label>
+<input type="search" id="ph-q" placeholder="Search by name" aria-label="Search software by name"></form>
+<p class="count" id="ph-count" aria-live="polite">{len(rows)} of {len(rows)} products shown</p>
+<div class="tablewrap"><table class="dir" id="ph-table"><thead><tr><th>Software</th><th>Price on 30 Dec 2026</th><th>Change</th><th>Price checked</th><th>Source</th></tr></thead><tbody>{trs}</tbody></table></div>
+<p class="source-note">Baseline recorded 30 December 2026 from provider websites. Checked dates are each product’s genuine price-check date. Always confirm the current price on the provider’s own website before you buy. <a href="/#directory">Compare all MTD software</a> · <a href="/mtd-ready-system/">MTD Ready System · £50</a></p>
+</div><script>
+(function(){{var sel=document.getElementById('ph-status'),q=document.getElementById('ph-q'),rows=[].slice.call(document.querySelectorAll('#ph-table tbody tr')),c=document.getElementById('ph-count');
+function f(){{var v=sel.value,t=q.value.toLowerCase(),n=0;rows.forEach(function(r){{var ok=(v==='all'||r.dataset.status===v)&&r.dataset.name.indexOf(t)>-1;r.style.display=ok?'':'none';if(ok)n++}});c.textContent=n+' of '+rows.length+' products shown'}}
+sel.addEventListener('change',f);q.addEventListener('input',f)}})();
+</script>'''
+    out=head(choose_title([f'MTD software price history: increases and decreases | {NAME}',f'MTD software price history | {NAME}']),'Track MTD software prices from December 2026. See which prices have increased, decreased or stayed the same, checked on provider websites.','/price-history/',[crumb_ld([('Home','/'),('Price history','/price-history/')])])
+    write('/price-history/',out+body+foot())
 
 def _iso_date(d):
     """Return d as a YYYY-MM-DD string if it is a valid ISO date, else None."""
@@ -2549,7 +2586,7 @@ def seo_files():
     template_updated = '2026-12-17'
     def lastmod(lm):
         return max(d for d in (_iso_date(lm), template_updated) if d) or data_date
-    urls = [('/', '2026-12-27'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/cis-mtd-spreadsheet/', CIS_DATE), ('/cis-mtd-spreadsheet/terms/', CIS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', '2026-12-24'),
+    urls = [('/', '2026-12-27'), ('/do-i-need-mtd/', CHECKED), ('/mtd-deadlines/', DL.get('checked') or CHECKED), ('/free-mtd-kit/', CHECKED), ('/mtd-ready-system/', RS_DATE), ('/mtd-ready-system/terms/', '2026-12-23'), ('/cis-mtd-spreadsheet/', CIS_DATE), ('/cis-mtd-spreadsheet/terms/', CIS_DATE), ('/toolkit/', '2026-12-15'), ('/methodology/', '2026-12-24'), ('/price-history/', '2026-12-30'),
             ('/about/', '2026-12-27'), ('/founders-blog/', CHECKED), ('/affiliate-disclosure/', CHECKED), ('/privacy/', CHECKED)]
     urls += [(p['path'], p['date']) for p in POSTS]
     urls += [('/guides/', max([g.get('modified') or g['checked'] for g in GUIDES] + [CHECKED]))] + [(g['path'], g.get('modified') or g['checked']) for g in GUIDES]
@@ -2595,7 +2632,7 @@ if __name__ == '__main__':
                'products': products},
               open(f'{ROOT}/data/products.json', 'w'), indent=1, ensure_ascii=False)
     os.makedirs(f'{DIST}/data'); shutil.copy(f'{ROOT}/data/products.json', f'{DIST}/data/products.json')
-    home(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); cis_pages(); seo_files()
+    home(); price_history_page(); guide(); deadline_pages(); other_pages(); toolkit_pages(); blog_pages(); guide_pages(); kit_pages(); ready_pages(); cis_pages(); seo_files()
     for p in products: product_page(p)
     # Static redirect stubs for URLs that changed (meta refresh + canonical; not in the sitemap).
     for old, new in REDIRECTS.items():
