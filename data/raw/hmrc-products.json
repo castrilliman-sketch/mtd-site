@@ -1,7 +1,7 @@
 {
  "source": "https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/",
  "retrieved": "2026-12-15",
- "count": 194,
+ "count": 195,
  "products": [
   {
    "name": "My Rental Accounts",
@@ -10538,6 +10538,60 @@
    "specs": {
     "Software type": "Web browser",
     "Compatible with": "Microsoft Windows Mac OS Linux",
+    "Language": "English"
+   }
+  },
+  {
+   "name": "Graftit",
+   "hmrc_product_id": "3776",
+   "hmrc_url": "https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3776",
+   "summary": {
+    "Price": "Paid version",
+    "Type of software": "Software that creates digital records",
+    "Submission type": "Quarterly updates",
+    "Income sources": "Sole trader"
+   },
+   "website": "https://www.graftit.co.uk/",
+   "features": {
+    "Free version": "Not included",
+    "Agent software": "Not included",
+    "Individual software": "Ready now",
+    "Standard update period (6 April to 5 April)": "Ready now",
+    "Calendar update period (1 April to 31 March)": "Not included",
+    "Software that creates digital records": "Ready now",
+    "Bridging software that connects to records": "Not included",
+    "Making Tax Digital for VAT": "Not included",
+    "Blindness or impaired vision": "Ready now",
+    "Deafness or impaired hearing": "Ready now",
+    "Motor or physical difficulties": "Ready now",
+    "Cognitive impairments": "Ready now",
+    "HMRC Assist (Submission Feedback)": "Not included",
+    "Sole trader": "Ready now",
+    "UK property": "Not included",
+    "Foreign property": "Not included",
+    "UK interest": "Not included",
+    "Employment (PAYE)": "Not included",
+    "UK dividends": "Not included",
+    "State Pension income": "Not included",
+    "Private pension incomes": "Not included",
+    "Partner income from a partnership": "Not included",
+    "Foreign dividends": "Not included",
+    "Foreign interest": "Not included",
+    "Private pension contributions": "Not included",
+    "Construction Industry Scheme": "Not included",
+    "Charitable giving": "Not included",
+    "Capital Gains": "Not included",
+    "Student Loan": "Not included",
+    "Marriage Allowance": "Not included",
+    "Voluntary Class 2 National Insurance": "Not included",
+    "High Income Child Benefit Charge": "Not included",
+    "Trusts or estates income": "Not included",
+    "Averaging relief": "Not included",
+    "Residence and foreign income and gains (FIG) regime": "Not included"
+   },
+   "specs": {
+    "Software type": "Desktop application",
+    "Compatible with": "Microsoft Windows",
     "Language": "English"
    }
   }

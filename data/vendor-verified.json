@@ -1412,6 +1412,15 @@
    "price_from_gbp_year": null,
    "price_checked": "2026-12-24",
    "joint": "unknown"
+  },
+  "Graftit": {
+   "price_checked": "2026-12-30",
+   "price_text": "£10/month plus VAT (£12 in all) or £100/year plus VAT (£120 in all)",
+   "price_note": "15-day free trial. Windows desktop application for sole traders; one licence covers up to 3 devices. Quarterly updates sent to HMRC; year-end tax return not yet available (provider aiming for spring 2027).",
+   "price_source": "https://www.graftit.co.uk/",
+   "price_from_gbp_month": 10,
+   "price_from_gbp_year": 100,
+   "joint": "unknown"
   }
  }
 }

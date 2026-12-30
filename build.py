@@ -848,6 +848,8 @@ def home():
     ]),
                f"Compare all {n} HMRC-recognised MTD products: {N_PRICE_CHECKED} price-checked, {len([p for p in products if p['genuinely_free']])} genuinely free, for landlords and sole traders.",
                "/", [web, il, faq_ld(qas)])
+    _hero_b64 = open(f'{ROOT}/src/hero-image.b64.txt').read().strip()
+    out += f'<style>.hero.funnel{{background-image:linear-gradient(90deg,rgba(2,44,34,.92) 0%,rgba(2,44,34,.78) 42%,rgba(2,44,34,.25) 72%,rgba(2,44,34,.08) 100%),url(data:image/webp;base64,{_hero_b64});background-size:cover;background-position:center right}}@media(max-width:720px){{.hero.funnel{{background-position:68% center}}}}</style>'
     out += f'''<section class="hero funnel"><div class="wrap">
 <p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>

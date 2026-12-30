@@ -6,7 +6,7 @@ The site is run by Daniel Wyatt in London. It is written for UK landlords and so
 
 18 products have a genuinely free MTD plan proven on the provider's own website. HMRC list read 15 December 2026; latest full provider recheck 24 December 2026 (107 provider pages read that day).
 
-It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 138 HMRC-recognised products. A price has been checked on the provider's own website for 122 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
+It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 139 HMRC-recognised products. A price has been checked on the provider's own website for 123 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
 
 This site gives general information only. It is not tax, legal or financial advice.
 
@@ -14,7 +14,7 @@ Contact: help@mtdsoftwarecompare.co.uk
 
 ## Key pages
 
-- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 138 HMRC-recognised Making Tax Digital for Income Tax products. 122 are price-checked on the provider site. Pick who you are and what you need.
+- [Home](https://mtdsoftwarecompare.co.uk/): Compare all 139 HMRC-recognised Making Tax Digital for Income Tax products. 123 are price-checked on the provider site. Pick who you are and what you need.
 - [Do I need Making Tax Digital, and when?](https://mtdsoftwarecompare.co.uk/do-i-need-mtd/): A checker plus a guide to who needs MTD for Income Tax, the thresholds, quarterly deadlines and exemptions, all sourced from GOV.UK.
 - [Making Tax Digital deadlines for 2026 to 2027](https://mtdsoftwarecompare.co.uk/mtd-deadlines/): Quarterly update dates for 2026 to 2027, the next deadline, the tax return deadline, and the April 2027 £30,000 threshold, sourced from GOV.UK.
 - [Making Tax Digital guides](https://mtdsoftwarecompare.co.uk/guides/): Plain-English guides to Making Tax Digital for Income Tax for landlords and sole traders, checked against GOV.UK and providers' own websites.
