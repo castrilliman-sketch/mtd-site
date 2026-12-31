@@ -1,7 +1,7 @@
 /* Privacy-friendly analytics loader. Only included in pages when config/analytics.json has provider + site_id.
    No cookies, no localStorage (except the visitor's own opt-out choice), no personal data, no search text.
    Events (GoatCounter "event" paths; never start with "/"):
-     out:<aff|site|link>:<product-slug or host>:<page>   outbound click
+     out:<aff|site|link>:<product-slug or host>[:<cta>]:<page>   outbound click (cta = data-cta, e.g. featured/product, so paid Featured clicks such as TradeKit are reportable by placement)
      (aff = data-aff=1, or rel~=sponsored excluding paid Featured links that are sponsored without nofollow;
      programme slug from data-product, else the host->slug map in data-mtd-aff from config/affiliates.json, else the host)
      start:<preset>:<page>                              Start-here button
@@ -48,7 +48,8 @@
        isAff=da==='1'||(sponsored&&da!=='0'&&(rel.indexOf('nofollow')!==-1||da===null)),
        kind=slug==='mtd-ready-system'?'buy':(isAff?'aff':(slug?'site':'link'));
    if(isAff&&!slug)slug=AFFMAP[host]||host;
-   send('out:'+kind+':'+(slug||u.host.replace(/^www\./,''))+':'+page,(kind==='link'?'Outbound link to ':'Visit-site click: ')+(slug||u.host)+(kind==='aff'?' (affiliate)':''))}
+   var cta=(a.getAttribute('data-cta')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+   send('out:'+kind+':'+(slug||u.host.replace(/^www\./,''))+(slug&&cta?':'+cta:'')+':'+page,(kind==='link'?'Outbound link to ':'Visit-site click: ')+(slug||u.host)+(kind==='aff'?' (affiliate)':''))}
   if(page==='/thank-you/mtd-ready-system/')send('buy-complete:mtd-ready-system','Ready System thank-you page reached');
  document.addEventListener('click',onClick,true);document.addEventListener('auxclick',function(e){if(e.button===1)onClick(e)},true);
  }

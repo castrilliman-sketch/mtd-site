@@ -183,7 +183,7 @@ def analyse(rows, start, end):
     for r in sorted(pv, key=lambda r: r['_t']):
         first.setdefault(r['Session'], r)
     for r in first.values(): pg[r['Path']]['entr'] += 1
-    prod = defaultdict(lambda: {'clicks': 0, 'aff': 0, 'clickers': set(), 'from': Counter()})
+    prod = defaultdict(lambda: {'clicks': 0, 'aff': 0, 'clickers': set(), 'from': Counter(), 'cta': Counter()})
     outlinks = Counter(); starts = Counter(); filt = Counter(); combos = Counter(); searches = 0
     su_page = Counter(); su_role = Counter(); su_sess = set()
     legacy_aff = [0]; aff_prog = defaultdict(Counter); aff_pages = Counter()
@@ -194,7 +194,7 @@ def analyse(rows, start, end):
             except ValueError: pass
         elif kind == 'out' and len(args) >= 2:
             if args[0] in ('aff', 'site'):
-                pr = prod[args[1]]; pr['clicks'] += 1; pr['aff'] += args[0] == 'aff'; pr['clickers'].add(r['Session']); pr['from'][page] += 1
+                pr = prod[args[1]]; pr['clicks'] += 1; pr['aff'] += args[0] == 'aff'; pr['clickers'].add(r['Session']); pr['from'][page] += 1; pr['cta'][args[2] if len(args) > 2 else 'visit'] += 1
                 p = pg[page]; p['clicks'] += 1; p['aff'] += args[0] == 'aff'; p['clickers'].add(r['Session'])
                 if args[0] == 'aff': aff_prog[args[1]][page] += 1; aff_pages[page] += 1
             elif args[0] == 'link' and args[1].lower().removeprefix('www.') in AFF_HOSTS:
@@ -224,7 +224,11 @@ def analyse(rows, start, end):
                           'ctr': (len(v['clickers'] & v['visitors']) / len(v['visitors'])) if v['visitors'] else None}
                          for k, v in pg.items() if v['views']), key=lambda x: -x['views'])
     A['products'] = sorted(({'slug': k, 'clicks': v['clicks'], 'aff': v['aff'], 'people': len(v['clickers']),
-                             'from': v['from'].most_common(3)} for k, v in prod.items()), key=lambda x: -x['clicks'])
+                             'from': v['from'].most_common(3), 'cta': v['cta'].most_common()} for k, v in prod.items()), key=lambda x: -x['clicks'])
+    # Paid Featured clicks (e.g. TradeKit, January #1) are reportable separately from affiliate clicks.
+    A['featured_clicks'] = sorted(({'slug': k, 'clicks': v['cta'].get('featured', 0), 'total_clicks': v['clicks'],
+                                    'cta': v['cta'].most_common(), 'from': v['from'].most_common(3)}
+                                   for k, v in prod.items() if v['cta'].get('featured')), key=lambda x: -x['clicks'])
     A['out_clicks'] = sum(p['clicks'] for p in A['products']); A['aff_clicks'] = sum(p['aff'] for p in A['products'])
     A['site_ctr'] = (len({r['Session'] for r in ev if split_event(r['Path'])[0] == 'out' and split_event(r['Path'])[1][:1] in (['aff'], ['site'])}) / A['visitors']) if A['visitors'] else None
     A['outlinks'] = outlinks.most_common(10)
@@ -348,7 +352,7 @@ def render(A, start, end, state, note, earn, brevo=None):
                     kpi('"Visit site" clicks', fmt_n(g('out_clicks')), f'{fmt_n(g("aff_clicks"))} on affiliate links' if not empty else 'clicks to software providers'),
                     kpi('Click-through rate', fmt_pct(g('site_ctr')), 'visitors who clicked to a provider')])
     pages = [(f'<code>{E(p["path"])}</code>', fmt_n(p['views']), fmt_n(p['visitors']), fmt_n(p['entries']), fmt_s(p['avg_time']), fmt_n(p['clicks']), fmt_n(p['aff']), fmt_pct(p['ctr'])) for p in (g('pages') or [])[:25]]
-    prods = [(E(p['slug']), fmt_n(p['clicks']), fmt_n(p['aff']), fmt_n(p['people']), ', '.join(f'<code>{E(a)}</code> ({b})' for a, b in p['from'])) for p in (g('products') or [])]
+    prods = [(E(p['slug']), fmt_n(p['clicks']), fmt_n(p['aff']), fmt_n(p['people']), ', '.join(f'{E(k)} ({v})' for k, v in p.get('cta', [])), ', '.join(f'<code>{E(a)}</code> ({b})' for a, b in p['from'])) for p in (g('products') or [])]
     vis = sum(v for _, v in (g('channels') or [])) or 0
     starts = [(E(k.replace('+', ' + ')), f'{v:,}') for k, v in (g('starts') or [])]
     filt = [(E(FILTER_NAMES.get(k, k)), f'{v:,}') for k, v in (g('filters') or [])]
@@ -399,7 +403,7 @@ def render(A, start, end, state, note, earn, brevo=None):
 <div class="card wide"><h2>Page views per day</h2>{chart(g("daily")) if not empty else '<div class="none">No data yet.</div>'}</div>
 <div class="card wide"><h2>Top pages</h2>{table(["Page", "Views", "Visitors", "Entrances", "Avg time", "Visit-site clicks", "Affiliate clicks", "Click-through"], pages, nd)}
 <p class="muted">Click-through = share of a page's visitors who clicked a "Visit …" button to a software provider. This is the conversion rate that drives affiliate income.</p></div>
-<div class="card wide"><h2>"Visit site" clicks per product</h2>{table(["Product", "Clicks", "Affiliate clicks", "People", "Top pages clicked from"], prods, nd)}</div>
+<div class="card wide"><h2>"Visit site" clicks per product</h2>{table(["Product", "Clicks", "Affiliate clicks", "People", "By placement (featured = Featured card)", "Top pages clicked from"], prods, nd)}</div>
 <div class="card"><h2>Affiliate clicks by programme</h2>{aff_prog_html}</div>
 <div class="card"><h2>Affiliate clicks by page</h2>{aff_pages_html}</div>
 <div class="card wide"><h2>Affiliate clicks: programme × page</h2>{aff_matrix_html}{legacy_html}</div>
@@ -464,7 +468,7 @@ def analyse_hits(hits, tot):
     """Build the subset of analyse() results the weekly report needs, from aggregated hits.
     GoatCounter's aggregated counts are visits (unique visitors per path per period), not raw clicks."""
     pages = defaultdict(lambda: {'views': 0, 'visitors': 0})
-    prod = defaultdict(lambda: {'clicks': 0, 'aff': 0})
+    prod = defaultdict(lambda: {'clicks': 0, 'aff': 0, 'cta': Counter(), 'from': Counter()})
     aff_prog = defaultdict(Counter); aff_pages = Counter(); legacy = 0; signups = 0; events = 0
     for h in hits:
         path, n = h['path'], h['count']
@@ -483,6 +487,7 @@ def analyse_hits(hits, tot):
             else:
                 continue
             prod[slug]['clicks'] += n; prod[slug]['aff'] += n if is_aff else 0
+            prod[slug]['cta'][args[2] if len(args) > 2 else 'visit'] += n; prod[slug]['from'][page] += n
             if is_aff: aff_prog[slug][page] += n; aff_pages[page] += n
     total = tot.get('total', 0); total_ev = tot.get('total_events', 0)
     page_sum = sum(p['views'] for p in pages.values())
@@ -493,6 +498,11 @@ def analyse_hits(hits, tot):
         'out_clicks': sum(p['clicks'] for p in prod.values()), 'aff_clicks': sum(p['aff'] for p in prod.values()),
         'aff_by_programme': sorted(({'slug': k, 'clicks': sum(v.values()), 'pages': v.most_common()} for k, v in aff_prog.items()), key=lambda x: -x['clicks']),
         'aff_by_page': aff_pages.most_common(), 'aff_matrix': {k: dict(v) for k, v in aff_prog.items()},
+        'products': sorted(({'slug': k, 'clicks': v['clicks'], 'aff': v['aff'], 'cta': v['cta'].most_common(),
+                             'from': v['from'].most_common(3)} for k, v in prod.items()), key=lambda x: -x['clicks']),
+        'featured_clicks': sorted(({'slug': k, 'clicks': v['cta'].get('featured', 0), 'total_clicks': v['clicks'],
+                                    'cta': v['cta'].most_common(), 'from': v['from'].most_common(3)}
+                                   for k, v in prod.items() if v['cta'].get('featured')), key=lambda x: -x['clicks']),
     }
 
 # ---------------- weekly report ----------------
@@ -543,6 +553,15 @@ def weekly_report(rows, start, end, source, precomputed=None):
     t += ['', 'TOP PAGES (views)']
     for i, p in enumerate(top, 1): t.append(f'  {i}. {p["path"]}: {p["views"]:,} views, {p["visitors"]:,} visitors (previous week {prev_views.get(p["path"], 0):,})')
     if not top: t.append('  none')
+    feat = {p['slug']: p for p in A.get('featured_clicks', [])}
+    feat_prev = {p['slug']: p for p in P.get('featured_clicks', [])}
+    feat_slugs = sorted(set(feat) | set(feat_prev) | {'tradekit'})
+    t += ['', 'FEATURED PRODUCT CLICKS (paid Featured placement, e.g. TradeKit January #1)']
+    for s_ in feat_slugs:
+        cur = feat.get(s_, {}); prv = feat_prev.get(s_, {})
+        cta_txt = ', '.join(f'{k} {v:,}' for k, v in cur.get('cta', [])) or 'none recorded'
+        t.append(f"  {s_}: {cur.get('clicks', 0):,} Featured-card clicks, {cur.get('total_clicks', 0):,} total Visit-site clicks "
+                 f"(previous week {prv.get('clicks', 0):,} Featured-card; change {_chg(cur.get('clicks', 0), prv.get('clicks', 0))}); by placement: {cta_txt}")
     t += ['', 'AFFILIATE CLICKS BY PROGRAMME']
     for s_ in progs: t.append(f'  {s_}: {cur_prog.get(s_, 0):,} (previous week {prev_prog.get(s_, 0):,}; change {_chg(cur_prog.get(s_, 0), prev_prog.get(s_, 0))})')
     if not progs: t.append('  none')
@@ -570,6 +589,12 @@ def weekly_report(rows, start, end, source, precomputed=None):
          tbl(['Metric', 'This week', 'Previous week', 'Change'], [(E(l), f'{c:,}', f'{p:,}', E(_chg(c, p))) for l, c, p in kpis]),
          '<h2 style="font-size:16px">Top pages</h2>',
          tbl(['Page', 'Views', 'Visitors', 'Views previous week'], [(f'<code>{E(p["path"])}</code>', f'{p["views"]:,}', f'{p["visitors"]:,}', f'{prev_views.get(p["path"], 0):,}') for p in top], 'No visits this week'),
+         '<h2 style="font-size:16px">Featured product clicks</h2>',
+         tbl(['Product', 'Featured-card clicks', 'Total Visit-site clicks', 'Previous week Featured-card', 'By placement'],
+             [(E(s_), f"{feat.get(s_, {}).get('clicks', 0):,}", f"{feat.get(s_, {}).get('total_clicks', 0):,}",
+               f"{feat_prev.get(s_, {}).get('clicks', 0):,}",
+               E(', '.join(f'{k} {v:,}' for k, v in feat.get(s_, {}).get('cta', [])) or 'none recorded')) for s_ in feat_slugs],
+             'No Featured clicks'),
          '<h2 style="font-size:16px">Affiliate clicks by programme</h2>',
          tbl(['Programme', 'Clicks', 'Previous week', 'Change'], [(E(s_), f'{cur_prog.get(s_, 0):,}', f'{prev_prog.get(s_, 0):,}', E(_chg(cur_prog.get(s_, 0), prev_prog.get(s_, 0)))) for s_ in progs], 'No affiliate clicks'),
          '<h2 style="font-size:16px">Affiliate clicks by page</h2>',
