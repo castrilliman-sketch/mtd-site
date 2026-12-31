@@ -890,7 +890,7 @@ def home():
 <h2 class="matches-h">Your top 3 matches</h2>
 <p class="matches-note"></p>
 <div class="pcards matches-cards"></div>
-<p class="matches-disclose"><strong>Featured and affiliate disclosure:</strong> Featured products are labelled and shown first, with affiliate products first within Featured. Some buttons are affiliate links — if you sign up or buy through one, we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure/">How we make money</a>.</p>
+<p class="matches-disclose"><strong>Featured and affiliate disclosure:</strong> Featured products are labelled and shown first. Some buttons are affiliate links — if you sign up or buy through one, we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
@@ -2345,7 +2345,7 @@ def other_pages():
 <h2>Why we use affiliate links</h2>
 <p>Checking {N_HMRC} products against HMRC's list and each provider's own pricing page takes time, and we don't charge you to use the site or the free MTD Ready Kit. Affiliate commissions and fees from some featured providers help pay for that work. They are never a reason to list a product, leave one out, or describe it differently.</p>
 <h2>How the comparison is ordered</h2>
-<p>The comparison table shows Featured products first, with affiliate products first within Featured. Every other HMRC-recognised product follows under Best of the rest, with price-checked products first and then A to Z. Products whose price we could not verify are listed last, greyed out, and you can still open them. You can re-sort the table by name or price, or filter it, at any time.</p>
+<p>The comparison table shows Featured products first. Every other HMRC-recognised product follows under Best of the rest, with price-checked products first and then A to Z. Products whose price we could not verify are listed last, greyed out, and you can still open them. You can re-sort the table by name or price, or filter it, at any time.</p>
 <h2>What payment never changes</h2>
 <ul><li>The price we show. It comes from the provider's own pricing page, with the date we checked it.</li>
 <li>The features we show. They come from HMRC's software finder, exactly as HMRC lists them.</li>
