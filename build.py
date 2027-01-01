@@ -290,7 +290,7 @@ def placement_tags(p, featured=True):
     """Visible commercial labels. Sponsored means a paid Featured placement."""
     bits = []
     if featured and p.get('featured'):
-        bits.append('<span class="tag f">Featured</span>')
+        bits.append('<span class="tag f">Featured (advertising)</span>')
     if is_free_variant(p):
         bits.append(f'<span class="tag">Free plan of {E(BY[p["slug"][:-5]]["name"])}</span>')
     if p.get('paid_placement'):
@@ -546,7 +546,7 @@ def head(title, desc, path, jsonld=(), noindex=False, og_type='website', exact_m
 
 def foot():
     return f'''</main><footer class="site"><div class="wrap">
-<div class="footer-brand"><strong>{E(NAME)}</strong><span>{E(SITE['tagline'])}. Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
+<div class="footer-brand"><strong>{E(NAME)}</strong><span>{E(SITE['tagline'])}.</span></div>
 <div class="footer-groups">
 <section class="footer-group" aria-labelledby="footer-explore"><h2 id="footer-explore">Explore</h2><nav class="fnav" aria-label="Explore"><a href="/#directory">Compare all software</a><a href="/do-i-need-mtd/">Do I need MTD, and when?</a><a href="/mtd-deadlines/">MTD deadlines</a><a href="/guides/">MTD guides</a><a href="/methodology/">Methodology</a></nav></section>
 <section class="footer-group" aria-labelledby="footer-tools"><h2 id="footer-tools">Tools</h2><nav class="fnav" aria-label="Tools"><a href="/price-history/">Price history</a><a href="/toolkit/">MTD Toolkit</a><a href="/mtd-ready-system/">MTD Ready System</a><a href="/cis-mtd-spreadsheet/">CIS MTD Spreadsheet</a><a href="/free-mtd-kit/">Free MTD Ready Kit</a></nav></section>
@@ -852,9 +852,9 @@ def home():
     out += f'''<section class="hero funnel"><div class="wrap">
 <p class="eyebrow home-eyebrow">{E(NAME)} · Independent, plain-English comparison</p>
 <h1>MTD software comparison: find your software in 30 seconds</h1>
-<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
+<p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Last full check {nice_date(FULL_RECHECK)}</li><li>{len([p for p in products if p['genuinely_free']])} genuinely free plans proven</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Last full check {nice_date(FULL_RECHECK)}</li><li>{len([p for p in products if p['genuinely_free']])} genuinely free plans proven</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified</li><li>Featured products labelled as advertising</li></ul>
 <form class="finder" id="finder" action="/#directory" method="get">
 <h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
@@ -889,7 +889,7 @@ def home():
 <h2 class="matches-h">Your top 3 matches</h2>
 <p class="matches-note"></p>
 <div class="pcards matches-cards"></div>
-<p class="matches-disclose"><strong>Featured and affiliate disclosure:</strong> Featured products are labelled and shown first. Some buttons are affiliate links — if you sign up or buy through one, we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure/">How we make money</a>.</p>
+<p class="matches-disclose"><strong>Featured and affiliate disclosure:</strong> Featured products are labelled as advertising and shown first. Some buttons are affiliate links — if you sign up or buy through one, we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure/">How we make money</a>.</p>
 <p class="matches-more"><a href="#directory">Compare all {n} HMRC-recognised products</a></p>
 </div>
 <script type="application/json" id="finder-data">{finder_payload()}</script>
@@ -1432,7 +1432,7 @@ def product_page(p):
 <p class="lead">{short} HMRC lists it as {tlist}, {E(who_bit)}.</p>
 {pair_nav}<div class="cta">{cta}{cta_note}</div>
 <div class="facts">
-<div class="fact"><small>On HMRC's list</small><span class="fv y">Yes</span> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a><br><span class="disclose">Checked against HMRC's software list on {nice_date(HMRC_DATE)}.</span></div>
+<div class="fact"><small>On HMRC's list</small><span class="fv y">Yes</span> <a class="disclose" href="{E(p['hmrc_url'])}" rel="noopener" target="_blank">(HMRC entry)</a></div>
 <div class="fact"><small>Free version (HMRC)</small><span class="fv">{yn(p['free_version'])}</span></div>
 <div class="fact"><small>Bridging / spreadsheets</small><span class="fv">{yn(p['bridging'])}</span> <a class="disclose" href="/guides/mtd-spreadsheets-bridging-software/">(bridging guide)</a></div>
 <div class="fact"><small>Landlords (UK property)</small><span class="fv">{yn(p['uk_property'])}</span></div>
@@ -1913,7 +1913,7 @@ def tok_answer_table(kind):
     rows = []
     for slug, best_for, watch in ANSWER_SHORTLISTS[kind]:
         p = BY[slug]
-        featured = ' <span class="tag f">Featured</span>' if p['featured'] else ''
+        featured = ' <span class="tag f">Featured (advertising)</span>' if p['featured'] else ''
         rows.append(
             f'<tr><td><a href="/software/{p["slug"]}/">{E(p["name"])}</a>{featured}</td>'
             f'<td>{E(best_for)}</td><td>{E(p["price_text"])}</td>'
@@ -2270,7 +2270,7 @@ def toolkit_pages():
 
 def other_pages():
     simple('/methodology/', 'How we check our prices and sources', 'Where our MTD software data comes from, how we check prices, and what "unknown" means.', f'''
-<p class="lead">Our rule is simple: we only show a fact if we can point to where it came from. If we can't confirm something, we say "Unknown" rather than guess.</p>
+<p class="lead">If we can't confirm something, we say "Unknown".</p>
 <h2>Where the data comes from</h2>
 <ul><li><strong>Products and features:</strong> from <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>. We list all {N_HMRC} HMRC-recognised products for sole traders and landlords.</li>
 <li><strong>Prices:</strong> read on each provider's own pricing page. We have checked the price for {N_PRICE_CHECKED} of the {N_HMRC} products. For the other {N_PRICE_UNVERIFIED}, we could not verify a price, so those are not counted as price-checked.</li>
@@ -2307,8 +2307,8 @@ def other_pages():
 <h2>What this site isn't</h2>
 <p>It isn't HMRC, it isn't connected with any government body, and it doesn't give tax advice.</p>
 <h2>How the comparison works</h2>
-<p>Every product on this site comes from <a href="{FINDER}">HMRC's own software finder</a> for Making Tax Digital for Income Tax. That list tells us which products HMRC recognises and what each one can do: whether it keeps digital records or bridges from a spreadsheet, which income types it covers, and whether it can submit your tax return as well as your quarterly updates. Checked against HMRC's software list on {nice_date(HMRC_DATE)}, and it currently gives us {N_HMRC} products.</p>
-<p>HMRC's list doesn't include prices, so we check those ourselves on each provider's own pricing page. {N_PRICE_CHECKED} of the {N_HMRC} products have a price checked this way. Where we couldn't confirm a price, we say so rather than guess. The full process is on our <a href="/methodology/">how we check</a> page.</p>
+<p>Every product on this site comes from <a href="{FINDER}">HMRC's own software finder</a> for Making Tax Digital for Income Tax. That list tells us which products HMRC recognises and what each one can do: whether it keeps digital records or bridges from a spreadsheet, which income types it covers, and whether it can submit your tax return as well as your quarterly updates. That list currently gives us {N_HMRC} products.</p>
+<p>HMRC's list doesn't include prices, so we check prices on each provider's own pricing page. We have checked the price for {N_PRICE_CHECKED} of the {N_HMRC} products. Where we could not confirm a price, we say so. The full process is on our <a href="/methodology/">how we check</a> page.</p>
 <h2>What you'll find here</h2>
 <ul><li><a href="/#directory">The MTD software comparison</a>: every HMRC-recognised product in one table you can filter by landlord, sole trader, free version, spreadsheets and more.</li>
 <li><a href="/do-i-need-mtd/">Do I need MTD?</a>: a quick checker for whether, and from when, Making Tax Digital for Income Tax applies to you.</li>
@@ -2316,9 +2316,9 @@ def other_pages():
 <li><a href="/guides/">MTD guides</a>: plain-English explainers on free software, spreadsheets, jointly owned property, penalties and more.</li>
 <li><a href="/free-mtd-kit/">The free MTD Ready Kit</a>: the dates and a getting-ready checklist in one place.</li></ul>
 <h2>Who it's for</h2>
-<p>The site is written for UK sole traders and landlords who will need to keep digital records and send quarterly updates to HMRC: from 6 April 2026 if your qualifying income is over £50,000, from April 2027 if it's over £30,000, and from April 2028 if it's over £20,000. If you use an accountant, it can also help you understand the software they suggest.</p>
+<p>The site is written for UK sole traders and landlords who will need to keep digital records and send quarterly updates to HMRC: from 6 April 2026 if your qualifying income is over £50,000, from 6 April 2027 if it's over £30,000, and from 6 April 2028 if it's over £20,000. If you use an accountant, it can also help you understand the software they suggest.</p>
 <h2>How the site is paid for</h2>
-<p>The site is free to use. Some providers we feature may pay us a fee or a commission, and pages with affiliate links carry an affiliate disclosure at the top and bottom. Payment never changes the price, the features or whether a product is listed. Our <a href="/affiliate-disclosure/">affiliate disclosure</a> explains exactly how this works.</p>
+<p>The site is free to use. Some providers pay for Featured placement, which is labelled as advertising, and we may earn commission from affiliate links. Payment never changes the price, the features or whether a product is listed. Our <a href="/affiliate-disclosure/">affiliate disclosure</a> explains how this works.</p>
 <h2>Corrections</h2>
 <p>Prices and features change. If you spot something out of date, tell me and I'll check it against the provider's own website and correct it.</p>
 <h2>Contact</h2>
