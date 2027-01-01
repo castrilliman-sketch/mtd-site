@@ -4,7 +4,7 @@
 
 The site is run by Daniel Wyatt in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).
 
-18 products have a genuinely free MTD plan proven on the provider's own website. HMRC list read 15 December 2026; latest full provider recheck 24 December 2026 (107 provider pages read that day).
+18 products have a genuinely free MTD plan proven on the provider's own website. Our last full check was on 24 December 2026.
 
 It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists 139 HMRC-recognised products. A price has been checked on the provider's own website for 123 of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.
 

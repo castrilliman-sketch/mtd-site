@@ -240,10 +240,12 @@ N_NOT_YET_CHECKED = N_HMRC - N_PRICE_CHECKED - N_PRICE_UNVERIFIED
 # that day keep their own earlier price_checked date on their product page.
 LATEST_PRICE_CHECK = max(p['price_checked'] for p in products)
 N_LATEST_PRICE_CHECK = sum(1 for p in products if p['price_checked'] == LATEST_PRICE_CHECK)
-# Full recheck = the day the most provider pages were read (24 Dec 2026, 108).
-# A later single-product check must not replace it as the headline date.
-from collections import Counter as _Counter
-FULL_RECHECK, N_FULL_RECHECK = _Counter(p['price_checked'] for p in products if p['price_checked']).most_common(1)[0]
+# Full recheck = 24 Dec 2026, the last time all providers were rechecked.
+# This is the one headline check date shown to readers (Dan, 1 Jan 2027:
+# one check date only, no pile of dates). A later single-product check moves
+# only that product's own date and must not replace this headline date.
+# Update this only after a genuine new full recheck.
+FULL_RECHECK = '2026-12-24'
 assert N_PRICE_CHECKED + N_PRICE_UNVERIFIED + N_NOT_YET_CHECKED == N_HMRC, (
     N_HMRC, N_PRICE_CHECKED, N_PRICE_UNVERIFIED, N_NOT_YET_CHECKED)
 _price_gap = [p['name'] for p in PRICE_CHECKED if not p.get('price_text') or p['price_text'] == 'unknown']
@@ -381,11 +383,8 @@ def finder_payload():
 POPULAR_SLUGS = ['xero', 'quickbooks-intuit', 'freeagent', 'sage-sole-trader-and-landlord', 'zoho']
 
 def update_note():
-    return (f'<p class="source-note update-note"><strong>Latest full provider recheck: {nice_date(FULL_RECHECK)}</strong> '
-            f'({N_FULL_RECHECK} provider pages read that day; latest single-product checks {nice_date(LATEST_PRICE_CHECK)}; every product page shows its own checked date). '
-            f'How our dates work: HMRC list read {nice_date(HMRC_DATE)} · '
-            'Prices checked on provider sites (date on each product page) · Guides checked against GOV.UK '
-            '(date on each guide). We never change a date without rechecking.</p>')
+    return (f'<p class="source-note update-note">Our last full check was on '
+            f'{nice_date(FULL_RECHECK)}.</p>')
 
 def aff_row_note():
     return '<p class="disclose aff-note">Some Visit buttons are affiliate links. Ad — we earn commission on qualifying purchases or paid sign-ups through this link. <a href="/affiliate-disclosure/">How we make money</a>.</p>'
@@ -855,7 +854,7 @@ def home():
 <h1>MTD software comparison: find your software in 30 seconds</h1>
 <p class="sub">Our comparison covers all {n} HMRC-recognised Making Tax Digital software products, {N_PRICE_CHECKED} of them price-checked. {N_PRICE_UNVERIFIED} are not price-checked because we couldn't verify their prices — listed at the bottom, never guessed. Answer three quick questions to find your matches in 30 seconds.</p>
 <p class="hero-cta"><a class="btn big" href="#finder">Find my software</a> <a class="btn big ghost" href="/free-mtd-kit/">Get the free MTD kit</a> <a class="hero-link" href="/do-i-need-mtd/">Do I need MTD?</a></p>
-<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Full provider recheck {nice_date(FULL_RECHECK)} — {N_FULL_RECHECK} provider pages read</li><li>{len([p for p in products if p['genuinely_free']])} genuinely free plans proven</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
+<ul class="trust-row" aria-label="Why use this comparison"><li>All {n} HMRC-recognised products</li><li>{N_PRICE_CHECKED} price-checked on provider sites</li><li>Last full check {nice_date(FULL_RECHECK)}</li><li>{len([p for p in products if p['genuinely_free']])} genuinely free plans proven</li><li>{N_PRICE_UNVERIFIED} prices couldn't be verified — never guessed</li><li>Featured products clearly labelled</li></ul>
 <form class="finder" id="finder" action="/#directory" method="get">
 <h2 class="finder-label">Find your matches</h2>
 <ol class="flow">
@@ -2273,8 +2272,8 @@ def other_pages():
     simple('/methodology/', 'How we check our prices and sources', 'Where our MTD software data comes from, how we check prices, and what "unknown" means.', f'''
 <p class="lead">Our rule is simple: we only show a fact if we can point to where it came from. If we can't confirm something, we say "Unknown" rather than guess.</p>
 <h2>Where the data comes from</h2>
-<ul><li><strong>Which products are listed, and their features:</strong> <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>, using the full list for sole traders and landlords. Checked against HMRC's software list on {nice_date(HMRC_DATE)}: {N_HMRC} HMRC-recognised products (after products removed in config/excluded.json). This gives us whether there's a free version, whether it creates records or bridges to spreadsheets, which income sources it supports, what it can submit, MTD for VAT, HMRC Assist, accessibility features and the status of each tax-return item.</li>
-<li><strong>Prices:</strong> read by us on each provider's own pricing page. A price is checked, meaning verified on that page, for {N_PRICE_CHECKED} of the {N_HMRC} HMRC-recognised products. We opened the provider site for a further {N_PRICE_UNVERIFIED} and could not verify a price, so those are not counted as price-checked. Each checked product page shows the date and links to the page. We note introductory offers separately from the regular price.</li>
+<ul><li><strong>Products and features:</strong> from <a href="{FINDER}">HMRC's software finder for Making Tax Digital for Income Tax</a>. We list all {N_HMRC} HMRC-recognised products for sole traders and landlords.</li>
+<li><strong>Prices:</strong> read on each provider's own pricing page. We have checked the price for {N_PRICE_CHECKED} of the {N_HMRC} products. For the other {N_PRICE_UNVERIFIED}, we could not verify a price, so those are not counted as price-checked.</li>
 <li><strong>Joint property support:</strong> shown as "Yes" only when the provider's own site says it splits income and expenses between joint owners. HMRC's finder doesn't record this. See <a href="/guides/jointly-owned-property-mtd/">our jointly owned property guide</a>.</li>
 <li><strong>CIS:</strong> "CIS on tax return" is HMRC's status for reporting Construction Industry Scheme deductions on your tax return. It doesn't mean the software files contractor CIS returns.</li>
 <li><strong>Thresholds and dates:</strong> taken directly from GOV.UK and linked wherever they appear.</li></ul>
@@ -2483,7 +2482,7 @@ def llms_txt():
         '',
         f'The site is run by {OPERATOR} in London. It is written for UK landlords and sole traders facing Making Tax Digital for Income Tax from 6 April 2026 (qualifying income over £50,000 in the 2024 to 2025 tax year), 6 April 2027 (over £30,000 in 2025 to 2026), or 6 April 2028 (over £20,000 in 2026 to 2027).',
         '',
-        f"{len(FREE)} products have a genuinely free MTD plan proven on the provider's own website. HMRC list read {nice_date(HMRC_DATE)}; latest full provider recheck {nice_date(FULL_RECHECK)} ({N_FULL_RECHECK} provider pages read that day).",
+        f"{len(FREE)} products have a genuinely free MTD plan proven on the provider's own website. Our last full check was on {nice_date(FULL_RECHECK)}.",
         '',
         f"It is a plain-English, independent comparison of software HMRC recognises for Making Tax Digital for Income Tax, built from HMRC's own list and the providers' own websites. The directory lists {N_HMRC} HMRC-recognised products. A price has been checked on the provider's own website for {N_PRICE_CHECKED} of them. We may be paid a fee or earn a commission from some featured providers. That never decides whether a product is listed or what facts are shown.",
         '',
